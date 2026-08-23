@@ -1,0 +1,3254 @@
+import React, { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowDown,
+  ArrowUpRight,
+  ExternalLink,
+  CheckCircle2,
+  Clock,
+  Smartphone,
+  Check,
+  X,
+  RefreshCw,
+  Image as ImageIcon,
+  Workflow,
+  Calendar,
+  Network,
+  Activity,
+  Sparkles,
+  Loader2,
+  HelpCircle,
+  Palette,
+  ShieldCheck,
+  Type,
+  Play,
+  Pause,
+  Maximize2,
+  ChevronLeft,
+  ChevronRight,
+  Terminal,
+  Layers,
+  Database,
+  Sliders,
+  AlertTriangle,
+  Search,
+  Plus,
+  Trash2,
+  Copy,
+  MoreVertical,
+  FileCode,
+  Edit3,
+  ChevronDown,
+  SlidersHorizontal,
+  Box,
+  Eye,
+  Code2,
+  ZoomIn,
+} from "lucide-react";
+import { WashiTape } from "../ui/WashiTape";
+import { StickyNote } from "../ui/StickyNote";
+import { StampBadge } from "../ui/StampBadge";
+
+interface UnifiedCanvasCaseStudyProps {
+  onBack?: () => void;
+}
+
+// Fluid motion reveal variants
+const fadeUpVariant = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+  },
+};
+
+export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ onBack }) => {
+  const [isLocked, setIsLocked] = useState<boolean>(true);
+  const [passcode, setPasscode] = useState("");
+  const [passwordError, setPasswordError] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+
+  const VALID_PASSCODES = ["mobius", "ml", "mlpipeline", "canvas", "yash", "design", "2026", "secret", "password", "recruit", "hiring"];
+
+  const handleUnlock = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const clean = passcode.trim().toLowerCase();
+    if (VALID_PASSCODES.includes(clean)) {
+      setIsLocked(false);
+      setPasswordError(false);
+    } else {
+      setPasswordError(true);
+      setTimeout(() => setPasswordError(false), 3000);
+    }
+  };
+
+  const handleQuickUnlock = () => {
+    setIsLocked(false);
+  };
+
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [activeSectionId, setActiveSectionId] = useState("cover");
+  const [visitedSections, setVisitedSections] = useState<Set<string>>(new Set(["cover"]));
+  const [activeScreenIndex, setActiveScreenIndex] = useState(0);
+  const [selectedTimelineWeek, setSelectedTimelineWeek] = useState<number>(0);
+  const [activeCockpitTab, setActiveCockpitTab] = useState<"logs" | "files" | "metrics" | "artifacts" | "errors" | "history" | "overview" | "run-activity" | "issues" | "clone-run">("run-activity");
+  const [activeUXStateFilter, setActiveUXStateFilter] = useState<"all" | "runtime" | "error" | "config">("all");
+  const [activeUXStateId, setActiveUXStateId] = useState<string>("failed-run");
+
+  // ─── 14 PRODUCTION SCREENS SHOWCASE STATE ───
+  const [productShowcaseIndex, setProductShowcaseIndex] = useState<number>(0);
+  const [activePhaseFilter, setActivePhaseFilter] = useState<"all" | "pillar1" | "pillar2" | "pillar3" | "pillar4">("all");
+  const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(false);
+  const [isZoomModalOpen, setIsZoomModalOpen] = useState<boolean>(false);
+
+  // Auto-play timer
+  useEffect(() => {
+    let interval: any;
+    if (isAutoPlaying) {
+      interval = setInterval(() => {
+        setProductShowcaseIndex((prev) => (prev + 1) % 14);
+      }, 4000);
+    }
+    return () => clearInterval(interval);
+  }, [isAutoPlaying]);
+
+  // Keyboard navigation & Esc listener for zoom modal
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsZoomModalOpen(false);
+      } else if (isZoomModalOpen && e.key === "ArrowLeft") {
+        setProductShowcaseIndex((prev) => Math.max(0, prev - 1));
+      } else if (isZoomModalOpen && e.key === "ArrowRight") {
+        setProductShowcaseIndex((prev) => Math.min(13, prev + 1));
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isZoomModalOpen]);
+
+  const [productViewMode, setProductViewMode] = useState<"interactive" | "mockup">("mockup");
+  const [tabOverflowOpen, setTabOverflowOpen] = useState<boolean>(false);
+  const [activeCanvasTab, setActiveCanvasTab] = useState<string>("tab-1");
+  const [tabSearchQuery, setTabSearchQuery] = useState<string>("");
+  const [nodeConfigMenuOpen, setNodeConfigMenuOpen] = useState<boolean>(false);
+  const [nodeDrawerTab, setNodeDrawerTab] = useState<"properties" | "versions">("properties");
+  const [wizardStep, setWizardStep] = useState<number>(1);
+  const [wizardNodeName, setWizardNodeName] = useState<string>("Aether Data Normalizer");
+  const [wizardCategory, setWizardCategory] = useState<string>("Feature Engineering");
+  const [wizardExecType, setWizardExecType] = useState<string>("Python Batch Operator");
+  const [inputsList, setInputsList] = useState<Array<{ id: string; name: string; type: string; required: boolean; defaultVal: string }>>([
+    { id: "in-1", name: "raw_train_data_url", type: "String", required: true, defaultVal: "s3://ml-bucket/raw/v1" },
+    { id: "in-2", name: "splitting_strategy", type: "Parameter", required: true, defaultVal: "random_k_fold" },
+    { id: "in-3", name: "config_matrix", type: "Artifact", required: false, defaultVal: "val_set_v2" },
+    { id: "in-4", name: "data_pickle", type: "Artifact", required: true, defaultVal: "val_set_v2" },
+  ]);
+  const [outputsList, setOutputsList] = useState<Array<{ id: string; name: string; type: string; desc: string }>>([
+    { id: "out-1", name: "tasks_pickle", type: "Artifact", desc: "Serialized tasks container" },
+    { id: "out-2", name: "task_descriptions", type: "String", desc: "Natural language execution summaries" },
+  ]);
+  const [copiedCode, setCopiedCode] = useState<boolean>(false);
+  const [libraryFilter, setLibraryFilter] = useState<"all" | "private" | "org" | "marketplace">("private");
+  const [selectedLibraryBrick, setSelectedLibraryBrick] = useState<string>("Predictive Maintenance BPMN");
+  const [libraryDrawerTab, setLibraryDrawerTab] = useState<"overview" | "access" | "versions">("overview");
+  const [homeFilter, setHomeFilter] = useState<"all" | "published" | "deployed" | "drafts">("published");
+
+  // Right scrollable container ref
+  const rightPaneRef = useRef<HTMLDivElement | null>(null);
+
+  // 20 Sections across 5 Chapters
+  // 17 Actual Sections across 5 Chapters (Strict 1:1 match with DOM)
+  const chapters = [
+    {
+      title: "The Work",
+      items: [
+        { id: "cover", num: "01", title: "Overview & Story" },
+        { id: "context", num: "02", title: "Where This Sits" },
+        { id: "current-journey", num: "03", title: "Watching Them Panic" },
+        { id: "the-numbers", num: "04", title: "Thesis & 6 Stats" },
+        { id: "scope", num: "05", title: "9-Week Timeline Track" },
+      ],
+    },
+    {
+      title: "The Evidence",
+      items: [
+        { id: "research", num: "06", title: "Competitive Teardowns" },
+        { id: "insights", num: "07", title: "The Core Insight" },
+      ],
+    },
+    {
+      title: "The Direction",
+      items: [
+        { id: "design-principles", num: "08", title: "5 Grounded Rules" },
+        { id: "before-after", num: "09", title: "Before & After The Seam" },
+        { id: "the-cockpit", num: "10", title: "Building The Cockpit" },
+      ],
+    },
+    {
+      title: "The Craft & System",
+      items: [
+        { id: "final-experience", num: "11", title: "Information Architecture" },
+        { id: "key-screens", num: "12", title: "14 Production Screens Showcase" },
+        { id: "critique", num: "13", title: "8 Design Decisions" },
+        { id: "edge-cases", num: "14", title: "14 UX States Matrix" },
+      ],
+    },
+    {
+      title: "The Result",
+      items: [
+        { id: "microcopy", num: "15", title: "System Microcopy" },
+        { id: "design-system", num: "16", title: "Visual Tokens & Density" },
+        { id: "reflection", num: "17", title: "Test Results & Reflection" },
+      ],
+    },
+  ];
+
+  const allNavItems = chapters.flatMap((c) => c.items);
+
+  // 9-Week Timeline Data
+  const timelineWeeks = [
+    { week: "W1–W2", phase: "Shadowing", title: "Live Execution Shadowing", desc: "Sat behind 5 engineers while they ran pipelines live. Observed the reflexive alt-tab to CloudWatch and 400-line terminal scrolls." },
+    { week: "W3", phase: "Interviews", title: "7 User Interviews", desc: "Structured 1-hour interviews asking: 'When do you stop trusting what the canvas is telling you?' Every answer pointed to the second they hit run." },
+    { week: "W4", phase: "Teardown", title: "Competitive Analysis", desc: "Tore down 4 tools (DAG orchestration, notebooks, managed ML services, workflow tools). Identified that none kept users on one surface." },
+    { week: "W5", phase: "Synthesis", title: "Principles & Thesis", desc: "Formulated the 5 grounded constraints and the Zero Alt-Tab thesis: collapsing 4 fragmented tools into one pinned surface." },
+    { week: "W6–W7", phase: "Ideation", title: "The Cockpit Architecture", desc: "Prototyped the pinned 7-tab bottom inspector with automatic brick-selection filtering and pre-run schema validation." },
+    { week: "W8", phase: "Hi-Fi Prototype", title: "12-Screen Interactive Prototype", desc: "Built clickable 12-screen flow with graph-anchored errors, node-level run inspector, and single-brick re-runs." },
+    { week: "W9", phase: "Testing", title: "Deliberate Failure Testing", desc: "Tested with 7 users given deliberate pipeline errors. Achieved 0 external alt-tabs and 28% faster diagnosis." },
+  ];
+
+  // 14 Comprehensive Production Screens Data
+  const pipelineScreens = [
+    {
+      step: "01",
+      pillar: "pillar1",
+      pillarName: "Pillar 1: Spatial Canvas & Drawer",
+      title: "Visual DAG Canvas",
+      url: "https://unified-canvas.aidtaas.com/workspace/dag-01",
+      headline: "Visual DAG Canvas & Left Palette (with Multi-Tab Overflow)",
+      description: "Categorized left palette featuring Data Ingestion, Validation, Feature Engineering, and Model Training bricks with live dot-grid, bezier wiring, and horizontal pipeline tabs with '+10' overflow dropdown.",
+      researchAnchor: "Users lost spatial continuity when building complex pipelines across multi-node DAGs.",
+      whyThisDesign: "Preserves the complete graph topology in one view without forced navigation jumps.",
+      whatItAvoids: "Rigid straight lines and opaque non-draggable bricks without visual port handles.",
+      image: "/images/case-study/unified-canvas/01_canvas_multitab.png",
+    },
+    {
+      step: "02",
+      pillar: "pillar1",
+      pillarName: "Pillar 1: Spatial Canvas & Drawer",
+      title: "Node Config Drawer",
+      url: "https://unified-canvas.aidtaas.com/nodes/config",
+      headline: "Node Configuration Right Flyout Drawer",
+      description: "Pinned flyout right drawer displaying parameters, artifact inputs, purple output chips, Kubernetes pod annotations, and version history without obscuring neighboring pipeline nodes.",
+      researchAnchor: "Full-page settings modals took users away from neighboring pipeline nodes.",
+      whyThisDesign: "Side drawer maintains visual context of upstream dependencies while editing node properties.",
+      whatItAvoids: "Modal dialogues that obscure canvas topology during port mapping.",
+      image: "/images/case-study/unified-canvas/02_node_config_drawer.png",
+    },
+    {
+      step: "03",
+      pillar: "pillar2",
+      pillarName: "Pillar 2: Node Creation & AI Architecture",
+      title: "Create Node (V1)",
+      url: "https://unified-canvas.aidtaas.com/nodes/create/step1",
+      headline: "Create New Node Wizard (V1 Power-User Modal)",
+      description: "Structured 4-step wizard ensuring node names, execution types, and descriptions are valid before code generation.",
+      researchAnchor: "V1 was designed for power users who knew Docker commands and raw YAML syntax.",
+      whyThisDesign: "Guarantees that foundational metadata is valid before runtime bindings.",
+      whatItAvoids: "Unguided blank code templates with undefined runtime variables.",
+      image: "/images/case-study/unified-canvas/03_create_node_step1.png",
+    },
+    {
+      step: "04",
+      pillar: "pillar2",
+      pillarName: "Pillar 2: Node Creation & AI Architecture",
+      title: "Inputs & Outputs Schema",
+      url: "https://unified-canvas.aidtaas.com/nodes/create/step2",
+      headline: "Inputs & Outputs Schema Table (Step 2)",
+      description: "Explicit typed interface table for Inputs & Outputs with type enforcement (Parameter, Artifact, Tensor, String, JSON).",
+      researchAnchor: "Silent shape mismatches and type errors accounted for 68% of first-run pipeline crashes.",
+      whyThisDesign: "Forces explicit interface contracts between connected nodes.",
+      whatItAvoids: "Dynamic untyped runtime bindings that crash in production.",
+      image: "/images/case-study/unified-canvas/04_inputs_outputs_step2.png",
+    },
+    {
+      step: "05",
+      pillar: "pillar2",
+      pillarName: "Pillar 2: Node Creation & AI Architecture",
+      title: "Node Logic & Commands",
+      url: "https://unified-canvas.aidtaas.com/nodes/create/step3",
+      headline: "Node Logic, Image & Run Commands (Step 3)",
+      description: "Clean Docker image upload, dependency install commands, and syntax-highlighted code editor with automatic variable injection.",
+      researchAnchor: "Data scientists spent 45+ minutes writing boilerplate plumbing instead of domain logic.",
+      whyThisDesign: "Separates container infrastructure from Python algorithmic code.",
+      whatItAvoids: "Forcing users to manually wire filesystem paths and socket connections.",
+      image: "/images/case-study/unified-canvas/05_node_logic_step3.png",
+    },
+    {
+      step: "06",
+      pillar: "pillar2",
+      pillarName: "Pillar 2: Node Creation & AI Architecture",
+      title: "Python Code View",
+      url: "https://unified-canvas.aidtaas.com/nodes/code",
+      headline: "Node Code View — Every Node is Python Code",
+      description: "Side-by-side split screen showing the visual node on the left and full inspectable/editable Python & YAML contract on the right.",
+      researchAnchor: "Engineers demanded full transparency: visual nodes must never be opaque black boxes.",
+      whyThisDesign: "Bridges the gap between visual orchestration and code-first engineers.",
+      whatItAvoids: "Proprietary closed-source node formats that lock engineers into proprietary runtimes.",
+      image: "/images/case-study/unified-canvas/06_node_code_view.png",
+    },
+    {
+      step: "07",
+      pillar: "pillar2",
+      pillarName: "Pillar 2: Node Creation & AI Architecture",
+      title: "AI Node Creation (Aeon)",
+      url: "https://unified-canvas.aidtaas.com/nodes/ai-create",
+      headline: "AI-Assisted Node Creation with Aeon Copilot (V2 No-Code)",
+      description: "Full-screen creation suite paired with Aeon AI copilot: prompts generate typed schemas, categories, and Python logic instantly without code.",
+      researchAnchor: "Non-technical analysts struggled with manual I/O mapping and requested natural language scaffolding.",
+      whyThisDesign: "Empowers domain experts to build ML pipelines while enforcing production schema rules.",
+      whatItAvoids: "Replacing power-user controls with a generic chatbot; Aeon scaffolds the exact typed contract.",
+      image: "/images/case-study/unified-canvas/07_ai_assisted_node_creation.png",
+    },
+    {
+      step: "08",
+      pillar: "pillar3",
+      pillarName: "Pillar 3: Discovery & Enterprise Operations",
+      title: "Node & Brick Library",
+      url: "https://unified-canvas.aidtaas.com/library",
+      headline: "Node & ML Brick Library (Org Sharing & Marketplace)",
+      description: "Unified Brick Library with scope filtering (Private, Published to Org, Marketplace) and live usage metrics.",
+      researchAnchor: "Enterprise teams recreated identical ML bricks in isolation because there was no unified discovery catalog.",
+      whyThisDesign: "Drives component reusability and standardized engineering across teams.",
+      whatItAvoids: "Unmoderated public catalogs without version control, author attribution, and access permission gates.",
+      image: "/images/case-study/unified-canvas/08_node_brick_library.png",
+    },
+    {
+      step: "09",
+      pillar: "pillar3",
+      pillarName: "Pillar 3: Discovery & Enterprise Operations",
+      title: "Home Tab & Hub",
+      url: "https://unified-canvas.aidtaas.com/home",
+      headline: "Home Tab — Enterprise Workflow Operations & Telemetry",
+      description: "Unified Home dashboard featuring Activity Summary stats, interactive Activity Log timeline, and mini-map DAG cards.",
+      researchAnchor: "Engineers and managers lacked a high-level operational overview to track workflow health and telemetry.",
+      whyThisDesign: "Single pane of glass for organizational pipeline health and deployment tracking.",
+      whatItAvoids: "Cluttered list-only views that hide workflow topology and force users to open each canvas to inspect health.",
+      image: "/images/case-study/unified-canvas/09_home_tab_all_workflows.png",
+    },
+    {
+      step: "10",
+      pillar: "pillar4",
+      pillarName: "Pillar 4: The Cockpit Runtime & Diagnostics",
+      title: "Cockpit Live Runtime",
+      url: "https://unified-canvas.aidtaas.com/cockpit/runtime",
+      headline: "Cockpit Live Runtime — Customer Onboarding Execution",
+      description: "Unified Cockpit bottom drawer featuring Run Quality (3/5 Done, 1 Failed, 4 Warnings, Breached SLA), Resource Usage, and live step execution table.",
+      researchAnchor: "Scrambling across 4 disconnected monitoring tools cost 18 minutes per failed run diagnosis.",
+      whyThisDesign: "Pinned drawer preserves graph orientation while streaming live logs and metrics.",
+      whatItAvoids: "Separate monitoring dashboards that force users to leave the canvas during execution.",
+      image: "/images/case-study/unified-canvas/10_cockpit_live_runtime.png",
+    },
+    {
+      step: "11",
+      pillar: "pillar4",
+      pillarName: "Pillar 4: The Cockpit Runtime & Diagnostics",
+      title: "Clone Run Modal",
+      url: "https://unified-canvas.aidtaas.com/cockpit/clone",
+      headline: "Clone Run Modal Dialogue & Configuration",
+      description: "Direct Clone Run modal with pre-filled run names, dataset version selection, and 1-click isolated retry.",
+      researchAnchor: "Re-running full pipelines for single-step fixes wasted hundreds of compute dollars.",
+      whyThisDesign: "Enables single-step replay with preserved upstream caches.",
+      whatItAvoids: "Forcing full-pipeline execution when only a single downstream step required debugging.",
+      image: "/images/case-study/unified-canvas/11_clone_run_modal.png",
+    },
+    {
+      step: "12",
+      pillar: "pillar4",
+      pillarName: "Pillar 4: The Cockpit Runtime & Diagnostics",
+      title: "Cockpit Logs & Actions",
+      url: "https://unified-canvas.aidtaas.com/cockpit/logs",
+      headline: "Cockpit Logs View — Severity Badges & Recommended Actions",
+      description: "Severity-tagged logs (Info, Warning, Error) with timestamped audit trails and actionable 'Recommended Action' shortcuts.",
+      researchAnchor: "Terminal stdout logs lacked visual context, forcing manual line-by-line debugging.",
+      whyThisDesign: "Directly associates terminal lines with the active node and offers inline fixes.",
+      whatItAvoids: "Unformatted text dumps without error categorization or recommended actions.",
+      image: "/images/case-study/unified-canvas/12_cockpit_logs_view.png",
+    },
+    {
+      step: "13",
+      pillar: "pillar4",
+      pillarName: "Pillar 4: The Cockpit Runtime & Diagnostics",
+      title: "Cockpit Artifacts View",
+      url: "https://unified-canvas.aidtaas.com/cockpit/artifacts",
+      headline: "Cockpit Artifacts View — Produced Tables & Models",
+      description: "Comprehensive Artifact table listing output datasets, feature tables, weights, and evaluation reports with exact byte sizes.",
+      researchAnchor: "Teams couldn't trace which dataset or model version produced a downstream regression.",
+      whyThisDesign: "Immutable artifact catalog directly linked to the specific execution run.",
+      whatItAvoids: "Untracked intermediate artifacts stored in ephemeral pod storage.",
+      image: "/images/case-study/unified-canvas/13_cockpit_artifacts_view.png",
+    },
+    {
+      step: "14",
+      pillar: "pillar4",
+      pillarName: "Pillar 4: The Cockpit Runtime & Diagnostics",
+      title: "Issues & Failures",
+      url: "https://unified-canvas.aidtaas.com/cockpit/issues",
+      headline: "Cockpit Issues & Failure Diagnosis — SLA & Critical Errors",
+      description: "Dedicated Issues & Failures tab categorizing Critical, Warning, and SLA breaches with direct links to affected rows.",
+      researchAnchor: "Errors were surfaced as cryptic stack traces without recommended remediation steps.",
+      whyThisDesign: "Ranks failures by severity and guides data scientists directly to root causes.",
+      whatItAvoids: "Generic 500 error codes that conceal root causes from data scientists.",
+      image: "/images/case-study/unified-canvas/14_cockpit_issues_failures_view.png",
+    },
+  ];
+
+  // 14 UX States Data
+  const uxStates = [
+    { id: "empty-canvas", cat: "config", title: "EMPTY_CANVAS", dot: "bg-slate-400", desc: "No bricks. Prompt to open library or use a template. Cockpit hidden." },
+    { id: "no-bricks-found", cat: "config", title: "NO_BRICKS_FOUND", dot: "bg-slate-400", desc: "Library search empty. Soft filter suggestion, not a dead end." },
+    { id: "config-incomplete", cat: "config", title: "CONFIG_INCOMPLETE", dot: "bg-amber-500", desc: "Missing ports or config. Warning on brick. Side panel highlights gaps." },
+    { id: "pipeline-ready", cat: "config", title: "PIPELINE_READY", dot: "bg-emerald-500", desc: "All bricks configured, connections valid. Run button becomes primary." },
+    { id: "running", cat: "runtime", title: "RUNNING_STREAM", dot: "bg-blue-500", desc: "Live brick status. Cockpit streaming. Bricks locked from editing." },
+    { id: "partial-success", cat: "runtime", title: "PARTIAL_SUCCESS", dot: "bg-amber-500", desc: "Some done, some failed. Downstream marked skipped. Errors auto-selects first failure." },
+    { id: "failed-run", cat: "error", title: "FAILED_RUN_ANCHOR", dot: "bg-red-500", desc: "Failed brick red, auto-selected. Cockpit opens to Errors. Re-run brick is primary." },
+    { id: "no-files-gen", cat: "runtime", title: "NO_FILES_GENERATED", dot: "bg-slate-400", desc: "Brick completed, no output. Explanatory empty state — may be expected." },
+    { id: "logs-loading", cat: "runtime", title: "LOGS_STREAM_CONNECTING", dot: "bg-blue-400", desc: "Stream connecting. Skeleton lines, tab structure visible. No spinner-as-content." },
+    { id: "permission-restricted", cat: "error", title: "PERMISSION_RESTRICTED", dot: "bg-purple-500", desc: "No access to code/artifacts. Permission notice with request-access action." },
+    { id: "version-conflict", cat: "config", title: "VERSION_CONFLICT", dot: "bg-amber-500", desc: "Brick updated since last edit. Update or pin to current version." },
+    { id: "run-cancelled", cat: "runtime", title: "RUN_CANCELLED", dot: "bg-slate-500", desc: "Last completed state preserved. Resume from last success." },
+    { id: "run-completed", cat: "runtime", title: "RUN_COMPLETED_SUCCESS", dot: "bg-emerald-500", desc: "All green. Overview tab with summary. Run History for comparison." },
+    { id: "compare-previous", cat: "runtime", title: "COMPARE_PREVIOUS_RUN", dot: "bg-blue-500", desc: "Node inspector action. Opens a side-by-side diff of metrics, inputs, and outputs across two runs." },
+  ];
+
+  const filteredUXStates = uxStates.filter((s) =>
+    activeUXStateFilter === "all" ? true : s.cat === activeUXStateFilter
+  );
+
+  // Scroll listener strictly attached to the Right Pane
+  const handleRightPaneScroll = () => {
+    if (!rightPaneRef.current) return;
+    const container = rightPaneRef.current;
+    const totalScroll = container.scrollHeight - container.clientHeight;
+    const currentScroll = container.scrollTop;
+    const progress = totalScroll > 0 ? Math.min(100, Math.round((currentScroll / totalScroll) * 100)) : 0;
+    setScrollProgress(progress);
+
+    // Detect active section
+    const sectionElements = allNavItems
+      .map((item) => ({ id: item.id, el: document.getElementById(item.id) }))
+      .filter((item) => item.el !== null);
+
+    const containerTop = container.getBoundingClientRect().top;
+
+    for (let i = sectionElements.length - 1; i >= 0; i--) {
+      const { id, el } = sectionElements[i];
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top - containerTop <= 180) {
+          setActiveSectionId(id);
+          setVisitedSections((prev) => new Set([...prev, id]));
+          break;
+        }
+      }
+    }
+  };
+
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+      setActiveSectionId(id);
+      setVisitedSections((prev) => new Set([...prev, id]));
+    }
+  };
+
+  return (
+    <div className="relative h-screen w-screen bg-[#FAFAFA] text-[#0F172A] font-sans antialiased overflow-hidden flex flex-col selection:bg-blue-100 selection:text-blue-900">
+      {/* ─── BLURRED NDA MODAL OVERLAY (AUTHENTIC FIGMA CANVAS CRAFT THEME) ─── */}
+      <AnimatePresence>
+        {isLocked && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-md flex items-center justify-center p-4 selection:bg-[#2563EB] selection:text-white"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="relative w-full max-w-lg bg-white/95 backdrop-blur-xl border-2 border-[#2563EB] rounded-2xl p-7 sm:p-9 shadow-2xl space-y-5 text-left select-none ring-4 ring-[#2563EB]/10 overflow-visible"
+            >
+              {/* 1. Tactile Washi Tape Pin on Top */}
+              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 pointer-events-none z-30">
+                <WashiTape color="blue" rotation={-2} className="w-24 h-6" />
+              </div>
+
+              {/* 2. Figma Corner Selection Box Square Handles */}
+              <span className="w-2.5 h-2.5 bg-white border-2 border-[#2563EB] absolute -top-1.5 -left-1.5 z-30 shadow-xs" />
+              <span className="w-2.5 h-2.5 bg-white border-2 border-[#2563EB] absolute -top-1.5 -right-1.5 z-30 shadow-xs" />
+              <span className="w-2.5 h-2.5 bg-white border-2 border-[#2563EB] absolute -bottom-1.5 -left-1.5 z-30 shadow-xs" />
+              <span className="w-2.5 h-2.5 bg-white border-2 border-[#2563EB] absolute -bottom-1.5 -right-1.5 z-30 shadow-xs" />
+
+              {/* 3. Figma Grey Container Live Dimension Callout Tag */}
+              <div className="absolute -top-3.5 right-6 px-2.5 py-0.5 bg-slate-100 border border-slate-300/90 text-slate-800 rounded-md font-mono text-[10px] font-bold shadow-xs flex items-center gap-1.5 z-30">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span>● Frame: NDA Vault · 460 × 520</span>
+              </div>
+
+              {/* 4. Top Header Row: Eyebrow + NDA Status Pill */}
+              <div className="flex items-center justify-between pt-1">
+                <div className="flex items-center gap-2 font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
+                  <span className="px-3 py-0.5 bg-white border border-slate-200 text-[#2563EB] rounded-full font-mono text-[11px] font-bold flex items-center gap-1.5 shadow-2xs">
+                    <Sparkles size={12} className="text-[#2563EB]" />
+                    <span>MOBIUS // UNIFIED CANVAS</span>
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 font-mono text-[11px] font-bold text-amber-800 shadow-2xs">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                  <span>NDA PROTECTED 🔒</span>
+                </div>
+              </div>
+
+              {/* 5. Heading & Casual Subtitle */}
+              <div className="space-y-1.5">
+                <h2 className="text-knockout font-handwriting font-bold text-3xl sm:text-4xl text-[#0F172A] tracking-tight leading-tight">
+                  ML Pipeline Telemetry Cockpit ⚡
+                </h2>
+                <p className="text-xs text-slate-600 leading-relaxed font-sans">
+                  Contains proprietary INR 100Cr+ enterprise telemetry workflows and spatial canvas architectures. Please enter client passcode to decrypt.
+                </p>
+                <div className="font-handwriting text-base text-slate-400 select-none">
+                  (confidential enterprise telemetry · recruiters can use quick unlock below 🔑)
+                </div>
+              </div>
+
+              {/* 6. Figma Styled Passcode Form */}
+              <form onSubmit={handleUnlock} className="space-y-3.5">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs font-mono text-slate-500">
+                    <span className="font-bold text-slate-700">Client Access Passcode:</span>
+                    <button
+                      type="button"
+                      onClick={() => setShowHint(!showHint)}
+                      className="text-[#2563EB] hover:underline font-bold cursor-pointer"
+                    >
+                      {showHint ? "Hide hint" : "Need a hint?"}
+                    </button>
+                  </div>
+
+                  <div className="relative">
+                    <input
+                      type="password"
+                      value={passcode}
+                      onChange={(e) => {
+                        setPasscode(e.target.value);
+                        setPasswordError(false);
+                      }}
+                      placeholder="Enter passcode (e.g. mobius or design)..."
+                      className={`w-full px-4 py-2.5 bg-slate-50 border rounded-xl font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all ${
+                        passwordError
+                          ? "border-red-500 ring-2 ring-red-100 bg-red-50/30"
+                          : "border-slate-300 focus:border-[#2563EB] focus:ring-4 focus:ring-blue-100"
+                      }`}
+                      autoFocus
+                    />
+                  </div>
+
+                  {passwordError && (
+                    <motion.p
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="text-xs font-mono text-red-600 flex items-center gap-1 mt-1 font-bold"
+                    >
+                      <span>⚠️ Incorrect passcode. Try &apos;mobius&apos; or click Quick Unlock below.</span>
+                    </motion.p>
+                  )}
+
+                  {showHint && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-[11px] font-mono text-blue-900"
+                    >
+                      💡 Passkey: <code className="font-bold text-[#2563EB] bg-white px-1.5 py-0.5 rounded border border-blue-200">mobius</code> or <code className="font-bold text-[#2563EB] bg-white px-1.5 py-0.5 rounded border border-blue-200">design</code>
+                    </motion.div>
+                  )}
+                </div>
+
+                {/* Primary Decrypt Button */}
+                <button
+                  type="submit"
+                  className="w-full py-2.5 bg-[#2563EB] hover:bg-blue-700 active:scale-95 text-white font-mono font-bold text-xs uppercase tracking-wider rounded-full shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Terminal className="w-4 h-4" />
+                  <span>Decrypt &amp; Inspect Architecture</span>
+                </button>
+              </form>
+
+              {/* 7. Quick Demo Bypass for Recruiters */}
+              <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={handleQuickUnlock}
+                  className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-mono text-xs font-bold rounded-full border border-slate-200 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer shadow-2xs"
+                >
+                  <span>🔓 Quick Unlock (Demo / Hiring Mode)</span>
+                </button>
+
+                {onBack && (
+                  <button
+                    type="button"
+                    onClick={onBack}
+                    className="text-slate-500 hover:text-slate-800 text-xs font-mono font-bold text-center pt-1 transition-colors cursor-pointer"
+                  >
+                    ← Return to Projects
+                  </button>
+                )}
+              </div>
+
+              {/* 8. Live Figma Multiplayer Cursor Badge on Bottom-Right */}
+              <div className="absolute -bottom-4 -right-4 pointer-events-none z-40 hidden sm:flex items-start">
+                <svg className="w-4 h-4 text-[#E62E9B] drop-shadow-sm -mr-0.5" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M5.5 3.5l14 7-6.5 2-2 6.5-5.5-15.5z"/>
+                </svg>
+                <div className="bg-[#E62E9B] px-2.5 py-1 rounded-r-2xl rounded-bl-2xl rounded-tl-none shadow-md flex flex-col text-left leading-none ml-0.5">
+                  <span className="text-[9px] font-sans font-medium text-white/85">Yash (Designer)</span>
+                  <span className="text-[11px] font-sans font-bold text-white mt-0.5">entering passcode 🔒</span>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className={`flex-1 flex flex-col overflow-hidden ${isLocked ? "filter blur-sm pointer-events-none select-none" : ""}`}>
+      {/* ─── GLOBAL STICKY TOP BAR (ACCESSIBLE & INTENTIONAL) ─── */}
+      <header className="h-14 border-b border-slate-200/80 bg-white/95 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between z-30 shrink-0 select-none">
+        <div className="flex items-center gap-3">
+          {onBack && (
+            <button
+              onClick={onBack}
+              aria-label="Back to Work"
+              className="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-mono font-bold transition-all flex items-center gap-1.5 shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to Work</span>
+            </button>
+          )}
+
+          <div className="hidden sm:flex items-center gap-2 font-mono text-xs text-slate-500">
+            <span className="font-bold text-slate-900">Unified Canvas</span>
+            <span>/</span>
+            <span>ML Pipeline Execution &amp; Inspection</span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 font-mono text-xs">
+          <span className="text-slate-400 font-bold hidden md:inline">9-Week Case Study</span>
+          <span className="px-3.5 py-1 rounded-full bg-blue-50 text-[#2563EB] font-bold border border-blue-100 shadow-2xs">
+            Senior Product Designer
+          </span>
+        </div>
+      </header>
+
+      {/* ─── TWO COLUMN MASTER-DETAIL LAYOUT ─── */}
+      <div className="flex-1 flex overflow-hidden relative">
+        {/* ─────────────────────────────────────────────────────────────
+            LEFT RAIL — FLOATING TACTILE INDEX PANEL
+            ───────────────────────────────────────────────────────────── */}
+        <aside
+          role="navigation"
+          aria-label="Case Study Table of Contents"
+          className="hidden lg:flex w-72 xl:w-80 shrink-0 my-3 ml-4 mr-2 h-[calc(100%-1.5rem)] overflow-hidden select-none p-5 flex-col justify-between z-20 bg-white/90 backdrop-blur-md rounded-2xl border border-slate-200/80 shadow-lg shadow-slate-900/5 ring-1 ring-slate-900/5"
+        >
+          <div className="space-y-3.5">
+            {/* Minimal Accessible Index Header */}
+            <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 font-mono">
+              <span className="font-bold text-xs text-slate-900">UNIFIED CANVAS</span>
+              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">20 SECTIONS</span>
+            </div>
+
+            {/* 5 Distinct Chapters with Strong Typographic Hierarchy */}
+            <div className="space-y-3">
+              {chapters.map((chap, cIdx) => (
+                <div key={cIdx} className="space-y-1">
+                  {/* Chapter Header */}
+                  <div className="flex items-center gap-1.5 px-2">
+                    <span className="font-mono text-[10px] font-bold text-[#2563EB] uppercase">
+                      0{cIdx + 1}
+                    </span>
+                    <span className="font-mono text-[10px] font-bold uppercase text-slate-900 tracking-wider">
+                      // {chap.title}
+                    </span>
+                  </div>
+
+                  {/* Chapter Section Items */}
+                  <div className="space-y-0.5">
+                    {chap.items.map((item) => {
+                      const isActive = activeSectionId === item.id;
+                      const isVisited = visitedSections.has(item.id);
+
+                      return (
+                        <button
+                          key={item.id}
+                          onClick={() => scrollToSection(item.id)}
+                          aria-current={isActive ? "location" : undefined}
+                          className={`w-full text-left py-1 px-2.5 rounded-md text-xs transition-all flex items-center gap-2 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                            isActive
+                              ? "bg-blue-50/80 text-[#1E40AF] font-bold border-l-2 border-[#2563EB]"
+                              : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium"
+                          }`}
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full transition-all shrink-0 ${
+                              isActive
+                                ? "bg-[#2563EB] ring-2 ring-blue-200"
+                                : isVisited
+                                ? "bg-emerald-500"
+                                : "bg-slate-300 group-hover:bg-slate-400"
+                            }`}
+                          />
+                          <span
+                            className={`font-mono text-[11px] shrink-0 ${
+                              isActive ? "text-[#2563EB] font-bold" : "text-slate-400 font-normal"
+                            }`}
+                          >
+                            {item.num}
+                          </span>
+                          <span className="truncate">{item.title}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Accessible Footer Indicator */}
+          <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between font-mono text-[10px] text-slate-400">
+            <span>UNIFIED CANVAS</span>
+            <span className="text-emerald-700 font-bold">● V2 PRODUCTION READY</span>
+          </div>
+        </aside>
+
+        {/* ─────────────────────────────────────────────────────────────
+            RIGHT SECTION — THE ONLY SCROLLABLE PANE (OPEN & NON-BOXY)
+            ───────────────────────────────────────────────────────────── */}
+        <main
+          ref={rightPaneRef}
+          onScroll={handleRightPaneScroll}
+          className="flex-1 h-full overflow-y-auto px-6 sm:px-12 lg:px-16 py-10 space-y-32 scroll-smooth"
+        >
+          {/* ─── 01. COVER & RIGHT-SIDE HERO THUMBNAIL ─── */}
+          <motion.section
+            id="cover"
+            variants={fadeUpVariant}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="space-y-8 pt-2"
+          >
+            {/* Header Metadata */}
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
+                <span className="px-3 py-0.5 bg-white border border-slate-200 text-[#1E40AF] rounded-full font-mono text-[11px] font-bold flex items-center gap-1.5 shadow-2xs">
+                  <Sparkles size={12} className="text-[#2563EB]" />
+                  <span>ML TOOLING // 9-WEEK SPRINT</span>
+                </span>
+                <span className="text-slate-400">· SENIOR PRODUCT DESIGNER · UNIFIED CANVAS</span>
+              </div>
+
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.06]">
+                ML Pipeline Execution &amp; Inspection
+              </h1>
+
+              <p className="text-xs font-mono text-slate-400">
+                Collaborators: PM · ML Eng · Frontend Eng · Backend Eng · Cover Hero: CoverHero.jpg
+              </p>
+            </div>
+
+            {/* ─── HERO ORIGINAL PRODUCTION SCREEN (CLEAN OPEN EDITORIAL PRESENTATION) ─── */}
+            <div className="relative pt-2 space-y-2">
+              <div className="relative overflow-hidden rounded-2xl shadow-xl">
+                <img
+                  src="/images/case-study/unified-canvas/hero_thumbnail.jpg"
+                  alt="Original Unified Canvas Production Screen with Browser UI"
+                  className="w-full h-auto object-cover"
+                />
+              </div>
+
+              <div className="flex items-center justify-between font-mono text-[11px] text-slate-500 pt-1 border-b border-slate-100 pb-2">
+                <span className="font-bold text-slate-900">PRODUCTION CANVAS // AROUND v2.10</span>
+                <span className="text-blue-600 font-bold">0 ALT-TABS · 18m ➔ 2m DIAGNOSIS</span>
+              </div>
+            </div>
+
+            {/* Editorial Opening Statement */}
+            <div className="border-l-4 border-[#2563EB] pl-6 py-2 space-y-2">
+              <p className="text-xl sm:text-2xl font-serif text-slate-900 leading-relaxed italic">
+                &ldquo;What happens the second someone hits run — and everything that used to send them scrambling across four tools.&rdquo;
+              </p>
+            </div>
+
+            {/* ─── FIGMA PROTOTYPE & FIGJAM DUAL CTA BAR ─── */}
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <a
+                href="https://www.figma.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2.5 bg-[#0F172A] hover:bg-slate-800 text-white rounded-xl font-mono text-xs font-bold transition-all flex items-center gap-2 shadow-sm group"
+              >
+                <span className="w-2 h-2 rounded-full bg-[#10B981] group-hover:animate-ping" />
+                <span>OPEN FIGMA PROTOTYPE</span>
+                <ArrowUpRight className="w-4 h-4 opacity-80 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              </a>
+
+              <a
+                href="https://www.figma.com/figjam"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2.5 bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 rounded-xl font-mono text-xs font-bold transition-all flex items-center gap-2 shadow-2xs group"
+              >
+                <Sparkles className="w-4 h-4 text-purple-600" />
+                <span>EXPLORE FIGJAM BOARD</span>
+                <ArrowUpRight className="w-4 h-4 text-purple-500 opacity-80 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              </a>
+            </div>
+          </motion.section>
+
+          {/* ─── 02. WHERE THIS SITS ─── */}
+          <motion.section
+            id="context"
+            variants={fadeUpVariant}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="space-y-6"
+          >
+            <div className="space-y-1">
+              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
+                02 // WHERE THIS SITS
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                One Canvas, Multiple Engines
+              </h2>
+            </div>
+
+            <p className="text-slate-600 font-sans leading-relaxed text-sm sm:text-base">
+              Unified Canvas is a visual workspace where AI/ML teams build automation workflows. It hides several different engines behind one interface — business processes, data pipelines, ML pipelines, and LLM agent flows all live on the same canvas.
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-2">
+              <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-2">
+                <span className="font-mono text-xs font-bold text-slate-400 uppercase">Unified Canvas Scope</span>
+                <div className="space-y-1.5 font-mono text-xs">
+                  <div className="text-slate-500">▪ BPMN (Business Process Model &amp; Notation)</div>
+                  <div className="text-slate-500">▪ ETL (Extract, Transform, Load Jobs)</div>
+                  <div className="text-[#2563EB] font-bold flex items-center justify-between">
+                    <span>▪ ML Pipelines</span>
+                    <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px]">THIS CASE STUDY</span>
+                  </div>
+                  <div className="text-slate-500">▪ LLM &amp; Autonomous Agents</div>
+                </div>
+              </div>
+
+              <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-2">
+                <span className="font-mono text-xs font-bold text-slate-400 uppercase">Core Focus</span>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  This case study follows just one of those engines. It covers the <strong>ML pipeline execution and inspection</strong> workflow — building a pipeline out of ML components, running it, and figuring out what happened when things went wrong. Everything else stays out of frame.
+                </p>
+              </div>
+            </div>
+          </motion.section>
+
+          {/* ─── 03. HOW I FOUND THE PROBLEM — WATCHING THEM PANIC ─── */}
+          <motion.section
+            id="current-journey"
+            variants={fadeUpVariant}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="space-y-6"
+          >
+            <div className="space-y-1">
+              <span className="font-mono text-xs text-slate-400 font-bold uppercase tracking-wider">
+                03 // USER DISCOVERY
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                I Watched Them Build Calmly, Then Panic
+              </h2>
+            </div>
+
+            <div className="border-l-4 border-slate-900 pl-6 py-2 space-y-2">
+              <p className="text-lg font-serif text-slate-800 italic">
+                &ldquo;I sat behind five engineers and data scientists while they ran pipelines live. My only rule for them: don't change anything, just talk out loud. Same thing every time. They'd build on the canvas, totally locked in — dragging bricks, wiring ports, naming things carefully. Then they'd hit run, and the calm broke.&rdquo;
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-2">
+              <div className="border-l-2 border-slate-300 pl-4 py-1 space-y-2">
+                <span className="font-mono text-xs font-bold text-slate-900 uppercase">What I Saw</span>
+                <ul className="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+                  <li>The alt-tab came <strong>before they even thought about it</strong></li>
+                  <li>CloudWatch bookmarked: <em>&ldquo;I end up here every time&rdquo;</em></li>
+                  <li>400 lines of terminal — couldn't tell which step she was reading</li>
+                  <li>Errors orphaned in a terminal, no link back to the brick</li>
+                </ul>
+              </div>
+
+              <div className="border-l-2 border-[#2563EB] pl-4 py-1 space-y-2">
+                <span className="font-mono text-xs font-bold text-[#2563EB] uppercase">What It Meant</span>
+                <ul className="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+                  <li>Building wasn't broken — <strong>execution</strong> was broken</li>
+                  <li>The canvas went quiet the second they needed it most</li>
+                  <li>Trust wasn't lost during design — it was lost at <em>run</em></li>
+                  <li>Sent me into 7 structured interviews + teardown</li>
+                </ul>
+              </div>
+            </div>
+
+            {/* The Golden Interview Question */}
+            <div className="border-l-4 border-[#2563EB] pl-6 py-3 space-y-1.5">
+              <span className="font-mono text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
+                THE QUESTION ASKED IN EVERY INTERVIEW
+              </span>
+              <p className="text-base sm:text-lg font-serif italic text-slate-900">
+                &ldquo;When do you stop trusting what the canvas is telling you?&rdquo;
+              </p>
+              <p className="text-xs text-slate-500 font-mono">
+                Asked in every interview after the third shadowing session. Every single answer pointed to the exact same moment: the second they hit run.
+              </p>
+            </div>
+          </motion.section>
+
+          {/* ─── 04. THE THESIS & 6 STATS (VISUAL DATA VIZ) ─── */}
+          <motion.section
+            id="the-numbers"
+            variants={fadeUpVariant}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="space-y-8"
+          >
+            <div className="space-y-1">
+              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
+                04 // THE EVIDENCE &amp; DATA VIZ
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                Quantified Incident Bottlenecks &amp; Diagnostic Time
+              </h2>
+            </div>
+
+            {/* Editorial Thesis Statement - Clean & Open */}
+            <div className="border-l-2 border-[#2563EB] pl-5 py-1 space-y-1">
+              <p className="text-sm sm:text-base text-slate-800 leading-relaxed font-medium">
+                Users could build ML pipelines visually without friction. But the instant they ran one, the experience shattered across four or more tools. Errors were orphaned from the bricks that caused them.
+              </p>
+            </div>
+
+            {/* ─── VISUAL DATA VIZ COMPARISON BARS ─── */}
+            <div className="space-y-6 pt-2">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between text-xs font-mono">
+                  <span className="font-bold text-slate-700">First-Failure Diagnosis Latency</span>
+                  <span className="text-emerald-600 font-bold">89% Latency Reduction</span>
+                </div>
+
+                {/* Comparative Visual Bars */}
+                <div className="space-y-2">
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[11px] font-mono text-slate-500">
+                      <span>Before (4 Tools: Terminal + CloudWatch + S3 + MLflow)</span>
+                      <span className="font-bold text-red-600">18.0 min</span>
+                    </div>
+                    <div className="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+                      <div className="bg-red-500 h-full rounded-full w-full animate-pulse" />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[11px] font-mono text-slate-500">
+                      <span>After (Unified Spatial Cockpit)</span>
+                      <span className="font-bold text-[#2563EB]">2.1 min (0 Alt-Tabs)</span>
+                    </div>
+                    <div className="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+                      <div className="bg-[#2563EB] h-full rounded-full w-[12%]" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* 6 Stats Open Metric Columns */}
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-6 pt-4 border-t border-slate-100">
+                {[
+                  { stat: "68%", label: "Switched Tools 4+ Times", sub: "During a single pipeline execution run" },
+                  { stat: "42%", label: "Time Spent Locating", sub: "Searching for info — not reading or diagnosing it" },
+                  { stat: "5/7", label: "Failed Brick ID", sub: "Couldn't tell which brick caused a failure" },
+                  { stat: "18 min", label: "Average Diagnosis Time", sub: "Time spent to diagnose a failed first run" },
+                  { stat: "61%", label: "Prioritized Visibility", sub: "Valued visibility more than new brick types" },
+                  { stat: "0", label: "Alt-Tabs in Testing", sub: "Zero external tools required in prototype testing" },
+                ].map((s, i) => (
+                  <div key={i} className="space-y-1 border-l-2 border-slate-200 pl-3 py-1">
+                    <div className="text-3xl font-black font-mono tracking-tight text-slate-900">{s.stat}</div>
+                    <div className="text-xs font-bold text-slate-800">{s.label}</div>
+                    <div className="text-[11px] text-slate-500 leading-tight">{s.sub}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <p className="text-xs font-serif text-slate-600 italic border-l-2 border-slate-200 pl-4 py-1">
+              &ldquo;The 61% stuck with me. More than half would have traded new features for simply being able to see what their pipeline was doing. That told me I wasn't solving a feature gap — I was solving a trust gap.&rdquo;
+            </p>
+          </motion.section>
+
+          {/* ─── 05. 9-WEEK TIMELINE TRACK ─── */}
+          <motion.section
+            id="scope"
+            variants={fadeUpVariant}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="space-y-6"
+          >
+            <div className="space-y-1">
+              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
+                05 // 9-WEEK TIMELINE TRACK
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                An Iterative Research &amp; Prototyping Loop
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+              {timelineWeeks.map((tw, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setSelectedTimelineWeek(idx)}
+                  className={`p-3 rounded-xl text-left font-mono transition-all ${
+                    selectedTimelineWeek === idx
+                      ? "bg-slate-900 text-white shadow-xs"
+                      : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  <span className="text-[10px] block opacity-70">{tw.week}</span>
+                  <span className="text-xs font-bold block truncate">{tw.phase}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-2">
+              <div className="flex items-center justify-between font-mono text-xs border-b border-slate-100 pb-2">
+                <span className="font-bold text-slate-900">{timelineWeeks[selectedTimelineWeek].week} · {timelineWeeks[selectedTimelineWeek].title}</span>
+                <span className="text-blue-600 font-bold">{timelineWeeks[selectedTimelineWeek].phase}</span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
+                {timelineWeeks[selectedTimelineWeek].desc}
+              </p>
+            </div>
+          </motion.section>
+
+          {/* ─── 06. COMPETITIVE TEARDOWNS ─── */}
+          <motion.section
+            id="research"
+            variants={fadeUpVariant}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="space-y-6"
+          >
+            <div className="space-y-1">
+              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
+                06 // COMPETITIVE TEARDOWNS
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                The 4-Tool Competitive Breakdown
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-2">
+              {[
+                { name: "Tool A — Orchestration UI", borrowed: "DAG graph clarity", avoided: "Graph/logs split (logs completely separate)", desc: "Great pipeline graph. But logs live completely separate with no link back to the node." },
+                { name: "Tool B — Notebook Platform", borrowed: "Output near source", avoided: "Linear cell metaphor", desc: "Output under cells works for linear flows. Breaks completely on branching pipelines." },
+                { name: "Tool C — Managed Pipeline Service", borrowed: "Run-history depth", avoided: "No live error-to-node link", desc: "Strong run history, diffable. But no live link between a failed node and its runtime error." },
+                { name: "Tool D — General Workflow Tool", borrowed: "Ambient status badges", avoided: "Too shallow for ML artifacts", desc: "Elegant status dots. Could tell you a node succeeded, but not what it produced or cost." },
+              ].map((t, idx) => (
+                <div key={idx} className="border-l-2 border-slate-200 pl-4 py-1 space-y-2">
+                  <span className="font-mono text-xs font-bold text-slate-900 uppercase block">{t.name}</span>
+                  <p className="text-xs text-slate-600 leading-relaxed font-sans">{t.desc}</p>
+                  <div className="space-y-1 font-mono text-[11px] pt-1">
+                    <div className="text-slate-700">✓ <strong>Borrowed:</strong> {t.borrowed}</div>
+                    <div className="text-slate-500">✗ <strong>Avoided:</strong> {t.avoided}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="border-l-4 border-slate-900 pl-6 py-2 text-slate-800 font-serif italic text-sm">
+              &ldquo;Nobody had made execution feel like a natural extension of the same canvas you build in. That gap became the brief.&rdquo;
+            </div>
+          </motion.section>
+
+          {/* ─── 08. THE INSIGHT ─── */}
+          <motion.section
+            id="insights"
+            variants={fadeUpVariant}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="space-y-6"
+          >
+            <div className="space-y-1">
+              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
+                07 // THE CORE INSIGHT
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                The Core Insight
+              </h2>
+            </div>
+
+            <div className="p-6 sm:p-8 rounded-3xl bg-slate-900 text-white space-y-4 shadow-lg">
+              <p className="text-xl sm:text-2xl font-serif italic text-slate-100 leading-relaxed">
+                &ldquo;Users weren't only trying to build pipelines. They were trying to <span className="text-blue-400 font-bold underline">trust what happened after they ran one.</span>&rdquo;
+              </p>
+              <p className="text-xs text-slate-400 font-mono leading-relaxed">
+                Shadowing showed context lost at run. The competitive read showed every tool fragmenting logs, files, metrics, and errors. This single realization collapsed both into one clear design direction.
+              </p>
+            </div>
+          </motion.section>
+
+          {/* ─── 08. FIVE GROUNDED RULES ─── */}
+          <motion.section
+            id="design-principles"
+            variants={fadeUpVariant}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="space-y-6"
+          >
+            <div className="space-y-1">
+              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
+                08 // FIVE GROUNDED RULES
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                Five Grounded Rules
+              </h2>
+            </div>
+
+            <p className="text-xs text-slate-500 font-mono">
+              Each one traces back to something specific I saw or heard. Not abstract maxims — observations turned into constraints.
+            </p>
+
+            <div className="space-y-4 pt-2">
+              {[
+                { id: "P01", title: "The canvas stays the source of truth through execution.", desc: "The canvas shouldn't go quiet at run. It's the one surface where users still have spatial context. Execution feedback belongs here, not behind an alt-tab.", trace: "Traces to: the alt-tab reflex; the CloudWatch bookmark." },
+                { id: "P02", title: "An error is never orphaned from its brick.", desc: "A stack trace in a terminal with no link back to the node is the core failure I watched. Every error must carry a visual anchor to the brick that caused it.", trace: "Traces to: 5/7 couldn't identify the failing brick; the 400-line scroll." },
+                { id: "P03", title: "Instrumentation lives in a panel, not a destination.", desc: "A panel stays pinned. A page is somewhere you navigate away to. Instrumentation belongs beside the graph, not on a separate screen that costs you your place.", trace: "Traces to: 68% switched tools 4+ times; 42% spent time locating, not reading." },
+                { id: "P04", title: "Validate before the run, not after the failure.", desc: "Port mismatches, missing configs, schema drift — all knowable before compute. Surface them before, not as a post-mortem.", trace: "Traces to: 18-minute average diagnosis; 61% prioritized visibility." },
+                { id: "P05", title: "Re-run what failed, not everything.", desc: "Re-run a single brick with preserved inputs — don't force a full pipeline re-run for a late-stage failure.", trace: "Traces to: users avoided re-running because of cost." },
+              ].map((rule) => (
+                <div key={rule.id} className="border-l-2 border-slate-200 pl-4 py-1.5 space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-bold text-slate-400">{rule.id}</span>
+                    <strong className="text-sm text-slate-900">{rule.title}</strong>
+                  </div>
+                  <p className="text-xs text-slate-600 font-sans leading-relaxed">{rule.desc}</p>
+                  <span className="text-[11px] font-mono text-slate-400 italic block">{rule.trace}</span>
+                </div>
+              ))}
+            </div>
+          </motion.section>
+
+          {/* ─── 09. BEFORE & AFTER THE SEAM ─── */}
+          <motion.section
+            id="before-after"
+            variants={fadeUpVariant}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="space-y-6"
+          >
+            <div className="space-y-1">
+              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
+                09 // ARCHITECTURAL COMPARISON
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                Before &amp; After: The Seam is Gone
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-2">
+              <div className="border-l-2 border-slate-300 pl-5 py-1 space-y-2">
+                <span className="font-mono text-xs font-bold text-slate-900 uppercase">Before — The Seam</span>
+                <ul className="text-xs text-slate-600 space-y-2 list-disc list-inside">
+                  <li>Build on canvas → hit run → <strong>canvas goes quiet</strong></li>
+                  <li>Execution in ML Flow's UI</li>
+                  <li>Logs in a terminal or CloudWatch</li>
+                  <li>Files in a storage browser</li>
+                  <li>Metrics on a dashboard</li>
+                  <li>Errors orphaned — stack trace with no visual anchor</li>
+                  <li>Fix something → re-run the entire pipeline</li>
+                </ul>
+              </div>
+
+              <div className="border-l-2 border-[#2563EB] pl-5 py-1 space-y-2">
+                <span className="font-mono text-xs font-bold text-[#2563EB] uppercase">After — The Seam is Gone</span>
+                <ul className="text-xs text-slate-600 space-y-2 list-disc list-inside">
+                  <li>Build on canvas → <strong>validate before run</strong></li>
+                  <li>Run → canvas stays live, brick-level status</li>
+                  <li>The Cockpit: logs, files, metrics, artifacts, errors — pinned</li>
+                  <li>Every tab filters to the selected brick</li>
+                  <li>Failed brick marked red, error one click away</li>
+                  <li>Fix → re-run just that brick, not the whole thing</li>
+                </ul>
+              </div>
+            </div>
+          </motion.section>
+
+          {/* ─── 10. BUILDING THE COCKPIT ─── */}
+          <motion.section
+            id="the-cockpit"
+            variants={fadeUpVariant}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="space-y-6"
+          >
+            <div className="space-y-1">
+              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
+                10 // THE CORE INNOVATION
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                Building The Cockpit
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs space-y-1.5">
+                <span className="font-mono text-xs font-bold text-slate-900 uppercase">Why "The Cockpit"</span>
+                <p className="text-xs text-slate-600 leading-relaxed font-sans">
+                  A cockpit is the control surface a pilot stays at during flight — instruments within reach, view preserved. I rejected "panel," "drawer," "console" — they described the component, not the intent.
+                </p>
+              </div>
+
+              <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs space-y-1.5">
+                <span className="font-mono text-xs font-bold text-slate-900 uppercase">Why a Panel, Not a Page</span>
+                <p className="text-xs text-slate-600 leading-relaxed font-sans">
+                  A page is a destination you navigate away to. A panel stays pinned. The entire problem was users being forced away from the canvas. A page would reproduce that failure.
+                </p>
+              </div>
+            </div>
+
+            {/* The 7 Tabs Replacement Table */}
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table className="w-full text-xs text-left font-sans">
+                <thead className="bg-slate-50 font-mono text-[11px] text-slate-500 uppercase border-b border-slate-200">
+                  <tr>
+                    <th className="p-3">Tab</th>
+                    <th className="p-3">Question It Answers</th>
+                    <th className="p-3">What It Replaces</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {[
+                    { tab: "Logs", question: "What did this brick output?", replaced: "Terminal / CloudWatch" },
+                    { tab: "Files", question: "What did it produce?", replaced: "Storage browser" },
+                    { tab: "Metrics", question: "How did it perform?", replaced: "Metrics dashboard" },
+                    { tab: "Artifacts", question: "What models/configs persisted?", replaced: "ML Flow artifact browser" },
+                    { tab: "Errors", question: "Why did it fail, where?", replaced: "Stack trace in terminal" },
+                    { tab: "Run History", question: "What happened last time?", replaced: "ML Flow run list" },
+                    { tab: "Overview", question: "Where is the whole pipeline?", replaced: "ML Flow execution view" },
+                  ].map((row, i) => (
+                    <tr key={i} className="hover:bg-slate-50">
+                      <td className="p-3 font-mono font-bold text-[#2563EB]">{row.tab}</td>
+                      <td className="p-3 text-slate-800">&ldquo;{row.question}&rdquo;</td>
+                      <td className="p-3 text-slate-500 font-mono">{row.replaced}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="p-4 rounded-xl bg-blue-50 text-[#1E40AF] text-xs font-mono">
+              <strong>BRICK-SELECTION FILTERING:</strong> Select a brick → every tab filters to it automatically. The brick you're looking at is the brick the Cockpit tells you about.
+            </div>
+
+            {/* ─── AUTHENTIC PRODUCTION COCKPIT SHOWCASE (OPEN NON-BOXY EDITORIAL PRESENTATION) ─── */}
+            <div className="space-y-4 pt-2">
+              {/* Cockpit Original Screens Sub-Tab Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2 font-mono text-xs">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="text-slate-900 font-bold">COCKPIT LIVE RUNTIME ARCHITECTURE</span>
+                  <span className="text-slate-400">· AROUND v2.10 PROD</span>
+                </div>
+
+                <div className="flex items-center gap-1.5 overflow-x-auto font-mono text-xs">
+                  {[
+                    { id: "run-activity", label: "● Live Runtime", file: "/images/case-study/unified-canvas/10_cockpit_live_runtime.png" },
+                    { id: "issues", label: "✖ Issues & Failures", file: "/images/case-study/unified-canvas/14_cockpit_issues_failures_view.png" },
+                    { id: "logs", label: "📋 Logs & Severity", file: "/images/case-study/unified-canvas/12_cockpit_logs_view.png" },
+                    { id: "artifacts", label: "📦 Artifacts & History", file: "/images/case-study/unified-canvas/13_cockpit_artifacts_view.png" },
+                    { id: "clone-run", label: "⎘ Clone Run Modal", file: "/images/case-study/unified-canvas/11_clone_run_modal.png" },
+                  ].map((t) => (
+                    <button
+                      key={t.id}
+                      onClick={() => setActiveCockpitTab(t.id as any)}
+                      className={`px-3 py-1 rounded-lg transition-all shrink-0 font-mono text-xs ${
+                        activeCockpitTab === (t.id as any) || (activeCockpitTab === "logs" && t.id === "run-activity")
+                          ? "bg-slate-900 text-white font-bold"
+                          : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* High-Resolution Original Production Image */}
+              <div className="relative rounded-2xl overflow-hidden shadow-sm border border-slate-200/60">
+                <img
+                  src={
+                    activeCockpitTab === "issues"
+                      ? "/images/case-study/unified-canvas/14_cockpit_issues_failures_view.png"
+                      : activeCockpitTab === "logs"
+                      ? "/images/case-study/unified-canvas/12_cockpit_logs_view.png"
+                      : activeCockpitTab === "artifacts"
+                      ? "/images/case-study/unified-canvas/13_cockpit_artifacts_view.png"
+                      : activeCockpitTab === "clone-run"
+                      ? "/images/case-study/unified-canvas/11_clone_run_modal.png"
+                      : "/images/case-study/unified-canvas/10_cockpit_live_runtime.png"
+                  }
+                  alt="Original Cockpit Production Screenshot"
+                  className="w-full h-auto object-cover"
+                />
+              </div>
+
+              {/* Editorial Architecture Callouts (Open Non-Boxy Layout) */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-3 font-sans text-xs border-b border-slate-100 pb-4">
+                <div className="border-l-2 border-slate-300 pl-4 py-1 space-y-1">
+                  <span className="font-mono text-[10px] text-slate-400 uppercase font-bold block">Spatial Continuity</span>
+                  <p className="text-slate-700 leading-relaxed">
+                    Graph stays visible above while the Cockpit bottom drawer provides live telemetry, error logs, and artifact sizes without switching tools.
+                  </p>
+                </div>
+                <div className="border-l-2 border-emerald-500 pl-4 py-1 space-y-1">
+                  <span className="font-mono text-[10px] text-emerald-700 uppercase font-bold block">Brick-Anchored Telemetry</span>
+                  <p className="text-slate-800 leading-relaxed">
+                    Clicking any node instantly filters logs, metrics, and failures directly to that step (<code className="font-mono text-emerald-800 font-bold">Enrichment Step ✖ Failed · 4 err</code>).
+                  </p>
+                </div>
+                <div className="border-l-2 border-[#2563EB] pl-4 py-1 space-y-1">
+                  <span className="font-mono text-[10px] text-[#2563EB] uppercase font-bold block">1-Click Clone Run</span>
+                  <p className="text-slate-800 leading-relaxed">
+                    Failed runs can be cloned into isolated runs with preserved parameters, allowing data scientists to test schema fixes in seconds.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </motion.section>
+
+          {/* ─── 11. INFORMATION ARCHITECTURE (VISUAL DAG FLOWCHART) ─── */}
+          <motion.section
+            id="final-experience"
+            variants={fadeUpVariant}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="space-y-6"
+          >
+            <div className="space-y-1">
+              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
+                11 // INFORMATION ARCHITECTURE &amp; VISUAL FLOWCHART
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                Polymorphic DAG Execution Graph &amp; Port Wiring
+              </h2>
+            </div>
+
+            {/* Visual Interactive DAG Flowchart Container */}
+            <div className="p-6 rounded-3xl bg-[#090D16] border border-slate-800 text-white space-y-6 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3 text-xs font-mono text-slate-400">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                  <span className="text-white font-bold">LIVE DAG TOPOLOGY</span>
+                </div>
+                <span>4 STAGES · 2 CONDITIONAL BRANCHES · ZERO-ALT-TAB PINNING</span>
+              </div>
+
+              {/* Visual SVG Flowchart Pipeline */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 relative">
+                {/* Node 1: Ingestion */}
+                <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 space-y-2 relative group hover:border-blue-500 transition-all">
+                  <div className="flex items-center justify-between text-[11px] font-mono">
+                    <span className="text-blue-400 font-bold">01 // INGEST</span>
+                    <span className="text-emerald-400">✓ Done</span>
+                  </div>
+                  <strong className="text-sm text-white block">S3 Parquet Reader</strong>
+                  <div className="text-[11px] font-mono text-slate-400">Output: Tensor[256, 512]</div>
+                  <div className="flex items-center gap-1.5 pt-1">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    <span className="text-[10px] font-mono text-slate-400">Latency: 28ms</span>
+                  </div>
+                </div>
+
+                {/* Node 2: Tokenization & Linting */}
+                <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 space-y-2 relative group hover:border-blue-500 transition-all">
+                  <div className="flex items-center justify-between text-[11px] font-mono">
+                    <span className="text-blue-400 font-bold">02 // NORMALIZE</span>
+                    <span className="text-emerald-400">✓ Done</span>
+                  </div>
+                  <strong className="text-sm text-white block">Tokenizer &amp; Scale</strong>
+                  <div className="text-[11px] font-mono text-slate-400">Pre-flight Verified</div>
+                  <div className="flex items-center gap-1.5 pt-1">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    <span className="text-[10px] font-mono text-slate-400">Latency: 44ms</span>
+                  </div>
+                </div>
+
+                {/* Node 3: Model Training (Active/Inspect) */}
+                <div className="p-4 rounded-2xl bg-blue-950/40 border-2 border-blue-500 space-y-2 relative shadow-sm">
+                  <div className="flex items-center justify-between text-[11px] font-mono">
+                    <span className="text-blue-300 font-bold">03 // TRAIN</span>
+                    <span className="text-blue-400 animate-pulse">● Running</span>
+                  </div>
+                  <strong className="text-sm text-white block">Transformer A100</strong>
+                  <div className="text-[11px] font-mono text-blue-200">Port: Tensor[256, 1024]</div>
+                  <div className="flex items-center gap-1.5 pt-1">
+                    <span className="w-2 h-2 rounded-full bg-blue-400" />
+                    <span className="text-[10px] font-mono text-blue-300">VRAM: 18.4GB · Ep 1/10</span>
+                  </div>
+                </div>
+
+                {/* Node 4: Evaluation & Registry */}
+                <div className="p-4 rounded-2xl bg-slate-900/40 border border-slate-800 space-y-2 opacity-60">
+                  <div className="flex items-center justify-between text-[11px] font-mono">
+                    <span className="text-slate-400 font-bold">04 // REGISTER</span>
+                    <span className="text-slate-500">Queued</span>
+                  </div>
+                  <strong className="text-sm text-white block">ML Flow Registry</strong>
+                  <div className="text-[11px] font-mono text-slate-500">Contract: safetensors</div>
+                  <div className="flex items-center gap-1.5 pt-1">
+                    <span className="w-2 h-2 rounded-full bg-slate-600" />
+                    <span className="text-[10px] font-mono text-slate-500">Awaiting Node 03</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-900 text-xs font-mono text-slate-300 flex items-center justify-between">
+                <span>⚡ Click any DAG node to auto-focus the Cockpit telemetry and view isolated logs.</span>
+                <span className="text-emerald-400 font-bold">● Live Flow Active</span>
+              </div>
+            </div>
+          </motion.section>
+
+          {/* ─── 12. CORE ML PIPELINE PRODUCT SYSTEM SHOWCASE ─── */}
+          <motion.section
+            id="key-screens"
+            variants={fadeUpVariant}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="space-y-8 relative"
+          >
+            {/* Header with View Controls */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 bg-[#2563EB] rounded-full animate-pulse" />
+                  <h2 className="font-mono text-xs font-bold text-slate-900 uppercase tracking-wider">
+                    12 // 14 Production Screens Showcase
+                  </h2>
+                </div>
+                <p className="text-xs text-slate-500 font-sans">
+                  The complete ML pipeline workspace architecture across 4 engineering pillars.
+                </p>
+              </div>
+
+              {/* View Controls */}
+              <div className="flex items-center gap-2 font-mono text-xs">
+                <button
+                  onClick={() => setIsAutoPlaying(!isAutoPlaying)}
+                  className={`px-3.5 py-1.5 rounded-full font-medium transition-all flex items-center gap-1.5 ${
+                    isAutoPlaying
+                      ? "bg-slate-900 text-white font-bold shadow-xs"
+                      : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                  }`}
+                >
+                  {isAutoPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                  <span>{isAutoPlaying ? "Pause" : "Auto-Play"}</span>
+                </button>
+
+                <button
+                  onClick={() => setIsZoomModalOpen(true)}
+                  className="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-all flex items-center gap-1.5"
+                >
+                  <Maximize2 className="w-3.5 h-3.5" />
+                  <span>Fullscreen</span>
+                </button>
+
+                <button
+                  onClick={() => setProductViewMode(productViewMode === "mockup" ? "interactive" : "mockup")}
+                  className={`px-3.5 py-1.5 rounded-full font-medium transition-all flex items-center gap-1.5 ${
+                    productViewMode === "interactive"
+                      ? "bg-blue-600 text-white font-bold"
+                      : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                  }`}
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{productViewMode === "interactive" ? "Exit Simulator" : "Live Simulator"}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Clean 4-Pillar Filter Bar */}
+            <div className="flex flex-wrap items-center gap-2 font-mono text-xs border-b border-slate-100 pb-3">
+              <span className="text-[11px] text-slate-400 font-bold px-1 uppercase">Pillar:</span>
+              {[
+                { id: "all", label: "All (14)", target: 0 },
+                { id: "pillar1", label: "Pillar 1: Canvas & Config (01–02)", target: 0 },
+                { id: "pillar2", label: "Pillar 2: Node Creation & AI (03–07)", target: 2 },
+                { id: "pillar3", label: "Pillar 3: Discovery & Hub (08–09)", target: 7 },
+                { id: "pillar4", label: "Pillar 4: Cockpit Runtime (10–14)", target: 9 },
+              ].map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => {
+                    setActivePhaseFilter(p.id as any);
+                    setProductShowcaseIndex(p.target);
+                  }}
+                  className={`px-3 py-1 rounded-full transition-all shrink-0 cursor-pointer ${
+                    activePhaseFilter === p.id
+                      ? "bg-slate-900 text-white font-bold shadow-xs"
+                      : "text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200"
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+
+            {/* ─── SHOWCASE DISPLAY CONTAINER ─── */}
+            {productViewMode === "mockup" ? (
+              <div className="space-y-6">
+                {/* Screen Showcase Layout: Editorial Left + Sleek Production Desktop Right */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start pt-2">
+                  {/* Left Editorial Rationale Column */}
+                  <div className="lg:col-span-5 space-y-5">
+                    {/* Screen Position Badge */}
+                    <div className="flex items-center gap-2 font-mono text-xs text-slate-500">
+                      <span className="font-bold text-slate-900 px-2.5 py-0.5 rounded-full bg-slate-100 text-[11px]">
+                        Screen {pipelineScreens[productShowcaseIndex].step} of 14
+                      </span>
+                    </div>
+
+                    {/* Main Headline */}
+                    <div className="space-y-1">
+                      <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-snug">
+                        {pipelineScreens[productShowcaseIndex].headline}
+                      </h3>
+                      <span className="font-mono text-xs text-slate-400 block">
+                        {pipelineScreens[productShowcaseIndex].url}
+                      </span>
+                    </div>
+
+                    {/* UX Description */}
+                    <p className="text-sm text-slate-600 leading-relaxed font-sans">
+                      {pipelineScreens[productShowcaseIndex].description}
+                    </p>
+
+                    {/* 3-Part Editorial Rationales (Open Non-Boxy Layout) */}
+                    <div className="space-y-3 pt-2 border-t border-slate-100 text-xs font-sans">
+                      <div className="border-l-2 border-slate-300 pl-4 py-1 space-y-0.5">
+                        <span className="font-mono text-[10px] text-slate-400 uppercase font-bold block">Research Anchor</span>
+                        <p className="text-slate-700 leading-relaxed">
+                          {pipelineScreens[productShowcaseIndex].researchAnchor}
+                        </p>
+                      </div>
+
+                      <div className="border-l-2 border-[#2563EB] pl-4 py-1 space-y-0.5">
+                        <span className="font-mono text-[10px] text-[#2563EB] uppercase font-bold block">Why This Design</span>
+                        <p className="text-slate-800 leading-relaxed">
+                          {pipelineScreens[productShowcaseIndex].whyThisDesign}
+                        </p>
+                      </div>
+
+                      <div className="border-l-2 border-slate-400 pl-4 py-1 space-y-0.5">
+                        <span className="font-mono text-[10px] text-slate-500 uppercase font-bold block">What I Avoided</span>
+                        <p className="text-slate-700 leading-relaxed">
+                          {pipelineScreens[productShowcaseIndex].whatItAvoids}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right Viewport: Large Production Desktop Image (Light Theme & Natural Fit) */}
+                  <div className="lg:col-span-7 space-y-3">
+                    <div
+                      className="relative rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all bg-white border border-slate-200 group cursor-pointer"
+                      onClick={() => setIsZoomModalOpen(true)}
+                    >
+                      {/* Top macOS-style Light Browser Bar */}
+                      <div className="bg-slate-100/90 h-9 px-4 flex items-center justify-between border-b border-slate-200/80 font-mono text-[11px] text-slate-500 select-none">
+                        <div className="flex items-center gap-3 min-w-0 pr-2">
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span className="w-2.5 h-2.5 rounded-full bg-slate-300" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-slate-300" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-slate-300" />
+                          </div>
+                          <div className="bg-white px-2.5 py-0.5 rounded border border-slate-200/70 flex items-center gap-1.5 min-w-0">
+                            <span className="text-slate-600 truncate text-[11px]">
+                              {pipelineScreens[productShowcaseIndex].url}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2.5 shrink-0 whitespace-nowrap pl-2">
+                          <span className="text-slate-400 font-mono text-[10px]">v2.10 PROD</span>
+                          <ZoomIn className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-800 transition-colors" />
+                        </div>
+                      </div>
+
+                      {/* Screen Image with 100% Complete Natural Fit (No Cropping) */}
+                      <div className="relative bg-slate-50 w-full overflow-hidden">
+                        <AnimatePresence mode="wait">
+                          <motion.img
+                            key={productShowcaseIndex}
+                            src={pipelineScreens[productShowcaseIndex].image}
+                            alt={pipelineScreens[productShowcaseIndex].title}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.2, ease: "easeOut" }}
+                            className="w-full h-auto block object-contain"
+                          />
+                        </AnimatePresence>
+
+                        {/* Hover Quick Zoom Badge */}
+                        <div className="absolute bottom-4 right-4 px-3 py-1.5 bg-slate-900/80 backdrop-blur-sm text-white rounded-full opacity-0 group-hover:opacity-100 transition-all text-[11px] font-mono font-bold flex items-center gap-1.5 shadow-md">
+                          <ZoomIn className="w-3.5 h-3.5" />
+                          <span>Click for Fullscreen View</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Navigation Buttons Directly Below Key Screens */}
+                    <div className="flex items-center justify-between font-mono text-xs pt-1">
+                      <button
+                        onClick={() => setProductShowcaseIndex((prev) => Math.max(0, prev - 1))}
+                        disabled={productShowcaseIndex === 0}
+                        className="px-4 py-2 rounded-full bg-slate-100 text-slate-800 hover:bg-slate-200 disabled:opacity-30 disabled:cursor-not-allowed font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5" />
+                        <span>Previous Screen</span>
+                      </button>
+
+                      <span className="text-slate-400 font-bold">
+                        {productShowcaseIndex + 1} / {pipelineScreens.length}
+                      </span>
+
+                      <button
+                        onClick={() => setProductShowcaseIndex((prev) => Math.min(pipelineScreens.length - 1, prev + 1))}
+                        disabled={productShowcaseIndex === pipelineScreens.length - 1}
+                        className="px-5 py-2 rounded-full bg-slate-900 text-white hover:bg-black disabled:opacity-30 disabled:cursor-not-allowed font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
+                      >
+                        <span>Next Screen</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Fluid Timeline Scrubber Ribbon (All 14 Screens — Zero Boxiness) */}
+                <div className="pt-6 border-t border-slate-100 space-y-3">
+                  <div className="flex items-center justify-between font-mono text-xs text-slate-500">
+                    <span className="font-bold text-slate-800 uppercase flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-blue-500" />
+                      <span>Interactive Pipeline Scrubber // All 14 Production Screens</span>
+                    </span>
+                    <span className="font-['Caveat'] text-base text-blue-600 hidden sm:inline">
+                      Click any pill to scrub ✦
+                    </span>
+                  </div>
+
+                  {/* Horizontal Flowing Pill Scrubber */}
+                  <div className="flex gap-2 overflow-x-auto pb-3 pt-1 scrollbar-thin">
+                    {pipelineScreens.map((s, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => setProductShowcaseIndex(idx)}
+                        className={`flex-shrink-0 px-4 py-2.5 rounded-full text-left transition-all flex items-center gap-2.5 cursor-pointer ${
+                          productShowcaseIndex === idx
+                            ? "bg-slate-900 text-white shadow-md scale-105 font-bold"
+                            : "bg-white text-slate-700 hover:bg-slate-100 shadow-2xs hover:shadow-xs border border-slate-200/60"
+                        }`}
+                      >
+                        <span
+                          className={`w-2 h-2 rounded-full ${
+                            productShowcaseIndex === idx ? "bg-blue-400 animate-pulse" : "bg-slate-300"
+                          }`}
+                        />
+                        <span className="font-mono text-xs">#{s.step}</span>
+                        <span className="text-xs font-sans whitespace-nowrap">{s.title}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (
+                /* ─── INTERACTIVE LIVE SIMULATOR MODE ─── */
+                <div className="p-6 rounded-3xl bg-[#090D16] border border-slate-800 text-white space-y-6 shadow-2xl">
+                  {/* Top Bar with Dynamic Pipeline Tabs & +10 Overflow Switcher */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4 font-mono text-xs">
+                    <div className="flex items-center gap-2 overflow-x-auto max-w-[650px] pb-1">
+                      <div className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-800 text-slate-300 rounded border border-slate-700">
+                        <span className="font-bold">Aether Cascade Business Flow</span>
+                        <ChevronDown size={12} />
+                      </div>
+
+                      {/* Open Pipeline Tabs */}
+                      {[
+                        { id: "tab-1", title: "Table Data Augmentation", dirty: true },
+                        { id: "tab-2", title: "JSON Data Shaping", dirty: false },
+                        { id: "tab-3", title: "Salesforce Data Fetch", dirty: true },
+                      ].map((t) => (
+                        <button
+                          key={t.id}
+                          onClick={() => setActiveCanvasTab(t.id)}
+                          className={`px-3 py-1 rounded text-xs transition-all flex items-center gap-1.5 shrink-0 ${
+                            activeCanvasTab === t.id
+                              ? "bg-blue-600/30 text-blue-300 font-bold border border-blue-500/50"
+                              : "text-slate-400 hover:bg-slate-800"
+                          }`}
+                        >
+                          {t.dirty && <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />}
+                          <span className="truncate max-w-[140px]">{t.title}</span>
+                          <X size={11} className="opacity-60 hover:opacity-100" />
+                        </button>
+                      ))}
+
+                      {/* ─── +10 OVERFLOW TAB DROPDOWN BUTTON ─── */}
+                      <div className="relative">
+                        <button
+                          onClick={() => setTabOverflowOpen(!tabOverflowOpen)}
+                          className="px-2.5 py-1 bg-blue-950/80 hover:bg-blue-900 text-blue-300 font-bold border border-blue-600/40 rounded transition-all flex items-center gap-1"
+                        >
+                          <span>+12</span>
+                          <ChevronDown size={12} />
+                        </button>
+
+                        {/* Interactive Tab Overflow Modal Menu */}
+                        {tabOverflowOpen && (
+                          <div className="absolute top-8 left-0 w-80 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-3 z-50 space-y-2 font-mono text-xs">
+                            <div className="flex items-center gap-2 px-2 py-1.5 bg-slate-950 rounded-lg border border-slate-800">
+                              <Search size={12} className="text-slate-400" />
+                              <input
+                                type="text"
+                                placeholder="Search 15 open tabs..."
+                                value={tabSearchQuery}
+                                onChange={(e) => setTabSearchQuery(e.target.value)}
+                                className="bg-transparent border-none text-white focus:outline-none w-full text-xs"
+                              />
+                            </div>
+
+                            <div className="max-h-56 overflow-y-auto space-y-1">
+                              {[
+                                { id: "tab-1", title: "Table Data Augmentation", status: "Active", memory: "1.2 GB" },
+                                { id: "tab-2", title: "JSON Data Shaping", status: "Idle", memory: "420 MB" },
+                                { id: "tab-3", title: "Salesforce Data Fetch", status: "Streaming", memory: "890 MB" },
+                                { id: "tab-4", title: "Feature Normalizer v2", status: "Idle", memory: "2.1 GB" },
+                                { id: "tab-5", title: "Model Training (A100)", status: "Running", memory: "18.4 GB" },
+                                { id: "tab-6", title: "Validation Loss Sweep", status: "Queued", memory: "650 MB" },
+                                { id: "tab-7", title: "Embeddings Cache Ingest", status: "Idle", memory: "3.4 GB" },
+                                { id: "tab-8", title: "Transformer Classifier", status: "Active", memory: "4.8 GB" },
+                                { id: "tab-9", title: "Tensor Export Pipeline", status: "Idle", memory: "1.1 GB" },
+                                { id: "tab-10", title: "Model Evaluator (DCGAN)", status: "Complete", memory: "780 MB" },
+                                { id: "tab-11", title: "Drift Detector (Production)", status: "Monitoring", memory: "2.9 GB" },
+                                { id: "tab-12", title: "Inference Endpoint Sync", status: "Idle", memory: "510 MB" },
+                              ]
+                                .filter((t) => t.title.toLowerCase().includes(tabSearchQuery.toLowerCase()))
+                                .map((t) => (
+                                  <button
+                                    key={t.id}
+                                    onClick={() => {
+                                      setActiveCanvasTab(t.id);
+                                      setTabOverflowOpen(false);
+                                    }}
+                                    className="w-full text-left p-2 rounded-lg hover:bg-slate-800 flex items-center justify-between text-slate-300 hover:text-white"
+                                  >
+                                    <span className="truncate">{t.title}</span>
+                                    <span className="text-[10px] text-slate-500">{t.memory}</span>
+                                  </button>
+                                ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <span className="text-emerald-400 font-bold">● Operations View (v2.10)</span>
+                      <span className="text-slate-400">Tulika Pandey</span>
+                    </div>
+                  </div>
+
+                  {/* ─── 1. VISUAL CANVAS PILLAR ─── */}
+                  {productShowcaseIndex === 0 && (
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                      {/* Left Palette */}
+                      <div className="md:col-span-4 p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3 font-mono text-xs">
+                        <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                          <span className="font-bold text-white">Palette</span>
+                          <span className="text-slate-400">Variables</span>
+                        </div>
+                        <div className="space-y-1.5">
+                          <div className="text-blue-400 font-bold uppercase text-[10px]">▼ Data Ingestion</div>
+                          {[
+                            "Aether Data Cleansing",
+                            "Aether Data Enrichment",
+                            "Aether Feature Scaling",
+                            "Aether Feature Encoding",
+                            "Aether Data Balancing",
+                          ].map((b, i) => (
+                            <div key={i} className="p-2 rounded-lg bg-slate-950/60 border border-slate-800/80 flex items-center gap-2 hover:border-blue-500 transition-colors cursor-grab">
+                              <span className="text-blue-400">⚛</span>
+                              <span className="text-slate-200 text-[11px] truncate">{b}</span>
+                            </div>
+                          ))}
+                          <div className="text-slate-500 text-[10px] pt-1">▶ Data Validation</div>
+                          <div className="text-slate-500 text-[10px]">▶ Feature Engineering</div>
+                          <div className="text-slate-500 text-[10px]">▶ Model Selection</div>
+                          <div className="text-slate-500 text-[10px]">▶ Hyperparameter Tuning</div>
+                          <div className="text-slate-500 text-[10px]">▶ Model Evaluation</div>
+                        </div>
+                      </div>
+
+                      {/* Center Canvas with Wired Nodes */}
+                      <div className="md:col-span-8 p-6 rounded-2xl bg-[#06090F] border border-slate-800 relative min-h-[340px] flex items-center justify-center overflow-hidden">
+                        {/* Dot Grid Background */}
+                        <div className="absolute inset-0 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:16px_16px] opacity-30" />
+
+                        {/* Visual SVG Connecting Curves */}
+                        <svg className="absolute inset-0 w-full h-full pointer-events-none">
+                          <path
+                            d="M 230 170 C 310 170, 310 110, 380 110"
+                            fill="none"
+                            stroke="#2563EB"
+                            strokeWidth="2"
+                            strokeDasharray="4 4"
+                          />
+                          <path
+                            d="M 230 170 C 310 170, 310 230, 380 230"
+                            fill="none"
+                            stroke="#2563EB"
+                            strokeWidth="2"
+                          />
+                        </svg>
+
+                        {/* Nodes */}
+                        <div className="relative z-10 flex items-center justify-between w-full max-w-lg">
+                          {/* Source Node */}
+                          <div className="p-3.5 rounded-2xl bg-white text-slate-900 border-2 border-blue-500 shadow-xl space-y-1 w-52">
+                            <div className="flex items-center gap-2 font-bold text-xs">
+                              <span className="text-blue-600">⚛</span>
+                              <span>Data Integrity Verification</span>
+                            </div>
+                            <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 border-t border-slate-100 pt-1">
+                              <span>Port: Tensor[512]</span>
+                              <span className="w-2.5 h-2.5 rounded-full bg-blue-600 ring-2 ring-blue-200 cursor-pointer" />
+                            </div>
+                          </div>
+
+                          {/* Downstream Targets */}
+                          <div className="space-y-6">
+                            <div className="p-3.5 rounded-2xl bg-white text-slate-900 border border-slate-200 shadow-md space-y-1 w-52 opacity-90">
+                              <div className="flex items-center gap-2 font-bold text-xs">
+                                <span className="text-emerald-600">⚛</span>
+                                <span>Data Integrity Verification</span>
+                              </div>
+                              <div className="text-[10px] font-mono text-slate-500">Input: Tensor[512]</div>
+                            </div>
+
+                            <div className="p-3.5 rounded-2xl bg-white text-slate-900 border border-slate-200 shadow-md space-y-1 w-52 opacity-90">
+                              <div className="flex items-center gap-2 font-bold text-xs">
+                                <span className="text-purple-600">⚛</span>
+                                <span>Data Integrity Verification</span>
+                              </div>
+                              <div className="text-[10px] font-mono text-slate-500">Input: Tensor[512]</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ─── 2. NODE CONFIGURATION RIGHT DRAWER PILLAR ─── */}
+                  {productShowcaseIndex === 1 && (
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                      <div className="md:col-span-7 p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-3 font-mono text-xs">
+                        <span className="text-blue-400 font-bold uppercase text-[11px]">Selected Canvas Node</span>
+                        <div className="p-4 rounded-xl bg-slate-900 border border-slate-700 space-y-2">
+                          <strong className="text-white text-sm block">Continual Tasks Generator - FIXED</strong>
+                          <div className="text-slate-400 text-xs">Brick ID: 019c89dc-41b0-7795-909a-571e4ba5056f</div>
+                          <div className="text-emerald-400 font-bold">● V 1.2 Current · Updated 12/19/2023 10:58 PM</div>
+                        </div>
+                        <p className="text-slate-400 text-xs leading-relaxed">
+                          Selecting any brick on the canvas keeps spatial context while the configuration drawer opens directly beside it without obscuring neighbors.
+                        </p>
+                      </div>
+
+                      {/* The Actual Flyout Drawer UI */}
+                      <div className="md:col-span-5 p-5 rounded-3xl bg-white text-slate-900 border border-slate-200 shadow-2xl space-y-4 font-sans text-xs">
+                        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                          <strong className="font-bold text-sm text-slate-900 truncate">Continual Tasks Generator - FIXED</strong>
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => setNodeConfigMenuOpen(!nodeConfigMenuOpen)}
+                              className="p-1 rounded hover:bg-slate-100"
+                            >
+                              <MoreVertical size={14} className="text-slate-500" />
+                            </button>
+                            <X size={14} className="text-slate-400 cursor-pointer" />
+                          </div>
+                        </div>
+
+                        {/* Context Action Menu */}
+                        {nodeConfigMenuOpen && (
+                          <div className="p-2 rounded-xl bg-slate-900 text-white shadow-xl space-y-1 font-mono text-[11px]">
+                            <div className="p-1.5 rounded hover:bg-slate-800 cursor-pointer">Update Node Configuration</div>
+                            <div className="p-1.5 rounded hover:bg-slate-800 cursor-pointer">Export Node Configuration</div>
+                            <div className="p-1.5 rounded hover:bg-red-950 text-red-400 cursor-pointer">Delete Node</div>
+                          </div>
+                        )}
+
+                        {/* Tabs */}
+                        <div className="flex items-center gap-4 border-b border-slate-100 font-mono text-xs">
+                          <button
+                            onClick={() => setNodeDrawerTab("properties")}
+                            className={`pb-2 border-b-2 font-bold ${
+                              nodeDrawerTab === "properties" ? "border-blue-600 text-blue-600" : "border-transparent text-slate-400"
+                            }`}
+                          >
+                            Node Properties
+                          </button>
+                          <button
+                            onClick={() => setNodeDrawerTab("versions")}
+                            className={`pb-2 border-b-2 ${
+                              nodeDrawerTab === "versions" ? "border-blue-600 text-blue-600 font-bold" : "border-transparent text-slate-400"
+                            }`}
+                          >
+                            Node Versions (12)
+                          </button>
+                        </div>
+
+                        {/* Inputs Mappings */}
+                        <div className="space-y-1.5 font-mono text-[11px]">
+                          <span className="font-bold text-slate-700 uppercase block">Inputs</span>
+                          <div className="flex justify-between py-1 border-b border-slate-100 text-slate-600">
+                            <span>splitting_strategy</span>
+                            <span className="text-slate-900 font-bold">parameter / splitting_strategy</span>
+                          </div>
+                          <div className="flex justify-between py-1 border-b border-slate-100 text-slate-600">
+                            <span>splitting_strategy</span>
+                            <span className="text-blue-600 font-bold">artifact / val_set_v2</span>
+                          </div>
+                          <div className="flex justify-between py-1 border-b border-slate-100 text-slate-600">
+                            <span>config</span>
+                            <span className="text-blue-600 font-bold">artifact / val_set_v2</span>
+                          </div>
+                        </div>
+
+                        {/* Outputs Purple Chips */}
+                        <div className="space-y-1.5">
+                          <span className="font-mono font-bold text-slate-700 uppercase text-[11px] block">Outputs</span>
+                          <div className="flex gap-2">
+                            <span className="px-2.5 py-1 rounded-full bg-purple-100 text-purple-900 font-mono font-bold text-[11px]">
+                              tasks_pickle
+                            </span>
+                            <span className="px-2.5 py-1 rounded-full bg-purple-100 text-purple-900 font-mono font-bold text-[11px]">
+                              task_descriptions
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Pod Annotations */}
+                        <div className="space-y-1 font-mono text-[10px] bg-slate-50 p-2.5 rounded-xl text-slate-600">
+                          <div>cluster-autoscaler: <span className="font-bold text-red-600">false</span></div>
+                          <div>karpenter.sh/do-not-evict: <span className="font-bold text-emerald-600">true</span></div>
+                          <div>prometheus.io/scrape: <span className="font-bold text-emerald-600">true</span></div>
+                        </div>
+
+                        <button className="w-full py-2.5 bg-[#2563EB] hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition-all">
+                          Edit Node Interface
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ─── 3. CREATE NEW NODE WIZARD (STEP 1) PILLAR ─── */}
+                  {productShowcaseIndex === 2 && (
+                    <div className="p-6 rounded-3xl bg-white text-slate-900 border border-slate-200 shadow-2xl grid grid-cols-1 md:grid-cols-12 gap-8 font-sans">
+                      {/* Left 4-Step Stepper */}
+                      <div className="md:col-span-4 border-r border-slate-100 pr-6 space-y-6">
+                        <h3 className="font-black text-lg text-slate-900">Create New Node</h3>
+                        <div className="space-y-4 font-mono text-xs">
+                          {[
+                            { num: 1, title: "Create New Node", desc: "Start by defining what this node does." },
+                            { num: 2, title: "Inputs & Outputs", desc: "These define how your node connects with others." },
+                            { num: 3, title: "Node Logic", desc: "Write only the logic. I/O handled for you." },
+                            { num: 4, title: "Review & Publish", desc: "Configure environments and variables." },
+                          ].map((st) => (
+                            <button
+                              key={st.num}
+                              onClick={() => setWizardStep(st.num)}
+                              className={`w-full text-left flex items-start gap-3 p-2 rounded-xl transition-all ${
+                                wizardStep === st.num ? "bg-blue-50 text-blue-900 font-bold" : "text-slate-500 hover:bg-slate-50"
+                              }`}
+                            >
+                              <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                                wizardStep === st.num ? "bg-blue-600 text-white" : "bg-slate-200 text-slate-700"
+                              }`}>
+                                {st.num}
+                              </span>
+                              <div>
+                                <strong className="block text-xs text-slate-900">{st.title}</strong>
+                                <span className="text-[10px] text-slate-500 font-normal">{st.desc}</span>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Right Form Step 1 */}
+                      <div className="md:col-span-8 space-y-4 text-xs">
+                        <div className="space-y-1">
+                          <label className="font-mono font-bold text-slate-700 block">Node Name</label>
+                          <input
+                            type="text"
+                            value={wizardNodeName}
+                            onChange={(e) => setWizardNodeName(e.target.value)}
+                            className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-mono text-slate-900 focus:outline-blue-600"
+                          />
+                          <span className="text-[10px] font-mono text-slate-400">Unique name shown in the node palette.</span>
+                        </div>
+
+                        <div className="space-y-1">
+                          <label className="font-mono font-bold text-slate-700 block">Category</label>
+                          <select
+                            value={wizardCategory}
+                            onChange={(e) => setWizardCategory(e.target.value)}
+                            className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-mono text-slate-900 focus:outline-blue-600"
+                          >
+                            <option>Data Ingestion</option>
+                            <option>Data Validation</option>
+                            <option>Feature Engineering</option>
+                            <option>Model Selection</option>
+                            <option>Hyperparameter Tuning</option>
+                            <option>Model Evaluation</option>
+                          </select>
+                        </div>
+
+                        <div className="space-y-1">
+                          <label className="font-mono font-bold text-slate-700 block">Description</label>
+                          <textarea
+                            defaultValue="This policy ensures Terraform plan costs remain within the approved budget."
+                            rows={3}
+                            className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-sans text-slate-900 focus:outline-blue-600"
+                          />
+                        </div>
+
+                        <div className="flex justify-end pt-4">
+                          <button
+                            onClick={() => setProductShowcaseIndex(3)}
+                            className="px-5 py-2.5 bg-[#2563EB] hover:bg-blue-700 text-white font-bold rounded-xl transition-all shadow-sm"
+                          >
+                            Next: Inputs &amp; Outputs ➔
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ─── 4. INPUTS & OUTPUTS SCHEMA (STEP 2) PILLAR ─── */}
+                  {productShowcaseIndex === 3 && (
+                    <div className="p-6 rounded-3xl bg-white text-slate-900 border border-slate-200 shadow-2xl space-y-6 font-sans">
+                      {/* Blue Info Callout Banner */}
+                      <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 text-xs space-y-1">
+                        <strong className="font-bold text-sm block">About Inputs &amp; Outputs</strong>
+                        <p className="leading-relaxed">
+                          Inputs are values this node needs to run, and outputs are the results it produces. You'll be able to use these inputs directly in your node logic, and assign values to outputs without worrying about file paths or wiring.
+                        </p>
+                      </div>
+
+                      {/* Inputs Table */}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between font-mono text-xs">
+                          <strong className="font-bold text-slate-900">Inputs ({inputsList.length})</strong>
+                          <button
+                            onClick={() =>
+                              setInputsList([
+                                ...inputsList,
+                                { id: `in-${Date.now()}`, name: "new_tensor_param", type: "Tensor", required: true, defaultVal: "shape(256)" },
+                              ])
+                            }
+                            className="px-3 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg font-bold flex items-center gap-1"
+                          >
+                            <Plus size={12} />
+                            <span>Add Input</span>
+                          </button>
+                        </div>
+
+                        <div className="overflow-x-auto rounded-xl border border-slate-200">
+                          <table className="w-full text-xs text-left font-mono">
+                            <thead className="bg-slate-50 text-slate-500 border-b border-slate-200 text-[11px]">
+                              <tr>
+                                <th className="p-2.5">Name</th>
+                                <th className="p-2.5">Type</th>
+                                <th className="p-2.5">Required</th>
+                                <th className="p-2.5">Default Value</th>
+                                <th className="p-2.5 text-right">Action</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                              {inputsList.map((inp) => (
+                                <tr key={inp.id}>
+                                  <td className="p-2.5 font-bold text-slate-900">{inp.name}</td>
+                                  <td className="p-2.5 text-blue-600">{inp.type}</td>
+                                  <td className="p-2.5">{inp.required ? "✓ Required" : "Optional"}</td>
+                                  <td className="p-2.5 text-slate-500">{inp.defaultVal}</td>
+                                  <td className="p-2.5 text-right">
+                                    <button
+                                      onClick={() => setInputsList(inputsList.filter((x) => x.id !== inp.id))}
+                                      className="text-red-500 hover:text-red-700"
+                                    >
+                                      <Trash2 size={13} />
+                                    </button>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+
+                      {/* Outputs Table */}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between font-mono text-xs">
+                          <strong className="font-bold text-slate-900">Outputs ({outputsList.length})</strong>
+                          <button
+                            onClick={() =>
+                              setOutputsList([
+                                ...outputsList,
+                                { id: `out-${Date.now()}`, name: "evaluated_metrics_json", type: "JSON", desc: "Final accuracy results" },
+                              ])
+                            }
+                            className="px-3 py-1 bg-purple-50 text-purple-700 hover:bg-purple-100 rounded-lg font-bold flex items-center gap-1"
+                          >
+                            <Plus size={12} />
+                            <span>Add Output</span>
+                          </button>
+                        </div>
+
+                        <div className="overflow-x-auto rounded-xl border border-slate-200">
+                          <table className="w-full text-xs text-left font-mono">
+                            <thead className="bg-slate-50 text-slate-500 border-b border-slate-200 text-[11px]">
+                              <tr>
+                                <th className="p-2.5">Name</th>
+                                <th className="p-2.5">Type</th>
+                                <th className="p-2.5">Description</th>
+                                <th className="p-2.5 text-right">Action</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                              {outputsList.map((out) => (
+                                <tr key={out.id}>
+                                  <td className="p-2.5 font-bold text-slate-900">{out.name}</td>
+                                  <td className="p-2.5 text-purple-600">{out.type}</td>
+                                  <td className="p-2.5 text-slate-500">{out.desc}</td>
+                                  <td className="p-2.5 text-right">
+                                    <button
+                                      onClick={() => setOutputsList(outputsList.filter((x) => x.id !== out.id))}
+                                      className="text-red-500 hover:text-red-700"
+                                    >
+                                      <Trash2 size={13} />
+                                    </button>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-2">
+                        <button
+                          onClick={() => setProductShowcaseIndex(2)}
+                          className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold"
+                        >
+                          ← Previous
+                        </button>
+                        <button
+                          onClick={() => setProductShowcaseIndex(4)}
+                          className="px-5 py-2 bg-[#2563EB] hover:bg-blue-700 text-white font-bold rounded-xl transition-all shadow-sm"
+                        >
+                          Next: Node Logic ➔
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ─── 5. NODE LOGIC & RUN COMMANDS (STEP 3) PILLAR ─── */}
+                  {productShowcaseIndex === 4 && (
+                    <div className="p-6 rounded-3xl bg-white text-slate-900 border border-slate-200 shadow-2xl space-y-5 font-sans">
+                      {/* Blue Banner */}
+                      <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 text-xs space-y-1">
+                        <strong className="font-bold text-sm block">Write Only the Logic</strong>
+                        <p className="leading-relaxed">
+                          Inputs are injected and outputs are collected automatically at runtime. Ensure that input and output references in the code align with the node interface to avoid runtime failures.
+                        </p>
+                      </div>
+
+                      <div className="space-y-1 font-mono text-xs">
+                        <label className="font-bold text-slate-700 block">Upload Image / Docker Runtime</label>
+                        <input
+                          type="text"
+                          readOnly
+                          value="python-code.png (AWS ECR 3.10-slim-cuda)"
+                          className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800"
+                        />
+                      </div>
+
+                      {/* Commands */}
+                      <div className="space-y-1 font-mono text-xs">
+                        <div className="flex items-center justify-between">
+                          <label className="font-bold text-slate-700">Add Command</label>
+                          <span className="text-slate-400 text-[10px]">Auto-executed in container</span>
+                        </div>
+                        <div className="p-3 rounded-xl bg-slate-900 text-emerald-400 text-xs space-y-0.5 shadow-inner">
+                          <div>1 npm install</div>
+                          <div>2 python setup.py</div>
+                          <div>3 pip install -r requirements.txt</div>
+                          <div>4 pip install -r image</div>
+                        </div>
+                      </div>
+
+                      {/* Code Editor */}
+                      <div className="space-y-1 font-mono text-xs">
+                        <div className="flex items-center justify-between">
+                          <label className="font-bold text-slate-700">Code Editor (YAML / Python Contract)</label>
+                          <button
+                            onClick={() => {
+                              setCopiedCode(true);
+                              setTimeout(() => setCopiedCode(false), 1500);
+                            }}
+                            className="text-blue-600 hover:text-blue-800 text-[11px] flex items-center gap-1"
+                          >
+                            <Copy size={12} />
+                            <span>{copiedCode ? "Copied!" : "Copy Code"}</span>
+                          </button>
+                        </div>
+                        <pre className="p-4 rounded-2xl bg-[#0B0F19] text-slate-200 text-xs font-mono overflow-x-auto shadow-inner">
+{`name: Download DCGAN Data From CDN v4 - COMPLETE
+Description: Downloads complete dataset set from CDN for pipeline continuation
+inputs: raw_train_data_url
+# Input URLs from Upload Data To CDN v12 (COMPLETE SET)
+
+- name: raw_train_data_url
+  type: String
+  description: "URL to raw train dataset"
+
+outputs:
+- name: tasks_pickle
+  type: Artifact
+  description: "Processed training matrix"`}
+                        </pre>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ─── 6. NODE CODE VIEW (EVERY NODE IS PYTHON CODE) ─── */}
+                  {productShowcaseIndex === 5 && (
+                    <div className="p-6 rounded-3xl bg-white text-slate-900 border border-slate-200 shadow-2xl grid grid-cols-1 md:grid-cols-12 gap-6 font-sans">
+                      <div className="md:col-span-5 space-y-4">
+                        <div className="space-y-1">
+                          <span className="font-mono text-xs text-blue-600 font-bold uppercase">Split-Screen Architecture</span>
+                          <h4 className="text-xl font-black text-slate-900">Every Node is Python Code</h4>
+                        </div>
+                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
+                          A visual node is never an opaque binary block. Engineers can click <strong>Code Editor</strong> at any moment to inspect, edit, or copy the exact Python and YAML contract that executes under the hood.
+                        </p>
+                        <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1 font-mono text-xs">
+                          <span className="font-bold text-blue-900">● 100% Round-Trip Sync</span>
+                          <p className="text-blue-800 text-[11px]">
+                            Changing a parameter in the code updates the visual ports instantly on the canvas.
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Right Code View Split Screen */}
+                      <div className="md:col-span-7 rounded-2xl bg-[#090D16] border border-slate-800 p-5 space-y-3 font-mono text-xs text-white shadow-xl">
+                        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                          <div className="flex items-center gap-2 text-slate-300 font-bold">
+                            <FileCode size={14} className="text-blue-400" />
+                            <span>Data Integrity Verification.py</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button className="px-3 py-1 rounded bg-blue-600 text-white font-bold hover:bg-blue-500">
+                              Edit
+                            </button>
+                            <button className="p-1 rounded text-slate-400 hover:text-white">
+                              <Copy size={13} />
+                            </button>
+                            <button className="p-1 rounded text-slate-400 hover:text-white">
+                              <X size={13} />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="space-y-1 text-slate-300 text-xs font-mono max-h-64 overflow-y-auto">
+                          <div className="text-slate-500"># 01 // Data Integrity Verification Python Logic</div>
+                          <div className="text-blue-400">name: <span className="text-white">Download DCGAN Data From CDN v4</span></div>
+                          <div className="text-slate-400">Description: Downloads complete dataset set from CDN</div>
+                          <div className="text-purple-400">inputs: <span className="text-white">raw_train_data_url</span></div>
+                          <div className="pl-3 text-slate-400">- name: raw_train_data_url</div>
+                          <div className="pl-3 text-blue-300">  type: String</div>
+                          <div className="pl-3 text-slate-500">  description: "URL to raw train dataset"</div>
+                          <div className="text-emerald-400 pt-2">outputs:</div>
+                          <div className="pl-3 text-slate-400">- name: verified_dataset_tensor</div>
+                          <div className="pl-3 text-blue-300">  type: Tensor[256, 1024]</div>
+                          <div className="pl-3 text-slate-500">  description: "Normalized training array"</div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ─── 7. MULTI-TAB SWITCHER (10-15+ TABS) PILLAR ─── */}
+                  {productShowcaseIndex === 6 && (
+                    <div className="p-6 rounded-3xl bg-white text-slate-900 border border-slate-200 shadow-2xl space-y-4 font-sans">
+                      <div className="space-y-1">
+                        <span className="font-mono text-xs text-blue-600 font-bold uppercase">Tab Scalability &amp; Memory Isolation</span>
+                        <h4 className="text-xl font-black text-slate-900">Handling 15+ Concurrent Enterprise Pipelines</h4>
+                      </div>
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        Data scientists work across up to 15 pipelines simultaneously. Instead of wrapping or breaking the UI, the top bar intelligently shows the 3 most active tabs and consolidates the rest into an instant-search <strong>+12 Overflow Menu</strong> with live memory telemetry.
+                      </p>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-xs pt-2">
+                        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                          <span className="text-slate-400 font-bold block uppercase text-[10px]">Instant Fuzzy Search</span>
+                          <strong className="text-slate-900 block">Zero-Lag Filter</strong>
+                          <p className="text-slate-600 text-[11px]">Jump to any tab in under 200ms without scrolling.</p>
+                        </div>
+                        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                          <span className="text-blue-600 font-bold block uppercase text-[10px]">Dirty State Tracing</span>
+                          <strong className="text-slate-900 block">● Unsaved Changes</strong>
+                          <p className="text-slate-600 text-[11px]">Blue pulse indicator warns before closing uncommitted drafts.</p>
+                        </div>
+                        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                          <span className="text-emerald-600 font-bold block uppercase text-[10px]">Memory Telemetry</span>
+                          <strong className="text-slate-900 block">Per-Tab VRAM / Heap</strong>
+                          <p className="text-slate-600 text-[11px]">Highlights memory leaks before canvas freezes.</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ─── 8. AI-ASSISTED NODE CREATION (V2 AEON COPILOT) PILLAR ─── */}
+                  {productShowcaseIndex === 7 && (
+                    <div className="p-6 rounded-3xl bg-white text-slate-900 border border-slate-200 shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-8 font-sans">
+                      {/* Left: Full Form Scaffolding */}
+                      <div className="lg:col-span-7 space-y-4 text-xs border-r border-slate-100 pr-4">
+                        <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                          <span className="font-mono text-xs text-blue-600 font-bold uppercase">
+                            ← Brick Library &gt; Create New ML Brick
+                          </span>
+                          <span className="text-emerald-600 font-mono font-bold text-[11px] bg-emerald-50 px-2 py-0.5 rounded">
+                            ● Aeon Synchronized
+                          </span>
+                        </div>
+
+                        <div className="space-y-1">
+                          <label className="font-mono font-bold text-slate-700 block">
+                            Node Name <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            value={wizardNodeName}
+                            onChange={(e) => setWizardNodeName(e.target.value)}
+                            className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-mono text-slate-900 focus:outline-blue-600 font-bold"
+                          />
+                          <span className="text-[10px] font-mono text-slate-400">Unique name shown in the node palette.</span>
+                        </div>
+
+                        <div className="space-y-1">
+                          <label className="font-mono font-bold text-slate-700 block">
+                            Category <span className="text-red-500">*</span>
+                          </label>
+                          <select
+                            value={wizardCategory}
+                            onChange={(e) => setWizardCategory(e.target.value)}
+                            className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-mono text-slate-900 focus:outline-blue-600 font-bold"
+                          >
+                            <option>Data Ingestion</option>
+                            <option>Data Validation</option>
+                            <option>Feature Engineering</option>
+                            <option>Model Selection</option>
+                            <option>Hyperparameter Tuning</option>
+                            <option>Model Evaluation</option>
+                          </select>
+                        </div>
+
+                        <div className="space-y-1">
+                          <label className="font-mono font-bold text-slate-700 block">Description</label>
+                          <textarea
+                            defaultValue="This policy ensures Terraform plan costs remain within the approved budget and enforces schema integrity."
+                            rows={3}
+                            className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-sans text-slate-900 focus:outline-blue-600"
+                          />
+                        </div>
+
+                        <div className="space-y-1 font-mono text-xs">
+                          <label className="font-bold text-slate-700 block">Execution Type</label>
+                          <select
+                            value={wizardExecType}
+                            onChange={(e) => setWizardExecType(e.target.value)}
+                            className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 focus:outline-blue-600"
+                          >
+                            <option>Python Batch Operator</option>
+                            <option>Streaming Event Consumer</option>
+                            <option>Distributed PyTorch GPU Worker</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      {/* Right: Aeon AI Assistant Copilot Panel */}
+                      <div className="lg:col-span-5 rounded-2xl bg-gradient-to-b from-blue-50/80 to-slate-50/50 border border-blue-200 p-5 space-y-4 text-xs font-sans flex flex-col justify-between">
+                        <div className="space-y-3.5">
+                          <div className="flex items-center justify-between border-b border-blue-200/60 pb-2">
+                            <span className="font-mono text-[11px] font-bold text-blue-900 uppercase">Suggested Revenue</span>
+                            <button className="px-2.5 py-0.5 rounded-md bg-blue-600 text-white font-mono text-[10px] font-bold">
+                              Select
+                            </button>
+                          </div>
+
+                          <div className="flex flex-col items-center text-center space-y-2 py-3">
+                            <div className="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-md">
+                              <Sparkles size={20} />
+                            </div>
+                            <strong className="text-sm font-black text-slate-900 block">
+                              Ask anything or prompt with Aeon
+                            </strong>
+                            <p className="text-[11px] text-slate-500 leading-relaxed font-sans max-w-xs">
+                              Aeon can assist with defining and organising your requirements in your Digital Simulation Journey
+                            </p>
+                          </div>
+
+                          {/* Prompt Ideas Card */}
+                          <div className="p-3.5 rounded-xl bg-white border border-blue-200/80 shadow-2xs space-y-1.5 font-sans">
+                            <span className="font-mono text-[10px] font-bold uppercase text-slate-400">Prompt Ideas</span>
+                            <ul className="text-[11px] text-slate-700 space-y-1 list-disc list-inside">
+                              <li
+                                onClick={() => setWizardNodeName("Customer KYC Risk Scorer")}
+                                className="cursor-pointer hover:text-blue-600 transition-colors"
+                              >
+                                Define the key entities and their attributes
+                              </li>
+                              <li
+                                onClick={() => setWizardCategory("Data Ingestion")}
+                                className="cursor-pointer hover:text-blue-600 transition-colors"
+                              >
+                                Design a high-level ontology structure
+                              </li>
+                              <li
+                                onClick={() => setWizardExecType("Distributed PyTorch GPU Worker")}
+                                className="cursor-pointer hover:text-blue-600 transition-colors"
+                              >
+                                Map the connections between entities within
+                              </li>
+                            </ul>
+                          </div>
+
+                          {/* Quick Action Chips */}
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {["Ontology", "Customer KYC", "Set constraints", "Clean Missing Data"].map((chip, ci) => (
+                              <button
+                                key={ci}
+                                onClick={() => {
+                                  setWizardNodeName(`Aether ${chip} Operator`);
+                                  setWizardCategory("Feature Engineering");
+                                }}
+                                className="px-2.5 py-1 rounded-full bg-white border border-blue-200 hover:border-blue-500 text-blue-900 text-[10px] font-mono font-bold transition-all shadow-2xs"
+                              >
+                                + {chip}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Prompt Input Bar */}
+                        <div className="pt-3">
+                          <div className="p-2.5 bg-white border border-blue-300 rounded-xl shadow-sm flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 w-full">
+                              <Search size={14} className="text-blue-500 shrink-0" />
+                              <input
+                                type="text"
+                                placeholder="Ask Aeon anything..."
+                                className="w-full text-xs font-sans text-slate-800 placeholder:text-slate-400 focus:outline-none bg-transparent"
+                              />
+                            </div>
+                            <span className="text-slate-400 font-mono text-[10px]">🎙️</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  {/* ─── 9. NODE & ML BRICK LIBRARY PILLAR ─── */}
+                  {productShowcaseIndex === 8 && (
+                    <div className="p-6 rounded-3xl bg-white text-slate-900 border border-slate-200 shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-6 font-sans text-xs">
+                      {/* Left: Search, Activity Summary & Marketplace */}
+                      <div className="lg:col-span-3 space-y-4 border-r border-slate-100 pr-4">
+                        <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center gap-2">
+                          <Search size={13} className="text-slate-400" />
+                          <input
+                            type="text"
+                            placeholder="Search library..."
+                            className="bg-transparent border-none text-slate-800 text-xs focus:outline-none w-full"
+                          />
+                        </div>
+
+                        {/* Activity Summary */}
+                        <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 font-mono">
+                          <span className="font-bold text-[10px] uppercase text-slate-500 block">Activity Summary</span>
+                          <div className="space-y-1 text-slate-700 text-[11px]">
+                            <div className="flex justify-between">
+                              <span>Active Workflows</span>
+                              <strong className="text-slate-900">12</strong>
+                            </div>
+                            <div className="flex justify-between">
+                              <span>Files Created Today</span>
+                              <strong className="text-slate-900">3</strong>
+                            </div>
+                            <div className="flex justify-between">
+                              <span>Team Members</span>
+                              <strong className="text-slate-900">24</strong>
+                            </div>
+                            <div className="flex justify-between">
+                              <span>Deployed Processes</span>
+                              <strong className="text-slate-900">24</strong>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Holacracy Marketplace Card */}
+                        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-indigo-900 to-purple-900 text-white space-y-2">
+                          <div className="flex items-center justify-between text-[10px] font-mono">
+                            <span className="text-purple-300 font-bold uppercase">Marketplace</span>
+                            <span>➔</span>
+                          </div>
+                          <strong className="text-xs block font-bold">Trending Style Libraries</strong>
+                          <div className="p-2 rounded-xl bg-white/10 text-[11px] font-mono flex items-center justify-between">
+                            <span>Orion Library</span>
+                            <span className="text-purple-200 font-bold">$12.06</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Center: Brick Grid with Scope Filter */}
+                      <div className="lg:col-span-5 space-y-4">
+                        {/* Scope Filter Tabs */}
+                        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-100 font-mono text-[11px]">
+                          {(["all", "private", "org", "marketplace"] as const).map((filter) => (
+                            <button
+                              key={filter}
+                              onClick={() => setLibraryFilter(filter)}
+                              className={`px-3 py-1 rounded-lg transition-all capitalize ${
+                                libraryFilter === filter
+                                  ? "bg-slate-900 text-white font-bold"
+                                  : "text-slate-500 hover:bg-slate-100"
+                              }`}
+                            >
+                              {filter === "org" ? "Published to Org" : filter}
+                            </button>
+                          ))}
+                        </div>
+
+                        {/* Brick Cards */}
+                        <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+                          {[
+                            {
+                              id: "b-1",
+                              name: "Predictive Maintenance BPMN",
+                              author: "by Anya Petrova, July 2023",
+                              version: "124",
+                              runs: "124",
+                              used: "9",
+                              type: "Data Integrity Verification",
+                            },
+                            {
+                              id: "b-2",
+                              name: "Customer Profiling Pipeline",
+                              author: "by Anya Petrova, July 2023",
+                              version: "124",
+                              runs: "124",
+                              used: "9",
+                              type: "Analytics Dashboard",
+                            },
+                            {
+                              id: "b-3",
+                              name: "Sentiment Analysis ML Pipeline",
+                              author: "by Anya Petrova, July 2023",
+                              version: "124",
+                              runs: "124",
+                              used: "9",
+                              type: "Data Integrity Verification",
+                            },
+                            {
+                              id: "b-4",
+                              name: "Claims Processing BPMN Model",
+                              author: "by Anya Petrova, July 2023",
+                              version: "124",
+                              runs: "124",
+                              used: "9",
+                              type: "Analytics Dashboard",
+                            },
+                          ].map((brick) => (
+                            <div
+                              key={brick.id}
+                              onClick={() => setSelectedLibraryBrick(brick.name)}
+                              className={`p-3 rounded-2xl border transition-all cursor-pointer space-y-2 ${
+                                selectedLibraryBrick === brick.name
+                                  ? "bg-blue-50/50 border-blue-500 shadow-sm"
+                                  : "bg-slate-50/70 border-slate-200 hover:border-slate-300"
+                              }`}
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="px-2 py-0.5 rounded bg-white text-slate-600 font-mono text-[9px] font-bold border border-slate-200">
+                                  👥 Published to Org
+                                </span>
+                                <span className="font-mono text-[10px] text-slate-400">v{brick.version}</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <span className="text-blue-600 font-bold">⚛</span>
+                                <strong className="text-slate-900 text-xs block">{brick.name}</strong>
+                              </div>
+                              <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 border-t border-slate-200/60 pt-1.5">
+                                <span>{brick.author}</span>
+                                <span>Used in {brick.used} · {brick.runs} Runs</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Right: Selected Brick Detail Drawer */}
+                      <div className="lg:col-span-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 font-sans">
+                        <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                          <strong className="text-slate-900 text-xs truncate">{selectedLibraryBrick}</strong>
+                          <X size={14} className="text-slate-400 cursor-pointer" />
+                        </div>
+
+                        {/* Tabs */}
+                        <div className="flex items-center gap-3 border-b border-slate-200 font-mono text-[10px]">
+                          {(["overview", "access", "versions"] as const).map((tab) => (
+                            <button
+                              key={tab}
+                              onClick={() => setLibraryDrawerTab(tab)}
+                              className={`pb-1 capitalize ${
+                                libraryDrawerTab === tab
+                                  ? "border-b-2 border-blue-600 text-blue-600 font-bold"
+                                  : "text-slate-400"
+                              }`}
+                            >
+                              {tab}
+                            </button>
+                          ))}
+                        </div>
+
+                        <p className="text-[11px] text-slate-600 leading-relaxed">
+                          Sends an approval request to Slack and waits for a response from the named approver. Supports threaded follow-ups.
+                        </p>
+
+                        <div className="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1 font-mono text-[10px]">
+                          <div className="flex items-center justify-between">
+                            <span className="text-emerald-600 font-bold">● V 1.2 Current</span>
+                            <span className="text-slate-400">12/19/2023</span>
+                          </div>
+                          <div className="text-slate-500 truncate">ID: 019c89dc-41b0-7795-909a</div>
+                          <div className="text-slate-700 font-bold">Author: Deborah Tjokrowinoto</div>
+                        </div>
+
+                        {/* Metric Boxes */}
+                        <div className="grid grid-cols-2 gap-2 font-mono text-center">
+                          <div className="p-2 rounded-xl bg-white border border-slate-200">
+                            <span className="text-[9px] text-slate-400 uppercase block">Used In</span>
+                            <strong className="text-sm text-slate-900">2 Workflows</strong>
+                          </div>
+                          <div className="p-2 rounded-xl bg-white border border-slate-200">
+                            <span className="text-[9px] text-slate-400 uppercase block">Total Runs</span>
+                            <strong className="text-sm text-emerald-600">2 Completed</strong>
+                          </div>
+                        </div>
+
+                        {/* Inputs */}
+                        <div className="space-y-1 font-mono text-[10px]">
+                          <span className="font-bold text-slate-600 uppercase block">Inputs Mappings</span>
+                          <div className="text-slate-700 bg-white p-1.5 rounded border border-slate-200 truncate">
+                            splitting_strategy ➔ parameter
+                          </div>
+                          <div className="text-blue-700 bg-white p-1.5 rounded border border-slate-200 truncate">
+                            val_set_v2 ➔ artifact
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 pt-1">
+                          <button className="w-full py-2 bg-[#2563EB] hover:bg-blue-700 text-white font-bold rounded-xl transition-all shadow-xs">
+                            Confirm
+                          </button>
+                          <button className="px-3 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold rounded-xl">
+                            Close
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ─── 10. HOME TAB & ALL WORKFLOWS PILLAR ─── */}
+                  {productShowcaseIndex === 9 && (
+                    <div className="p-6 rounded-3xl bg-white text-slate-900 border border-slate-200 shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-6 font-sans text-xs">
+                      {/* Left Sidebar: Search, Actions, Summary & Activity Log */}
+                      <div className="lg:col-span-4 space-y-4 border-r border-slate-100 pr-4">
+                        <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center gap-2">
+                          <Search size={13} className="text-slate-400" />
+                          <input
+                            type="text"
+                            placeholder="Search workflows..."
+                            className="bg-transparent border-none text-slate-800 text-xs focus:outline-none w-full"
+                          />
+                        </div>
+
+                        {/* Action Quick Links */}
+                        <div className="space-y-1.5 font-mono text-[11px]">
+                          <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:bg-blue-50 transition-colors flex items-center justify-between cursor-pointer">
+                            <div className="flex items-center gap-2">
+                              <span className="text-blue-600 font-bold">📥</span>
+                              <div>
+                                <strong className="block text-slate-900 text-xs font-sans">Import File</strong>
+                                <span className="text-slate-400 text-[10px]">Upload existing work</span>
+                              </div>
+                            </div>
+                            <span>➔</span>
+                          </div>
+
+                          <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:bg-blue-50 transition-colors flex items-center justify-between cursor-pointer">
+                            <div className="flex items-center gap-2">
+                              <span className="text-purple-600 font-bold">🧱</span>
+                              <div>
+                                <strong className="block text-slate-900 text-xs font-sans">Brick Library</strong>
+                                <span className="text-slate-400 text-[10px]">Browse 124 components</span>
+                              </div>
+                            </div>
+                            <span>➔</span>
+                          </div>
+
+                          <div className="p-2.5 rounded-xl bg-gradient-to-r from-blue-900 to-indigo-900 text-white flex items-center justify-between cursor-pointer shadow-xs">
+                            <div className="flex items-center gap-2">
+                              <span className="text-blue-300 font-bold">🌐</span>
+                              <div>
+                                <strong className="block text-white text-xs font-sans">Explore in Marketplace</strong>
+                                <span className="text-blue-200 text-[10px]">Start from a pattern</span>
+                              </div>
+                            </div>
+                            <ExternalLink size={12} className="text-blue-300" />
+                          </div>
+                        </div>
+
+                        {/* Activity Summary */}
+                        <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5 font-mono text-[11px]">
+                          <span className="font-bold text-[10px] uppercase text-slate-500 block">Activity Summary</span>
+                          <div className="flex justify-between text-slate-700">
+                            <span>Active Workflows</span>
+                            <strong className="text-slate-900">12</strong>
+                          </div>
+                          <div className="flex justify-between text-slate-700">
+                            <span>Files Created Today</span>
+                            <strong className="text-slate-900">3</strong>
+                          </div>
+                          <div className="flex justify-between text-slate-700">
+                            <span>Team Members</span>
+                            <strong className="text-slate-900">24</strong>
+                          </div>
+                          <div className="flex justify-between text-slate-700">
+                            <span>Deployed Processes</span>
+                            <strong className="text-slate-900">24</strong>
+                          </div>
+                        </div>
+
+                        {/* Activity Log Timeline */}
+                        <div className="space-y-2 font-mono text-[10px] bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                          <span className="font-bold uppercase text-slate-500 block">Activity Log</span>
+                          <div className="space-y-2 border-l-2 border-slate-200 pl-2">
+                            <div>
+                              <span className="text-slate-400 block">2024-05-20 10:05 AM</span>
+                              <span className="text-slate-700">Seller agrees to free onboarding &amp; net-60 terms.</span>
+                            </div>
+                            <div>
+                              <span className="text-slate-400 block">2024-11-25 10:05 AM</span>
+                              <span className="text-slate-700">DataEdge delivered updated AI algorithm for testing.</span>
+                            </div>
+                            <div>
+                              <span className="text-slate-400 block">2024-11-25 10:02 AM</span>
+                              <span className="text-slate-700">StreamTech proposed timeline adjustments.</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Right Main Workflows Area */}
+                      <div className="lg:col-span-8 space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                          <div className="flex items-center gap-2">
+                            <span className="text-base font-black text-slate-900">🏠 All Workflows</span>
+                          </div>
+
+                          <button className="px-4 py-2 bg-[#2563EB] hover:bg-blue-700 text-white font-bold rounded-xl flex items-center gap-1.5 shadow-xs transition-all">
+                            <span>+ Create New</span>
+                            <ChevronDown size={13} />
+                          </button>
+                        </div>
+
+                        {/* Scope Filter Pills */}
+                        <div className="flex items-center gap-2 font-mono text-[11px]">
+                          {(["all", "published", "deployed", "drafts"] as const).map((hf) => (
+                            <button
+                              key={hf}
+                              onClick={() => setHomeFilter(hf)}
+                              className={`px-3 py-1 rounded-lg capitalize transition-all ${
+                                homeFilter === hf
+                                  ? "bg-slate-900 text-white font-bold"
+                                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                              }`}
+                            >
+                              {hf}
+                            </button>
+                          ))}
+                        </div>
+
+                        {/* Workflows 2x2 Grid */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[480px] overflow-y-auto pr-1">
+                          {[
+                            {
+                              id: "wf-1",
+                              title: "Customer KYC Workflow 1",
+                              desc: "Customer onboarding flow with KYC, identity checks, and secure approval steps.",
+                              iconColor: "text-pink-600",
+                              icon: "⚛",
+                              success: "98%",
+                              latency: "96ms",
+                              issues: "02",
+                              runs: "124",
+                              updated: "Today, 10:21",
+                            },
+                            {
+                              id: "wf-2",
+                              title: "Supplier Onboarding Flow",
+                              desc: "Automated vendor risk scoring, catalog ingestion, and compliance verification.",
+                              iconColor: "text-purple-600",
+                              icon: "☊",
+                              success: "98%",
+                              latency: "96ms",
+                              issues: "02",
+                              runs: "124",
+                              updated: "Today, 10:21",
+                            },
+                            {
+                              id: "wf-3",
+                              title: "Mobius Project 1",
+                              desc: "Multi-modal feature transformation and distributed embedding indexing.",
+                              iconColor: "text-blue-600",
+                              icon: "⚡",
+                              success: "98%",
+                              latency: "96ms",
+                              issues: "02",
+                              runs: "124",
+                              updated: "Today, 10:21",
+                            },
+                            {
+                              id: "wf-4",
+                              title: "Expense Reimbursement Process",
+                              desc: "Real-time receipt OCR parsing, GL code classification, and automated approval DAG.",
+                              iconColor: "text-cyan-600",
+                              icon: "⟲",
+                              success: "98%",
+                              latency: "96ms",
+                              issues: "02",
+                              runs: "124",
+                              updated: "Today, 10:21",
+                            },
+                          ].map((wf) => (
+                            <div
+                              key={wf.id}
+                              className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-blue-400 hover:shadow-md transition-all space-y-3 font-sans"
+                            >
+                              {/* Mini-Map DAG Preview Box */}
+                              <div className="h-20 rounded-xl bg-slate-900 border border-slate-800 p-2 relative flex items-center justify-center overflow-hidden">
+                                <div className="absolute inset-0 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:8px_8px] opacity-40" />
+                                <div className="flex items-center gap-2 z-10">
+                                  <span className="w-4 h-4 rounded-full bg-blue-500/80 ring-2 ring-blue-400/40" />
+                                  <span className="w-8 h-0.5 bg-blue-500" />
+                                  <span className="w-4 h-4 rounded-full bg-purple-500/80 ring-2 ring-purple-400/40" />
+                                  <span className="w-8 h-0.5 bg-purple-500" />
+                                  <span className="w-4 h-4 rounded-full bg-emerald-500/80 ring-2 ring-emerald-400/40" />
+                                </div>
+                              </div>
+
+                              <div className="space-y-1">
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2">
+                                    <span className={`font-bold ${wf.iconColor}`}>{wf.icon}</span>
+                                    <strong className="text-slate-900 text-xs block">{wf.title}</strong>
+                                  </div>
+                                  <button className="text-slate-400 hover:text-slate-600">
+                                    <MoreVertical size={13} />
+                                  </button>
+                                </div>
+                                <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">{wf.desc}</p>
+                              </div>
+
+                              {/* Telemetry Stats Bar */}
+                              <div className="grid grid-cols-4 gap-1 p-2 rounded-xl bg-slate-50 text-[10px] font-mono text-center border border-slate-100">
+                                <div>
+                                  <span className="text-slate-400 block text-[9px]">Success</span>
+                                  <strong className="text-emerald-600">{wf.success}</strong>
+                                </div>
+                                <div>
+                                  <span className="text-slate-400 block text-[9px]">Latency</span>
+                                  <strong className="text-slate-800">{wf.latency}</strong>
+                                </div>
+                                <div>
+                                  <span className="text-slate-400 block text-[9px]">Issues</span>
+                                  <strong className="text-amber-600">{wf.issues}</strong>
+                                </div>
+                                <div>
+                                  <span className="text-slate-400 block text-[9px]">Runs</span>
+                                  <strong className="text-slate-800">{wf.runs}</strong>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 border-t border-slate-100 pt-2">
+                                <div className="flex items-center gap-1">
+                                  <span className="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center text-[8px] font-bold">
+                                    Y
+                                  </span>
+                                  <span className="w-4 h-4 rounded-full bg-purple-600 text-white flex items-center justify-center text-[8px] font-bold">
+                                    A
+                                  </span>
+                                  <span>+10</span>
+                                </div>
+                                <span>{wf.updated}</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+          </motion.section>
+
+          {/* ─── 16. THE EIGHT DESIGN DECISIONS ─── */}
+          <motion.section
+            id="critique"
+            variants={fadeUpVariant}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="space-y-6"
+          >
+            <div className="space-y-1">
+              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
+                13 // DESIGN DECISIONS &amp; TRADE-OFFS
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                The Eight Design Decisions
+              </h2>
+            </div>
+
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table className="w-full text-xs text-left font-sans">
+                <thead className="bg-slate-50 font-mono text-[11px] text-slate-500 uppercase border-b border-slate-200">
+                  <tr>
+                    <th className="p-3">Decision</th>
+                    <th className="p-3">Why</th>
+                    <th className="p-3">Alternative Rejected</th>
+                    <th className="p-3">Impact</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {[
+                    { dec: "Bottom panel, not page", why: "Panel stays pinned; page is a destination you leave", alt: "Full-page execution view", impact: "Canvas never disappears. Alt-tab has no reason to fire." },
+                    { dec: "Side panel, not modal", why: "Users need to see the graph while editing", alt: "Full-screen modal", impact: "Config makes sense in context of neighbors." },
+                    { dec: "Locked signature tied to ports", why: "Schema drift caused silent runtime failures", alt: "Free-form code, ports inferred later", impact: "Code and schema can't disagree." },
+                    { dec: "AI scaffolding from port types", why: "Generic boilerplate doesn't match the contract", alt: "Generic template with TODOs", impact: "Starting code matches I/O types. User fills logic, not plumbing." },
+                    { dec: "Validation before run", why: "Port mismatches knowable before compute", alt: "Run first, crash later", impact: "Fix before spending compute. First-run success up." },
+                    { dec: "Brick-level status on canvas", why: "Pipeline-level 'running' tells you nothing", alt: "Single status bar", impact: "See which brick runs, which queues, which is done." },
+                    { dec: "Re-run single brick", why: "Late failure shouldn't force full re-run", alt: "Full-pipeline re-run only", impact: "Faster iteration, lower cost." },
+                    { dec: "Retry / Run-from-here at node level", why: "Users needed to act on a single step, not the whole pipeline", alt: "Pipeline-level re-run only", impact: "Failure becomes a decision, not a restart." },
+                  ].map((row, idx) => (
+                    <tr key={idx} className="hover:bg-slate-50">
+                      <td className="p-3 font-mono font-bold text-slate-900">{row.dec}</td>
+                      <td className="p-3 text-slate-700">{row.why}</td>
+                      <td className="p-3 text-red-600 font-mono">{row.alt}</td>
+                      <td className="p-3 text-emerald-700 font-medium">{row.impact}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </motion.section>
+
+          {/* ─── 14. 14 UX STATES MATRIX ─── */}
+          <motion.section
+            id="edge-cases"
+            variants={fadeUpVariant}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="space-y-6"
+          >
+            <div className="space-y-1">
+              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
+                14 // 14 UX STATES MATRIX
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                All 14 UX States
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {uxStates.map((st) => (
+                <div key={st.id} className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <span className={`w-2 h-2 rounded-full ${st.dot}`} />
+                    <span className="font-mono text-xs font-bold text-slate-900">{st.title}</span>
+                  </div>
+                  <p className="text-xs text-slate-600 font-sans">{st.desc}</p>
+                </div>
+              ))}
+            </div>
+          </motion.section>
+
+          {/* ─── 15. INTERFACE MICROCOPY ─── */}
+          <motion.section
+            id="microcopy"
+            variants={fadeUpVariant}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="space-y-6"
+          >
+            <div className="space-y-1">
+              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
+                15 // MICROCOPY &amp; SYSTEM MESSAGES
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                What The Interface Says
+              </h2>
+            </div>
+
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table className="w-full text-xs text-left font-sans">
+                <thead className="bg-slate-50 font-mono text-[11px] text-slate-500 uppercase border-b border-slate-200">
+                  <tr>
+                    <th className="p-3">Context</th>
+                    <th className="p-3">Interface Copy</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {[
+                    { ctx: "Run — pipeline ready", copy: "Run pipeline" },
+                    { ctx: "Run — brick selected", copy: "Re-run this brick only" },
+                    { ctx: "Validation — schema drift", copy: "train_model expects Tensor[1024] but normalizer outputs Tensor[512]. Fix the port or the upstream brick." },
+                    { ctx: "Validation — all clear", copy: "Everything checks out. Ready to run." },
+                    { ctx: "Failed brick", copy: "This brick failed during execution. The error is shown below with the line and port that caused it." },
+                    { ctx: "Editor — inline error", copy: "ShapeError on line 47: input (256, 512) but layer expects (256, 1024). Port declares Tensor[1024]." },
+                    { ctx: "Run completed", copy: "Pipeline completed. All 4 bricks succeeded. Compare with previous runs in Run History." },
+                    { ctx: "Tooltip — Cockpit filter", copy: "This tab shows information for the selected brick. Click a brick on the canvas to switch." },
+                  ].map((m, i) => (
+                    <tr key={i} className="hover:bg-slate-50">
+                      <td className="p-3 font-mono font-bold text-slate-800">{m.ctx}</td>
+                      <td className="p-3 font-mono text-blue-700 bg-blue-50/40 rounded">{m.copy}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </motion.section>
+
+          {/* ─── 16. VISUAL DESIGN NOTES & TOKENS ─── */}
+          <motion.section
+            id="design-system"
+            variants={fadeUpVariant}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="space-y-6"
+          >
+            <div className="space-y-1">
+              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
+                16 // VISUAL DESIGN NOTES
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                Visual Tokens &amp; Density
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {[
+                { title: "Canvas Background (#0A0A0A)", desc: "Neutral, slightly warm work surface. Dark canvas keeps status colors high-contrast without eye strain." },
+                { title: "Status Colors", desc: "Running (#4A9EFF), Success (#4ADE80), Failure (#F87171), Warning (#FBBF24). Used exclusively for execution feedback." },
+                { title: "Cockpit Density", desc: "Compact layout sharing screen with canvas. Monospace logs, tight padding, collapsible to ambient tab bar." },
+                { title: "Accessibility", desc: "Status never color-only (text label + icon shape). Keyboard-navigable with ARIA tabs and live regions." },
+              ].map((v, i) => (
+                <div key={i} className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs space-y-1">
+                  <span className="font-mono text-xs font-bold text-slate-900">{v.title}</span>
+                  <p className="text-xs text-slate-600">{v.desc}</p>
+                </div>
+              ))}
+            </div>
+          </motion.section>
+
+          {/* ─── 17. IMPACT & HONEST REFLECTION ─── */}
+          <motion.section
+            id="reflection"
+            variants={fadeUpVariant}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="space-y-8 pb-16"
+          >
+            <div className="space-y-1">
+              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
+                17 // IMPACT &amp; HONEST REFLECTION
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                Prototype Test Results &amp; Reflection
+              </h2>
+            </div>
+
+            {/* Test Results Open Metric Columns */}
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-6 pt-2 border-t border-slate-100">
+              {[
+                { stat: "34%", label: "Reduction in Tool Switching", sub: "Operators stayed focused on one surface" },
+                { stat: "28%", label: "Faster Diagnosis", sub: "Versus 18-minute baseline" },
+                { stat: "22%", label: "First-Run Success Improvement", sub: "Caught by pre-run schema linting" },
+                { stat: "41%", label: "Unprompted Cockpit Use", sub: "Used as primary debug surface immediately" },
+                { stat: "6/7", label: "Failed Brick Identified", sub: "Found failing brick without any hints" },
+                { stat: "0", label: "Alt-Tabs to External Logs", sub: "The reflex didn't fire a single time!" },
+              ].map((res, i) => (
+                <div key={i} className="border-l-2 border-slate-200 pl-3 py-1 space-y-1">
+                  <div className="text-3xl font-black text-slate-900 font-mono">{res.stat}</div>
+                  <div className="text-xs font-bold text-slate-800">{res.label}</div>
+                  <div className="text-[11px] text-slate-500">{res.sub}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* Honest Reflection Editorial */}
+            <div className="p-6 rounded-3xl bg-slate-900 text-white space-y-4 shadow-lg">
+              <span className="font-mono text-xs font-bold text-blue-400 uppercase tracking-wider">
+                CLOSING HONESTLY
+              </span>
+              <p className="text-sm text-slate-300 leading-relaxed">
+                The Cockpit as a pinned panel was the call I was most nervous about. Every existing tool had made execution a separate page, and there was pressure to follow that convention. Testing confirmed the panel was the right instinct — users didn't leave the canvas, and the ones who used it unprompted treated it like it had always been there. Once they learned that selecting a brick filtered every tab, they started navigating the pipeline by clicking bricks to inspect them. That was exactly the behavior I'd hoped for.
+              </p>
+              <p className="text-sm text-slate-300 leading-relaxed">
+                If I'm honest, there are things I deliberately left out: parallel-branch failure handling and collaborative execution. In a next version, I'd address the parallel-failure case first with a failure-summary mode in Overview. But the core was the alt-tab, the orphaned error, the canvas going quiet. That's what I fixed.
+              </p>
+              <div className="pt-2 border-t border-white/10 flex items-center justify-between font-mono text-xs text-slate-400">
+                <span>— Senior Product Designer, Unified Canvas</span>
+                <span className="text-blue-400">9 weeks · ML Pipeline Execution &amp; Inspection</span>
+              </div>
+            </div>
+          </motion.section>
+        </main>
+      </div>
+
+      {/* ─── FULLSCREEN PRODUCTION SCREEN ZOOM MODAL ─── */}
+      <AnimatePresence>
+        {isZoomModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col justify-between p-4 sm:p-8"
+          >
+            {/* Modal Top Bar */}
+            <div className="flex items-center justify-between font-mono text-xs text-white/70 border-b border-white/10 pb-4">
+              <div className="flex items-center gap-3">
+                <span className="bg-[#2563EB] text-white px-2.5 py-1 rounded font-bold">
+                  Screen {pipelineScreens[productShowcaseIndex].step} / 14
+                </span>
+                <span className="text-white font-bold text-sm hidden sm:inline">
+                  {pipelineScreens[productShowcaseIndex].title}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-white/50 hidden sm:inline">Press Esc or Close</span>
+                <button
+                  onClick={() => setIsZoomModalOpen(false)}
+                  className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Modal Image Viewport */}
+            <div className="flex-1 flex items-center justify-center my-4 relative max-h-[82vh]">
+              <img
+                src={pipelineScreens[productShowcaseIndex].image}
+                alt={pipelineScreens[productShowcaseIndex].title}
+                className="max-h-full max-w-full object-contain rounded-xl shadow-2xl border border-white/10"
+              />
+            </div>
+
+            {/* Modal Bottom Controls */}
+            <div className="flex items-center justify-between border-t border-white/10 pt-4 font-mono text-xs text-white/70">
+              <button
+                onClick={() => setProductShowcaseIndex((prev) => Math.max(0, prev - 1))}
+                disabled={productShowcaseIndex === 0}
+                className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed text-white font-bold transition-all flex items-center gap-2"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span>Previous Screen</span>
+              </button>
+
+              <div className="text-center hidden sm:block">
+                <span className="text-white font-bold block">{pipelineScreens[productShowcaseIndex].headline}</span>
+                <span className="text-white/40 text-[11px]">{pipelineScreens[productShowcaseIndex].url}</span>
+              </div>
+
+              <button
+                onClick={() => setProductShowcaseIndex((prev) => Math.min(pipelineScreens.length - 1, prev + 1))}
+                disabled={productShowcaseIndex === pipelineScreens.length - 1}
+                className="px-5 py-2 rounded-full bg-[#2563EB] hover:bg-blue-500 disabled:opacity-30 disabled:cursor-not-allowed text-white font-bold transition-all flex items-center gap-2 shadow-lg"
+              >
+                <span>Next Screen</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      </div>
+    </div>
+  );
+};

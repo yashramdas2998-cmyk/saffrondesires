@@ -1,0 +1,1 @@
+Node writing directly to workspace works without temp files

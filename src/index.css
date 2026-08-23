@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html, body, #root {
+    min-height: 100vh;
+  }
+
+  html:not(.dark), body:not(.dark) {
+    background-color: #FFFFFF;
+    color: #0F172A;
+  }
+
+  html.dark, body.dark {
+    background-color: #000000;
+    color: #FFFFFF;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    body.custom-cursor-active,
+    body.custom-cursor-active a,
+    body.custom-cursor-active button,
+    body.custom-cursor-active [role="button"] {
+      cursor: none !important;
+    }
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #FFFFFF;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #2563EB;
+  }
+}
+
+@layer utilities {
+  .font-sans {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .font-handwriting {
+    font-family: "Caveat", cursive;
+  }
+  .font-mono {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .font-pixel {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  /* Crisp Visible White-Canvas Dot Grid Pattern */
+  .hero-dot-grid {
+    background-color: #FFFFFF;
+    background-image: radial-gradient(#94A3B8 1.25px, transparent 1.25px);
+    background-size: 32px 32px;
+  }
+
+  .canvas-grid-lines {
+    background-color: #FFFFFF;
+    background-size: 48px 48px;
+    background-image: 
+      linear-gradient(to right, rgba(148, 163, 184, 0.18) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.18) 1px, transparent 1px);
+  }
+
+  /* 2px White Text Stroke Knockout to prevent grid line collision */
+  .text-knockout,
+  .hero-text-knockout {
+    -webkit-text-stroke: 2.5px #FFFFFF;
+    paint-order: stroke fill;
+    text-shadow: 
+      0 0 2px #FFFFFF,
+      0 0 4px #FFFFFF,
+      1.5px 1.5px 0 #FFFFFF,
+      -1.5px -1.5px 0 #FFFFFF,
+      1.5px -1.5px 0 #FFFFFF,
+      -1.5px 1.5px 0 #FFFFFF;
+  }
+}

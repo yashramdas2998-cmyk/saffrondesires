@@ -1,0 +1,554 @@
+import React, { useState, useRef } from "react";
+import { motion, AnimatePresence, useScroll, useSpring, useTransform } from "framer-motion";
+import { WashiTape } from "./WashiTape";
+import { HandDrawnSparkle } from "./HandDoodles";
+import { Palette, Cpu, Code2, Rocket, HelpCircle, Clock, Sparkles } from "lucide-react";
+
+interface ScatterTool {
+  id: string;
+  name: string;
+  category: "design" | "ai" | "coding" | "deployment";
+  categoryName: string;
+  role: string;
+  why: string;
+  when: string;
+  doodleTag?: string;
+  rotation: number;
+  hasTape?: boolean;
+  tapeColor?: "yellow" | "blue" | "pink" | "cream";
+  tapeRotation?: number;
+  icon: React.ReactNode;
+}
+
+export const ToolLogos: React.FC = () => {
+  const [hoveredTool, setHoveredTool] = useState<ScatterTool | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start end", "end start"],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 90,
+    damping: 24,
+    mass: 0.15,
+  });
+
+  // Dynamic Multi-Plane Parallax for the 4 Column Clusters & Header
+  const yHeader = useTransform(smoothProgress, [0, 1], [-20, 20]);
+  const yCol1 = useTransform(smoothProgress, [0, 1], [40, -45]);
+  const yCol2 = useTransform(smoothProgress, [0, 1], [-35, 45]);
+  const yCol3 = useTransform(smoothProgress, [0, 1], [45, -40]);
+  const yCol4 = useTransform(smoothProgress, [0, 1], [-30, 40]);
+
+  const colParallaxes = [yCol1, yCol2, yCol3, yCol4];
+
+  const categories = [
+    {
+      id: "design" as const,
+      num: "01",
+      title: "Design Tools",
+      icon: Palette,
+      tapeColor: "blue" as const,
+      accent: "#2563EB",
+      doodleNote: "Systems & UI 🎨",
+    },
+    {
+      id: "ai" as const,
+      num: "02",
+      title: "AI Tool Stack",
+      icon: Cpu,
+      tapeColor: "pink" as const,
+      accent: "#7C3AED",
+      doodleNote: "AI vibe coding ✨",
+    },
+    {
+      id: "coding" as const,
+      num: "03",
+      title: "Coding & Dev",
+      icon: Code2,
+      tapeColor: "yellow" as const,
+      accent: "#10B981",
+      doodleNote: "Type safety ⚡",
+    },
+    {
+      id: "deployment" as const,
+      num: "04",
+      title: "Deployment",
+      icon: Rocket,
+      tapeColor: "cream" as const,
+      accent: "#EA580C",
+      doodleNote: "Production SLA 🚀",
+    },
+  ];
+
+  const tools: ScatterTool[] = [
+    // ─── 01. DESIGN TOOLS ───
+    {
+      id: "figma",
+      name: "Figma",
+      category: "design",
+      categoryName: "Design Tools",
+      role: "Design Systems & Token Variables",
+      why: "To architect scalable multi-brand component libraries, auto-layout tokens, and high-fidelity prototypes.",
+      when: "Early wireframing, design sprints, responsive token architecture, and engineering design handoffs.",
+      doodleTag: "Auto-layout 📐",
+      rotation: -14,
+      hasTape: true,
+      tapeColor: "blue",
+      tapeRotation: -18,
+      icon: (
+        <div className="w-full h-full bg-[#1E1E1E] flex items-center justify-center p-2.5">
+          <svg className="w-full h-full drop-shadow-sm" viewBox="0 0 38 57" fill="none">
+            <path d="M19 28.5C19 23.2533 23.2533 19 28.5 19C33.7467 19 38 23.2533 38 28.5C38 33.7467 33.7467 38 28.5 38C23.2533 38 19 33.7467 19 28.5Z" fill="#1ABCFE"/>
+            <path d="M0 47.5C0 42.2533 4.25329 38 9.5 38H19V47.5C19 52.7467 14.7467 57 9.5 57C4.25329 57 0 52.7467 0 47.5Z" fill="#0ACF83"/>
+            <path d="M19 0V19H28.5C33.7467 19 38 14.7467 38 9.5C38 4.25329 33.7467 0 28.5 0H19Z" fill="#FF7262"/>
+            <path d="M0 9.5C0 14.7467 4.25329 19 9.5 19H19V0H9.5C4.25329 0 0 4.25329 0 9.5Z" fill="#F24E1E"/>
+            <path d="M0 28.5C0 33.7467 4.25329 38 9.5 38H19V19H9.5C4.25329 19 0 23.2533 0 28.5Z" fill="#A259FF"/>
+          </svg>
+        </div>
+      ),
+    },
+    {
+      id: "miro",
+      name: "Miro",
+      category: "design",
+      categoryName: "Design Tools",
+      role: "Whiteboards & Flow Mapping",
+      why: "To run stakeholder alignment workshops, cluster raw user interview quotes, and map service blueprints.",
+      when: "Discovery phase, empathy mapping, customer journey audits, and cross-functional ideation jams.",
+      doodleTag: "Journey maps 🗺️",
+      rotation: 12,
+      hasTape: true,
+      tapeColor: "pink",
+      tapeRotation: 14,
+      icon: (
+        <img src="/logos/miro.png" alt="Miro" className="w-full h-full object-cover" />
+      ),
+    },
+    {
+      id: "linear",
+      name: "Linear",
+      category: "design",
+      categoryName: "Design Tools",
+      role: "Sprint Delivery & Design QA",
+      why: "To keep design sprints synchronized with engineering velocity and eliminate post-handoff regressions.",
+      when: "Sprint planning cycles, design bug triage, and tracking feature roadmap delivery.",
+      doodleTag: "Sprint cycles ⚡",
+      rotation: -10,
+      hasTape: true,
+      tapeColor: "cream",
+      tapeRotation: -12,
+      icon: (
+        <div className="w-full h-full bg-[#121316] flex items-center justify-center p-2">
+          <img src="/logos/linear.png" alt="Linear" className="w-full h-full object-contain" />
+        </div>
+      ),
+    },
+    {
+      id: "jira",
+      name: "Jira",
+      category: "design",
+      categoryName: "Design Tools",
+      role: "Sprint Delivery & Backlog Architecture",
+      why: "To track enterprise cross-functional user stories, manage sprint epics, and coordinate multi-team roadmap milestones.",
+      when: "Enterprise sprint planning, acceptance criteria reviews, design QA tickets, and release governance.",
+      doodleTag: "Sprint tracking 📋",
+      rotation: 8,
+      hasTape: true,
+      tapeColor: "blue",
+      tapeRotation: 11,
+      icon: (
+        <img src="/logos/jira.png" alt="Jira" className="w-full h-full object-cover" />
+      ),
+    },
+    {
+      id: "bolt",
+      name: "Bolt.new",
+      category: "design",
+      categoryName: "Design Tools",
+      role: "Rapid Prototyping & Live Sandboxes",
+      why: "To rapidly spin up full-stack web prototypes directly in-browser, validating interactive UX flows in real time.",
+      when: "Early rapid prototyping, live concept validation, and testing micro-interactions before production engineering.",
+      doodleTag: "Rapid prototype ⚡",
+      rotation: -7,
+      hasTape: true,
+      tapeColor: "yellow",
+      tapeRotation: 14,
+      icon: (
+        <img src="/logos/bolt.png" alt="Bolt.new" className="w-full h-full object-cover" />
+      ),
+    },
+
+    // ─── 02. AI TOOL STACK ───
+    {
+      id: "claude",
+      name: "Claude AI",
+      category: "ai",
+      categoryName: "AI Tool Stack",
+      role: "Reasoning & MCP Copilot",
+      why: "For multi-step architectural reasoning, design token schema generation, and stress-testing edge cases.",
+      when: "Deep technical design brainstorms, complex state logic modeling, and design-system refactoring.",
+      doodleTag: "MCP Reasoning 🧠",
+      rotation: -9,
+      hasTape: true,
+      tapeColor: "yellow",
+      tapeRotation: 16,
+      icon: (
+        <img src="/logos/claude.png" alt="Claude AI" className="w-full h-full object-cover" />
+      ),
+    },
+    {
+      id: "antigravity",
+      name: "Google Antigravity",
+      category: "ai",
+      categoryName: "AI Tool Stack",
+      role: "Agentic AI Pair Partner",
+      why: "To bridge design tokens directly to production code and pair-program full web apps autonomously.",
+      when: "Fast interactive prototyping, live portfolio building, and autonomous agentic task execution.",
+      doodleTag: "Agentic coding 🤖",
+      rotation: 8,
+      hasTape: true,
+      tapeColor: "pink",
+      tapeRotation: -14,
+      icon: (
+        <div className="w-full h-full bg-white flex items-center justify-center p-2 border border-slate-100">
+          <img src="/logos/antigravity.png" alt="Google Antigravity" className="w-full h-full object-contain" />
+        </div>
+      ),
+    },
+    {
+      id: "chatgpt",
+      name: "ChatGPT",
+      category: "ai",
+      categoryName: "AI Tool Stack",
+      role: "Prompt Architecture & AST",
+      why: "To draft UX microcopy variants, structure API contracts, and rapidly frame competitive teardowns.",
+      when: "Sprint kickoffs, content strategy, microcopy experimentation, and AST logic framing.",
+      doodleTag: "AST generator 💬",
+      rotation: 14,
+      hasTape: true,
+      tapeColor: "blue",
+      tapeRotation: 12,
+      icon: (
+        <img src="/logos/chatgpt.jpg" alt="ChatGPT" className="w-full h-full object-cover" />
+      ),
+    },
+    {
+      id: "notebooklm",
+      name: "NotebookLM",
+      category: "ai",
+      categoryName: "AI Tool Stack",
+      role: "Source-Grounded Synthesis",
+      why: "To ground synthesis in uploaded compliance guidelines (RBI/SOC2), user interviews, and competitor teardowns.",
+      when: "Fintech regulatory audits, persona formulation, and source-grounded research synthesis.",
+      doodleTag: "Source research 📚",
+      rotation: -11,
+      hasTape: true,
+      tapeColor: "cream",
+      tapeRotation: -10,
+      icon: (
+        <div className="w-full h-full bg-white flex items-center justify-center p-2 border border-slate-100">
+          <img src="/logos/notebooklm.jpg" alt="Google NotebookLM" className="w-full h-full object-contain" />
+        </div>
+      ),
+    },
+    {
+      id: "v0",
+      name: "v0 by Vercel",
+      category: "ai",
+      categoryName: "AI Tool Stack",
+      role: "Generative UI Synthesis",
+      why: "To rapidly translate natural language wireframes into working Tailwind + React component structures.",
+      when: "Rapid exploratory prototyping, UI layout ideation, and interactive micro-interaction spikes.",
+      doodleTag: "Prompt to UI ⚡",
+      rotation: 15,
+      hasTape: false,
+      icon: (
+        <div className="w-full h-full bg-white flex items-center justify-center p-1.5 border border-slate-100">
+          <img src="/logos/v0.png" alt="v0 by Vercel" className="w-full h-full object-contain" />
+        </div>
+      ),
+    },
+
+    // ─── 03. CODING & FRONTEND ───
+    {
+      id: "cursor",
+      name: "Cursor IDE",
+      category: "coding",
+      categoryName: "Coding & Frontend",
+      role: "AI Vibe Coding & AST",
+      why: "To code in flow state directly inside the AST with inline AI edits, instant refactors, and terminal actions.",
+      when: "Daily full-stack development, refactoring complex UI flows, and integrating dynamic animations.",
+      doodleTag: "Vibe coding 💻",
+      rotation: -12,
+      hasTape: true,
+      tapeColor: "yellow",
+      tapeRotation: -15,
+      icon: (
+        <img src="/logos/cursor.png" alt="Cursor IDE" className="w-full h-full object-cover" />
+      ),
+    },
+    {
+      id: "tailwind",
+      name: "Tailwind CSS",
+      category: "coding",
+      categoryName: "Coding & Frontend",
+      role: "Design Tokens & Grids",
+      why: "To translate design system variables into zero-runtime utility classes with fluid typography and dark mode.",
+      when: "Styling responsive UI components, building bespoke canvas layouts, and micro-interaction polish.",
+      doodleTag: "Tokens & Grid 🎨",
+      rotation: 16,
+      hasTape: false,
+      icon: (
+        <div className="w-full h-full bg-[#0F172A] flex items-center justify-center p-2.5">
+          <svg className="w-full h-full drop-shadow-sm" viewBox="0 0 54 33" fill="none">
+            <path
+              fillRule="evenodd"
+              clipRule="evenodd"
+              d="M27 0c-7.2 0-11.7 3.6-13.5 10.8 2.7-3.6 5.85-4.95 9.45-4.05 2.054.513 3.522 2.004 5.147 3.653C30.744 13.09 33.808 16.2 40.5 16.2c7.2 0 11.7-3.6 13.5-10.8-2.7 3.6-5.85 4.95-9.45 4.05-2.054-.513-3.522-2.004-5.147-3.653C36.756 3.11 33.692 0 27 0zM13.5 16.2C6.3 16.2 1.8 19.8 0 27c2.7-3.6 5.85-4.95 9.45-4.05 2.054.514 3.522 2.004 5.147 3.653C17.244 29.29 20.308 32.4 27 32.4c7.2 0 11.7-3.6 13.5-10.8-2.7 3.6-5.85 4.95-9.45 4.05-2.054-.513-3.522-2.004-5.147-3.653C23.256 19.31 20.192 16.2 13.5 16.2z"
+              fill="#38BDF8"
+            />
+          </svg>
+        </div>
+      ),
+    },
+    {
+      id: "codex",
+      name: "Codex",
+      category: "coding",
+      categoryName: "Coding & Frontend",
+      role: "Code Synthesis & Logic",
+      why: "For rapid terminal automation, shell script synthesis, and complex regex / data transformations.",
+      when: "Automating build scripts, manipulating data pipelines, and terminal debugging.",
+      doodleTag: "CLI synthesis ⌨️",
+      rotation: 9,
+      hasTape: true,
+      tapeColor: "blue",
+      tapeRotation: 12,
+      icon: (
+        <img src="/logos/codex.jpg" alt="OpenAI Codex" className="w-full h-full object-cover" />
+      ),
+    },
+
+    // ─── 04. DEPLOYMENT & CLOUD ───
+    {
+      id: "vercel",
+      name: "Vercel",
+      category: "deployment",
+      categoryName: "Deployment & Cloud",
+      role: "Edge Hosting & CI/CD",
+      why: "To deliver instant preview branch deployments, sub-millisecond global CDN routing, and serverless hosting.",
+      when: "Deploying live portfolio releases, client staging previews, and automated git branch builds.",
+      doodleTag: "Instant deploy 🚀",
+      rotation: -10,
+      hasTape: true,
+      tapeColor: "blue",
+      tapeRotation: -12,
+      icon: (
+        <div className="w-full h-full bg-black flex items-center justify-center p-2 text-white">
+          <svg className="w-6 h-6 fill-current" viewBox="0 0 1155 1000">
+            <path d="M577.347 0L1154.69 1000H0L577.347 0Z" />
+          </svg>
+        </div>
+      ),
+    },
+    {
+      id: "github",
+      name: "GitHub",
+      category: "deployment",
+      categoryName: "Deployment & Cloud",
+      role: "Version Control & Actions",
+      why: "To maintain immutable git histories, collaborate across branches, and trigger automated CI/CD checks.",
+      when: "Code reviews, design-token PR audits, automated build tests, and version releases.",
+      doodleTag: "Git commits 🌿",
+      rotation: 14,
+      hasTape: true,
+      tapeColor: "cream",
+      tapeRotation: 15,
+      icon: (
+        <div className="w-full h-full bg-[#24292e] flex items-center justify-center p-2 text-white">
+          <svg className="w-7 h-7 fill-current" viewBox="0 0 24 24">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <div ref={containerRef} className="w-full max-w-5xl mx-auto select-none space-y-10 flex flex-col items-center justify-center relative overflow-visible">
+      {/* ─── SECTION HEADER WITH PARALLAX ─── */}
+      <motion.div
+        style={{ y: yHeader }}
+        className="w-full flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-100 pb-4"
+      >
+        <div>
+          <div className="flex items-center gap-2 mb-1.5 font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
+            <span className="px-3 py-0.5 bg-white border border-slate-200 text-[#2563EB] rounded-full font-mono text-[11px] font-bold flex items-center gap-1.5 shadow-2xs">
+              <Sparkles size={12} className="text-[#2563EB]" />
+              <span>STACK &amp; TOOLING // 4 SPATIAL CLUSTERS</span>
+            </span>
+            <span className="text-slate-400">· DESIGN · AI · CODE · PROD</span>
+          </div>
+          <h2 className="font-handwriting font-bold text-4xl sm:text-5xl text-[#0F172A]">
+            primary weapons &amp; vibe{" "}
+            <span className="inline-flex items-center whitespace-nowrap">
+              stack
+              <motion.img
+                src="/pixel-lightning-sticker.png"
+                alt="Pixel Lightning"
+                whileHover={{ scale: 1.25, rotate: 12 }}
+                whileTap={{ scale: 0.95 }}
+                className="inline-block h-[1.1em] w-auto ml-1.5 align-middle object-contain cursor-pointer drop-shadow-xs select-none -mt-1"
+              />
+            </span>
+          </h2>
+        </div>
+
+        <div className="flex items-center gap-2 font-handwriting text-base text-slate-500">
+          <span>(hover for &quot;Why &amp; When&quot; rationale · drag anywhere!)</span>
+          <HandDrawnSparkle color="#E62E9B" className="w-4 h-4" />
+        </div>
+      </motion.div>
+
+      {/* ─── 4 CATEGORIZED ORGANIC CLUSTERS WITH SPRING PARALLAX ─── */}
+      <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 items-start justify-center pt-2">
+        {categories.map((cat, catIdx) => {
+          const categoryTools = tools.filter((t) => t.category === cat.id);
+          const CatIcon = cat.icon;
+          const colParallax = colParallaxes[catIdx % colParallaxes.length];
+
+          return (
+            <motion.div
+              key={cat.id}
+              style={{ y: colParallax }}
+              className={`relative space-y-6 flex flex-col items-center sm:items-start ${
+                hoveredTool?.category === cat.id ? "z-50" : "z-10"
+              }`}
+            >
+              {/* Category Header Banner */}
+              <div className="relative inline-block">
+                <div className="flex items-center gap-2 px-3 py-1 bg-white border border-slate-200 shadow-2xs rounded-lg font-mono text-xs font-bold text-slate-900 uppercase tracking-wider">
+                  <div
+                    className="w-4 h-4 rounded flex items-center justify-center text-white shrink-0"
+                    style={{ backgroundColor: cat.accent }}
+                  >
+                    <CatIcon className="w-2.5 h-2.5" />
+                  </div>
+                  <span>{cat.num} · {cat.title}</span>
+                </div>
+
+                <div className="absolute -bottom-4 right-0 font-handwriting text-xs text-slate-400 whitespace-nowrap">
+                  {cat.doodleNote}
+                </div>
+              </div>
+
+              {/* Draggable Tool Cards with Straight Level Tooltips */}
+              <div className="flex flex-wrap gap-4 sm:gap-5 justify-center sm:justify-start items-center pt-4 w-full min-h-[170px]">
+                {categoryTools.map((tool) => {
+                  const isHovered = hoveredTool?.id === tool.id;
+
+                  return (
+                    <motion.div
+                      key={tool.id}
+                      drag
+                      dragConstraints={containerRef}
+                      dragElastic={0.2}
+                      whileHover={{ scale: 1.12, rotate: 0, zIndex: 100 }}
+                      whileDrag={{ scale: 1.2, rotate: 0, zIndex: 100, cursor: "grabbing" }}
+                      onMouseEnter={() => setHoveredTool(tool)}
+                      onMouseLeave={() => setHoveredTool(null)}
+                      style={{ rotate: tool.rotation, zIndex: isHovered ? 100 : undefined }}
+                      className={`relative cursor-grab active:cursor-grabbing group ${isHovered ? "z-[100]" : "z-10"}`}
+                    >
+                      {/* Washi Tape Pin on Icon Corner */}
+                      {tool.hasTape && (
+                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 pointer-events-none z-20">
+                          <WashiTape
+                            color={tool.tapeColor || "cream"}
+                            rotation={tool.tapeRotation || 10}
+                            className="w-10 h-3.5"
+                          />
+                        </div>
+                      )}
+
+                      {/* App Icon Tile */}
+                      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden shadow-md border border-slate-200/80 bg-white group-hover:border-[#2563EB] group-hover:shadow-xl transition-all flex items-center justify-center">
+                        {tool.icon}
+                      </div>
+
+                      {/* Mini Name Badge */}
+                      <div className="text-center mt-1.5">
+                        <span className="font-sans text-[11px] font-bold text-slate-800 group-hover:text-[#2563EB] transition-colors block truncate max-w-[70px]">
+                          {tool.name}
+                        </span>
+                      </div>
+
+                      {/* ─────────────────────────────────────────────────────────────
+                          WHY & WHEN HOVER TOOLTIP (100% CENTERED & LEVEL POPOVER)
+                          ───────────────────────────────────────────────────────────── */}
+                      <AnimatePresence>
+                        {isHovered && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 8, scale: 0.95, x: "-50%" }}
+                            animate={{ opacity: 1, y: 0, scale: 1, x: "-50%" }}
+                            exit={{ opacity: 0, y: 8, scale: 0.95, x: "-50%" }}
+                            transition={{ duration: 0.15, ease: "easeOut" }}
+                            style={{ rotate: 0 }}
+                            className="absolute bottom-full left-1/2 mb-3.5 w-72 sm:w-80 p-3.5 bg-slate-950/95 text-white rounded-xl shadow-2xl border border-slate-700/80 backdrop-blur-md z-[110] pointer-events-none text-left font-sans"
+                          >
+                            {/* Pixel-Perfect Downward Pointer Arrow */}
+                            <svg
+                              className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-2 overflow-visible pointer-events-none"
+                              viewBox="0 0 16 8"
+                            >
+                              <polygon points="0,0 8,8 16,0" fill="#020617" />
+                              <polyline points="0,0 8,8 16,0" fill="none" stroke="#334155" strokeWidth="1.2" />
+                            </svg>
+
+                            {/* Tooltip Header */}
+                            <div className="flex items-center justify-between pb-2 border-b border-slate-800 font-mono text-[10px]">
+                              <div className="flex items-center gap-1.5 text-emerald-400 font-bold">
+                                <span>● {tool.name}</span>
+                              </div>
+                              <span className="text-slate-400">{tool.categoryName}</span>
+                            </div>
+
+                            {/* Why & When Content */}
+                            <div className="space-y-2 pt-2 text-xs">
+                              <div className="space-y-0.5">
+                                <div className="flex items-center gap-1 font-mono text-[10px] font-bold text-blue-400 uppercase">
+                                  <HelpCircle className="w-3 h-3" />
+                                  <span>WHY I USE IT:</span>
+                                </div>
+                                <p className="text-slate-200 text-[11px] leading-relaxed pl-4 border-l border-blue-500/50">
+                                  {tool.why}
+                                </p>
+                              </div>
+
+                              <div className="space-y-0.5 pt-1 border-t border-slate-800/80">
+                                <div className="flex items-center gap-1 font-mono text-[10px] font-bold text-amber-400 uppercase">
+                                  <Clock className="w-3 h-3" />
+                                  <span>WHEN I USE IT:</span>
+                                </div>
+                                <p className="text-slate-300 text-[11px] leading-relaxed pl-4 border-l border-amber-500/50">
+                                  {tool.when}
+                                </p>
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
