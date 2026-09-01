@@ -59,11 +59,11 @@ export const CanvasPlayground: React.FC = () => {
   const [doodleQuoteIndex, setDoodleQuoteIndex] = useState<number>(0);
 
   const FUNNY_DOODLE_QUOTES = [
-    "Bored? Vandalize my portfolio with neon doodles 🎨",
-    "Secret FigJam mode: Draw unapproved UI flows here ✍️",
-    "Productivity break: Draw mustaches on my projects 🥸",
-    "Zero UI debt: Freehand scribbles auto-clean in 6s 🧼",
-    "Feel free to sketch ideas right over the screen 🖍️",
+    "Bored? Enter Edit Mode to sketch neon annotations 🎨",
+    "Secret FigJam mode: Draw ideas & flows live on canvas ✍️",
+    "Productivity break: Annotate & remix right on screen 🖍️",
+    "Zero UI debt: Freehand sketches auto-clean in 6s 🧼",
+    "Toggle between View & Edit mode anytime [V] / [E] ✨",
   ];
 
   // Rotate funny doodle tooltip quotes every 6 seconds when toolbar is hidden
@@ -82,6 +82,19 @@ export const CanvasPlayground: React.FC = () => {
 
     return () => clearTimeout(autoHideTimer);
   }, []);
+
+  const [isTouchDevice, setIsTouchDevice] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return (
+      "ontouchstart" in window ||
+      navigator.maxTouchPoints > 0 ||
+      window.matchMedia("(pointer: coarse)").matches
+    );
+  });
+
+  if (isTouchDevice) {
+    return null;
+  }
 
   const { deletedIds, restoreAll, resetAll, hasModifications } = useCanvasInteract();
 
@@ -145,7 +158,7 @@ export const CanvasPlayground: React.FC = () => {
       }
 
       if (e.key === "v" || e.key === "V") setActiveTool("select");
-      if (e.key === "p" || e.key === "P" || e.key === "d" || e.key === "D") setActiveTool("draw");
+      if (e.key === "e" || e.key === "E" || e.key === "p" || e.key === "P" || e.key === "d" || e.key === "D") setActiveTool("draw");
       if (e.key === "r" || e.key === "R") setActiveTool("rect");
       if (e.key === "o" || e.key === "O" || e.key === "c" || e.key === "C") setActiveTool("circle");
       if (e.key === "a" || e.key === "A") setActiveTool("arrow");
@@ -476,15 +489,15 @@ export const CanvasPlayground: React.FC = () => {
                 setShowDoodlePrompt(false);
                 setShowHideTooltip(false);
               }}
-              onMouseEnter={() => setHoveredTool("Click to open Canvas Sandbox & draw 🎨")}
+              onMouseEnter={() => setHoveredTool("Click to open Edit & Annotation toolbar 🎨")}
               onMouseLeave={() => setHoveredTool(null)}
               data-cursor="link"
-              aria-label="Open Canvas Sandbox"
+              aria-label="Open Edit Toolbar"
               className="px-4 py-2 bg-white/95 backdrop-blur-xl border border-slate-200 shadow-[0_12px_28px_rgba(15,23,42,0.12)] rounded-full font-sans text-xs font-bold text-slate-800 flex items-center gap-2 hover:bg-slate-50 transition-all hover:scale-105 cursor-pointer ring-1 ring-slate-100 group"
             >
-              <Palette size={13} className="text-[#2563EB]" />
-              <span>Canvas Sandbox</span>
-              <span className="text-[10px] text-slate-400 font-mono font-normal group-hover:text-slate-600">[P]</span>
+              <Sparkles size={13} className="text-[#2563EB]" />
+              <span>Edit Mode</span>
+              <span className="text-[10px] text-slate-400 font-mono font-normal group-hover:text-slate-600">[E]</span>
             </button>
           </motion.div>
         </div>
@@ -503,15 +516,15 @@ export const CanvasPlayground: React.FC = () => {
           >
             <div className="relative flex items-center gap-1 p-1.5 bg-white/95 backdrop-blur-2xl border border-slate-200/90 shadow-[0_20px_50px_-8px_rgba(15,23,42,0.16),0_4px_16px_rgba(15,23,42,0.06)] rounded-2xl ring-1 ring-slate-100">
               
-              {/* ─── GROUP 1: POINTER & DOODLE MODES ─── */}
+              {/* ─── GROUP 1: VIEW & EDIT MODES ─── */}
               <div className="flex items-center gap-0.5 p-0.5 bg-slate-100/90 rounded-xl">
-                {/* Select Tool */}
+                {/* View Mode */}
                 <button
                   onClick={() => setActiveTool("select")}
-                  onMouseEnter={() => setHoveredTool("Select (V)")}
+                  onMouseEnter={() => setHoveredTool("View Mode (V) · Browse & Interact")}
                   onMouseLeave={() => setHoveredTool(null)}
                   data-cursor="link"
-                  aria-label="Select & Move (V)"
+                  aria-label="View Mode (V)"
                   className={`relative px-3 py-1.5 rounded-lg font-sans text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
                     activeTool === "select"
                       ? "text-white"
@@ -525,17 +538,17 @@ export const CanvasPlayground: React.FC = () => {
                       className="absolute inset-0 bg-[#0F172A] rounded-lg shadow-sm"
                     />
                   )}
-                  <MousePointer size={13} className="relative z-10" />
-                  <span className="relative z-10">Select</span>
+                  <Eye size={13} className="relative z-10" />
+                  <span className="relative z-10">View</span>
                 </button>
 
-                {/* Doodle Tool */}
+                {/* Edit Mode */}
                 <button
                   onClick={() => setActiveTool("draw")}
-                  onMouseEnter={() => setHoveredTool("Doodle (P) · Fades in 6s")}
+                  onMouseEnter={() => setHoveredTool("Edit Mode (E) · Draw & Annotate · Fades in 6s")}
                   onMouseLeave={() => setHoveredTool(null)}
                   data-cursor="link"
-                  aria-label="Freehand Doodle (P)"
+                  aria-label="Edit Mode (E)"
                   className={`relative px-3 py-1.5 rounded-lg font-sans text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
                     activeTool === "draw"
                       ? "text-white"
@@ -550,8 +563,8 @@ export const CanvasPlayground: React.FC = () => {
                       className="absolute inset-0 rounded-lg shadow-sm"
                     />
                   )}
-                  <Pencil size={13} className="relative z-10" />
-                  <span className="relative z-10">Doodle</span>
+                  <Sparkles size={13} className="relative z-10" />
+                  <span className="relative z-10">Edit</span>
                 </button>
               </div>
 

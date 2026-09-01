@@ -232,26 +232,24 @@ export const Testimonials: React.FC = () => {
         </div>
 
         {/* Section Header */}
-        <div className="mb-8 border-b border-slate-100 pb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 pb-5 border-b border-slate-200/80 gap-4 relative">
           <div>
             <div className="flex items-center gap-2 mb-2 font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
-              <span className="px-3 py-0.5 bg-white border border-slate-200 text-[#1E40AF] rounded-full font-mono text-[11px] font-bold flex items-center gap-1.5 shadow-2xs">
+              <span className="px-3 py-1 bg-blue-50 border border-blue-100 text-[#2563EB] rounded-full font-mono text-[11px] font-bold flex items-center gap-1.5 shadow-2xs">
                 <Sparkles size={12} className="text-[#2563EB]" />
-                <span>PEER &amp; LEADERSHIP VALIDATION // समीक्षा</span>
+                <span>PEER &amp; LEADERSHIP VALIDATION</span>
               </span>
               <span className="text-slate-400">· 5+ PEER REVIEWS</span>
             </div>
-            <h2 className="text-knockout font-handwriting font-bold text-4xl sm:text-5xl text-[#0F172A] tracking-normal relative inline-block">
-              trusted by design leads, PMs &amp; engineers 💬
+            <h2 className="font-sans font-black text-3xl sm:text-4xl text-[#0F172A] tracking-tight relative inline-block">
+              Trusted by Design Leads, PMs &amp; Engineers 💬
               <HandDrawnUnderline color="#E62E9B" className="absolute -bottom-2 left-0 w-44 opacity-80" />
             </h2>
           </div>
 
-          {/* Casual handwritten instruction */}
-          <div className="font-handwriting text-xl text-slate-500 -rotate-1 flex items-center gap-1.5">
-            <HandDrawnArrow color="#2563EB" className="w-4 h-3 -rotate-45" />
-            <span>(scroll-driven marquee · hover to pause &amp; read 🎴)</span>
-          </div>
+          <p className="font-handwriting text-base sm:text-lg text-slate-500 max-w-md leading-relaxed">
+            (scroll-driven marquee · hover to pause &amp; read 🎴)
+          </p>
         </div>
       </div>
 
@@ -291,12 +289,10 @@ export const Testimonials: React.FC = () => {
               }}
               className="shrink-0 transition-transform duration-300"
             >
-              <CanvasElement id={`review-card-${r.id}-${idx}`}>
-                <motion.div
-                  whileHover={{ scale: 1.04, y: -6, zIndex: 50 }}
-                  whileDrag={{ scale: 1.08, rotate: 0, zIndex: 60 }}
-                  className={`w-[300px] sm:w-[330px] md:w-[350px] min-h-[340px] p-6 rounded-2xl ${r.cardBg} ${r.borderClass} shadow-[0_16px_36px_-6px_rgba(15,23,42,0.14),0_4px_12px_rgba(15,23,42,0.06)] hover:shadow-[0_24px_48px_-8px_rgba(15,23,42,0.22)] transition-all duration-200 relative flex flex-col justify-between`}
-                >
+              <motion.div
+                whileHover={{ scale: 1.04, y: -6, zIndex: 50 }}
+                className={`w-[300px] sm:w-[330px] md:w-[350px] min-h-[340px] p-6 rounded-2xl ${r.cardBg} ${r.borderClass} shadow-[0_16px_36px_-6px_rgba(15,23,42,0.14),0_4px_12px_rgba(15,23,42,0.06)] hover:shadow-[0_24px_48px_-8px_rgba(15,23,42,0.22)] transition-all duration-200 relative flex flex-col justify-between`}
+              >
                   {/* Signature Washi Tape Across Top Edge */}
                   <div className="absolute -top-3.5 left-8 z-30 pointer-events-none">
                     <WashiTape rotation={r.tapeRotation} color={r.tapeColor} />
@@ -356,7 +352,6 @@ export const Testimonials: React.FC = () => {
                     </div>
                   </div>
                 </motion.div>
-              </CanvasElement>
             </div>
           ))}
         </motion.div>

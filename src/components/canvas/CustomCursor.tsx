@@ -70,6 +70,11 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
   const introStartTime = useRef<number>(Date.now());
   const isIntroSkipped = useRef<boolean>(false);
 
+  // 5-second project hover prompt auto-dismissal refs
+  const activeProjectRef = useRef<string | null>(null);
+  const promptShownRef = useRef<boolean>(false);
+  const promptTimeoutRef = useRef<any>(null);
+
   // Standup Comedian Product Designer dialogue banks (Homepage & Case Study Sections)
   const sectionDialogues: Record<string, string[]> = {
     // ─── HOMEPAGE SECTIONS (SHORT & PUNCHY) ───
@@ -506,19 +511,35 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
       const target = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
       if (!target) return;
 
-      const cursorEl = target.closest("[data-cursor]") as HTMLElement | null;
-      if (cursorEl) {
-        const type = cursorEl.getAttribute("data-cursor") || "default";
-        const label = cursorEl.getAttribute("data-cursor-text") || "";
-        if (type === "inspect" || type === "view") {
-          setCursorLabel(label || "Inspect ↗");
-        } else if (type === "drag") {
-          setCursorLabel(label || "Drag");
-        } else {
-          setCursorLabel(label || "You");
+      const projectTarget = target.closest("[data-cursor-project]") as HTMLElement | null;
+      if (projectTarget) {
+        const projectName = projectTarget.getAttribute("data-cursor-project");
+
+        // If mouse entered a NEW project card, reset prompt flag & clear any existing timer
+        if (activeProjectRef.current !== projectName) {
+          activeProjectRef.current = projectName;
+          promptShownRef.current = false;
+          if (promptTimeoutRef.current) clearTimeout(promptTimeoutRef.current);
+        }
+
+        // Show prompt for 5 seconds ONLY once per card entry
+        if (!promptShownRef.current && projectName) {
+          promptShownRef.current = true;
+          setCursorLabel(`Click to view "${projectName}" 🔍`);
+
+          if (promptTimeoutRef.current) clearTimeout(promptTimeoutRef.current);
+          promptTimeoutRef.current = setTimeout(() => {
+            setCursorLabel("You");
+          }, 5000);
         }
       } else {
-        setCursorLabel("You");
+        // Left project card completely
+        if (activeProjectRef.current !== null) {
+          activeProjectRef.current = null;
+          promptShownRef.current = false;
+          if (promptTimeoutRef.current) clearTimeout(promptTimeoutRef.current);
+          setCursorLabel("You");
+        }
       }
 
       // Calculate user speed to trigger funny dialogues
@@ -855,12 +876,16 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
 
   if (reducedMotion || isTouchDevice) return null;
 
+  if (isTouchDevice) {
+    return null;
+  }
+
   return (
     <>
       {/* ─────────────────────────────────────────────────────────────
           1. REAL-TIME MULTIPLAYER COLLABORATORS (PM, DEV, BACKEND)
           ───────────────────────────────────────────────────────────── */}
-      {!hideCollaborators && !isInHeroSection && (
+      {!hideCollaborators && (
         <>
           {/* PM Cursor (Purple) */}
           <div
@@ -1078,7 +1103,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
       {/* ─────────────────────────────────────────────────────────────
           3. YASH (ME) ✨ - FIGMA FRAME TOOL & LIVE TALKING CURSOR
           ───────────────────────────────────────────────────────────── */}
-      {!hideCollaborators && !isInHeroSection && (
+      {!hideCollaborators && (
       <div
         className="fixed top-0 left-0 z-[9998] select-none pointer-events-none origin-top-left"
         style={{

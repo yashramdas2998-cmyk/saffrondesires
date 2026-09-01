@@ -23,20 +23,12 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
   // 0. PaisaPop Loan Journey Redesign (Fintech / Consumer Lending)
   if (type === "paisapop" || type === "fintech") {
     return (
-      <div className="w-full h-full min-h-[360px] bg-[#0A101D] rounded-lg overflow-hidden relative group flex items-center justify-center">
+      <div className="w-full h-full aspect-[16/10] min-h-[220px] sm:min-h-[260px] max-h-[300px] bg-[#0A101D] rounded-md overflow-hidden relative group flex items-center justify-center">
         <img
           src="/case-studies/paisapop-hero-hand.jpg"
           alt="PaisaPop Loan Journey Redesign 3D Hand iPhone Showcase"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between font-mono text-[10px] text-white/90 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/10 shadow-xs">
-          <div className="flex items-center gap-2">
-            <img src="/case-studies/paisapop-logo-light.png" alt="PaisaPop" className="h-4 w-auto object-contain" />
-            <span className="font-bold text-emerald-400">// CONSUMER LENDING</span>
-          </div>
-          <span className="text-emerald-300 font-bold">70% ➔ &lt;30% DROP-OFF · 9➔5 SCREENS ↗</span>
-        </div>
       </div>
     );
   }
@@ -44,17 +36,12 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
   // Unified Canvas ML Pipeline Case Study Thumbnail
   if (type === "canvas") {
     return (
-      <div className="w-full h-full min-h-[360px] bg-[#0A0D14] rounded-lg overflow-hidden relative group">
+      <div className="w-full h-full aspect-[16/10] min-h-[220px] sm:min-h-[260px] max-h-[300px] bg-[#0A0D14] rounded-md overflow-hidden relative group">
         <img
           src="/images/case-study/unified-canvas/hero_thumbnail.jpg"
           alt="Unified Canvas ML Pipeline Thumbnail"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between font-mono text-[10px] text-white/90 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/10">
-          <span className="font-bold text-blue-400">UNIFIED CANVAS // ML PIPELINE</span>
-          <span className="text-emerald-400">0 ALT-TABS · 18m ➔ 2m DIAGNOSIS ↗</span>
-        </div>
       </div>
     );
   }
@@ -62,17 +49,12 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
   // Lucio Legal AI Case Study Cover Thumbnail
   if (type === "lucio" || type === "devops") {
     return (
-      <div className="w-full h-full min-h-[360px] bg-[#0C102A] rounded-lg overflow-hidden relative group flex items-center justify-center p-2 sm:p-4">
+      <div className="w-full h-full aspect-[16/10] min-h-[220px] sm:min-h-[260px] max-h-[300px] bg-[#0C102A] rounded-md overflow-hidden relative group flex items-center justify-center p-2 sm:p-4">
         <img
           src="/case-studies/lucio/lucio-hero-laptop.png"
           alt="Lucio AI Assistant 3D Laptop Cover Showcase"
           className="w-full h-auto max-h-full object-contain group-hover:scale-105 transition-transform duration-500"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
-        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between font-mono text-[10px] text-white/90 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/10 shadow-xs">
-          <span className="font-bold text-[#597CEC]">LUCIO AI // LEGAL DOCUMENT ANALYSIS</span>
-          <span className="text-[#34B768] font-bold">-60% AUDIT DURATION · CITATION PINS ↗</span>
-        </div>
       </div>
     );
   }
@@ -80,7 +62,7 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
   // Ved Enterprise CMS + DITA Builder + PaaS Thumbnail
   if (type === "dita" || type === "ved") {
     return (
-      <div className="w-full h-full min-h-[360px] bg-[#FAF8F5] text-[#0F172A] border border-slate-200 rounded-lg p-5 flex flex-col justify-between select-none overflow-hidden relative font-sans">
+      <div className="w-full h-full aspect-[16/10] min-h-[220px] sm:min-h-[260px] max-h-[300px] bg-[#FAF8F5] text-[#0F172A] border border-slate-200 rounded-md p-5 flex flex-col justify-between select-none overflow-hidden relative font-sans">
         <div className="absolute inset-0 canvas-grid-pattern opacity-25 pointer-events-none" />
 
         {/* Top Header Bar */}
@@ -91,15 +73,12 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
               VED // ENTERPRISE CMS · DITA BUILDER · PAAS
             </span>
           </div>
-          <span className="px-2.5 py-0.5 bg-[#EA580C]/10 text-[#EA580C] border border-[#EA580C]/30 rounded-full font-bold text-[10px]">
-            3-IN-1 CANVAS · 0 XML TO TOUCH
-          </span>
         </div>
 
         {/* 3-Pillar Interactive Visual Showcase */}
         <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-2.5 my-auto py-2">
           {/* Card 1: DITA Canvas */}
-          <div className="bg-white p-3 rounded-lg border border-slate-200 shadow-2xs space-y-1.5 font-mono text-[11px]">
+          <div className="bg-white p-3 rounded-md border border-slate-200 shadow-2xs space-y-1.5 font-mono text-[11px]">
             <div className="flex justify-between text-slate-400">
               <span>AUTHORING</span>
               <span className="text-emerald-600 font-bold">Valid DTD ✓</span>
@@ -111,7 +90,7 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
           </div>
 
           {/* Card 2: Ask Aeon */}
-          <div className="bg-white p-3 rounded-lg border border-[#2563EB]/40 shadow-2xs space-y-1.5 font-mono text-[11px]">
+          <div className="bg-white p-3 rounded-md border border-[#2563EB]/40 shadow-2xs space-y-1.5 font-mono text-[11px]">
             <div className="flex justify-between text-[#2563EB] font-bold">
               <span>ASK AEON</span>
               <span className="text-amber-700 font-bold">★ 4.5/5.0</span>
@@ -124,7 +103,7 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
           </div>
 
           {/* Card 3: Media & Marketplace */}
-          <div className="bg-white p-3 rounded-lg border border-slate-200 shadow-2xs space-y-1.5 font-mono text-[11px]">
+          <div className="bg-white p-3 rounded-md border border-slate-200 shadow-2xs space-y-1.5 font-mono text-[11px]">
             <div className="flex justify-between text-slate-400">
               <span>MARKETPLACE</span>
               <span className="text-purple-700 font-bold">7 Formats</span>
@@ -136,15 +115,6 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
             </div>
           </div>
         </div>
-
-        {/* Bottom Impact Telemetry */}
-        <div className="relative z-10 flex items-center justify-between bg-white/90 p-2.5 rounded border border-slate-200 text-[11px] font-mono shadow-2xs">
-          <div className="flex items-center gap-2 text-slate-600">
-            <span className="text-[#EA580C] font-bold">● V2 SHIPPED 2026:</span>
-            <span>AUTHORING · AI · MONETIZATION ON SINGLE CANVAS</span>
-          </div>
-          <span className="text-[#EA580C] font-bold">DITA CASE STUDY ↗</span>
-        </div>
       </div>
     );
   }
@@ -152,17 +122,12 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
   // FinovaERP Enterprise Payment Approval Layer Thumbnail
   if (type === "finova") {
     return (
-      <div className="w-full h-full min-h-[360px] bg-slate-900 rounded-lg overflow-hidden relative group flex items-center justify-center p-2 sm:p-4">
+      <div className="w-full h-full aspect-[16/10] min-h-[220px] sm:min-h-[260px] max-h-[300px] bg-slate-900 rounded-md overflow-hidden relative group flex items-center justify-center p-2 sm:p-4">
         <img
           src="/case-studies/finova-approval-hero.jpg"
           alt="FinovaERP Enterprise Payment Approval Layer Showcase"
           className="w-full h-auto max-h-full object-contain group-hover:scale-105 transition-transform duration-500"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
-        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between font-mono text-[10px] text-white/90 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/10 shadow-xs">
-          <span className="font-bold text-[#2DD4BF]">FINOVAERP // TREASURY APPROVALS</span>
-          <span className="text-emerald-400 font-bold">4.2H ➔ &lt;45M · 0 MANUAL AUDITS ↗</span>
-        </div>
       </div>
     );
   }
@@ -170,7 +135,7 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
   // 1. Mobius Unified Canvas Mockup (BPMN + ML + LLM + Smart Contracts)
   if (type === "mobius") {
     return (
-      <div className="w-full h-full min-h-[360px] bg-[#121316] text-[#FAF8F5] border border-white/10 rounded-lg p-5 flex flex-col justify-between select-none overflow-hidden relative font-sans">
+      <div className="w-full h-full aspect-[16/10] min-h-[220px] sm:min-h-[260px] max-h-[300px] bg-[#121316] text-[#FAF8F5] border border-white/10 rounded-md p-5 flex flex-col justify-between select-none overflow-hidden relative font-sans">
         <div 
           className="absolute inset-0 opacity-20 pointer-events-none"
           style={{
@@ -184,11 +149,6 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
             <div className="w-2.5 h-2.5 rounded-full bg-[#2547FA] animate-pulse" />
             <span className="font-bold tracking-wider text-white">
               MOBIUS // UNIFIED LOW-CODE CANVAS (INR 100Cr+ DEALS)
-            </span>
-          </div>
-          <div className="flex items-center gap-2 text-[10px] font-mono text-white/70">
-            <span className="px-2 py-0.5 bg-[#2547FA]/20 text-[#93C5FD] border border-[#2547FA]/40 rounded">
-              CLAUDE AI + FIGMA MCP (4h PROTOTYPE)
             </span>
           </div>
         </div>
@@ -263,15 +223,6 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
             </div>
           </div>
         </div>
-
-        <div className="relative z-10 flex items-center justify-between bg-white/5 p-2.5 rounded border border-white/10 text-[11px] font-mono">
-          <div className="flex items-center gap-3 text-white/70">
-            <span className="text-[#2547FA] font-bold">● NODE: {activeMobiusNode.toUpperCase()}</span>
-            <span className="text-white/40">|</span>
-            <span>6 CLIENTS ADOPTED IN 3 MONTHS</span>
-          </div>
-          <span className="text-emerald-400 font-bold">INR 100Cr+ DEAL VALUE ↗</span>
-        </div>
       </div>
     );
   }
@@ -279,7 +230,7 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
   // 2. RunRun DevSecOps Admin Mockup (60% Setup Reduction)
   if (type === "runrun") {
     return (
-      <div className="w-full h-full min-h-[360px] bg-[#0F172A] text-[#FAF8F5] border border-white/10 rounded-lg p-5 flex flex-col justify-between select-none overflow-hidden relative font-sans">
+      <div className="w-full h-full aspect-[16/10] min-h-[220px] sm:min-h-[260px] max-h-[300px] bg-[#0F172A] text-[#FAF8F5] border border-white/10 rounded-md p-5 flex flex-col justify-between select-none overflow-hidden relative font-sans">
         <div 
           className="absolute inset-0 opacity-15 pointer-events-none"
           style={{
@@ -292,12 +243,9 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#FF5722] animate-pulse" />
             <span className="font-bold text-white tracking-wider">
-              RUNRUN // DEVSECOPS NO-CODE ADMIN (60% SETUP TIME SAVED)
+              RUNRUN // DEVSECOPS NO-CODE ADMIN
             </span>
           </div>
-          <span className="px-2 py-0.5 bg-[#FF5722]/20 text-[#FF8A65] border border-[#FF5722]/40 rounded text-[10px]">
-            12 STEPS → 3 GUIDED STAGES
-          </span>
         </div>
 
         {/* 3 Guided Stages */}
@@ -338,14 +286,6 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
             <div className="text-[10px] font-mono text-white/60">Zero-Downtime Deploy</div>
           </div>
         </div>
-
-        <div className="relative z-10 flex items-center justify-between bg-black/50 p-2.5 rounded border border-white/10 text-[11px] font-mono">
-          <div className="flex items-center gap-2 text-white/70">
-            <span className="text-[#FF5722]">● PRE-FLIGHT VERIFIER:</span>
-            <span>TERRAFORM &amp; K8s SYNTAX 100% ERROR-FREE</span>
-          </div>
-          <span className="text-white/50">14 EXPERTS INTERVIEWED</span>
-        </div>
       </div>
     );
   }
@@ -353,19 +293,14 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
   // 3. SocialX Agency Portal Mockup (12 Features Shipped, 60+ Components)
   if (type === "socialx") {
     return (
-      <div className="w-full h-full min-h-[360px] bg-[#F8FAFC] border border-slate-200 rounded-lg p-5 flex flex-col justify-between select-none overflow-hidden relative font-sans">
+      <div className="w-full h-full aspect-[16/10] min-h-[220px] sm:min-h-[260px] max-h-[300px] bg-[#F8FAFC] border border-slate-200 rounded-md p-5 flex flex-col justify-between select-none overflow-hidden relative font-sans">
         <div className="absolute inset-0 canvas-grid-pattern opacity-30 pointer-events-none" />
 
         <div className="relative z-10 flex items-center justify-between pb-3 border-b border-slate-200 font-mono text-xs">
           <div className="flex items-center gap-2">
             <div className="w-2.5 h-2.5 rounded-full bg-[#10B981] animate-pulse" />
             <span className="font-bold text-[#0F172A]">
-              SOCIALX // AGENCY PORTAL & FIGMA DESIGN SYSTEM
-            </span>
-          </div>
-          <div className="flex items-center gap-1 font-mono text-[11px]">
-            <span className="px-2 py-0.5 bg-[#10B981]/15 text-[#065F46] border border-[#10B981]/30 rounded font-bold">
-              12 FEATURES / 9 MONTHS (SOLE DESIGNER)
+              SOCIALX // AGENCY PORTAL
             </span>
           </div>
         </div>
@@ -409,16 +344,7 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
                 Client Brand Director: 1-Click Approved across 14 assets.
               </p>
             </div>
-            <div className="flex justify-between text-[10px] text-slate-500 pt-1 border-t border-slate-100">
-              <span>8 ACCT MANAGERS RESEARCHED</span>
-              <span className="text-emerald-600 font-bold">2 PIVOTS DRIVEN ↗</span>
-            </div>
           </div>
-        </div>
-
-        <div className="relative z-10 flex items-center justify-between bg-white/80 p-2.5 rounded border border-slate-200 text-[11px] font-mono">
-          <span className="text-slate-600">PAIRED DAILY WITH 4 ENGINEERS &amp; 2 FOUNDERS</span>
-          <span className="text-[#10B981] font-bold">SOLE DESIGNER OWNERSHIP</span>
         </div>
       </div>
     );
@@ -426,7 +352,7 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
 
   // 4. Acuity Financial Intelligence Terminal Mockup (35% Time-to-Insight Saved)
   return (
-    <div className="w-full h-full min-h-[360px] bg-[#0E1015] text-[#FAF8F5] border border-white/10 rounded-lg p-5 flex flex-col justify-between select-none overflow-hidden relative font-sans">
+    <div className="w-full h-full aspect-[16/10] min-h-[220px] sm:min-h-[260px] max-h-[300px] bg-[#0E1015] text-[#FAF8F5] border border-white/10 rounded-md p-5 flex flex-col justify-between select-none overflow-hidden relative font-sans">
       <div 
         className="absolute inset-0 opacity-15 pointer-events-none"
         style={{
@@ -439,7 +365,7 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-[#6366F1] animate-pulse" />
           <span className="font-bold text-[#6366F1]">
-            ACUITY // ANALYST DASHBOARD (35% TIME-TO-INSIGHT SAVED)
+            ACUITY // ANALYST DASHBOARD
           </span>
         </div>
         <div className="flex items-center gap-2 text-[11px]">
@@ -458,16 +384,12 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
       <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-3 my-auto py-2">
         <div className="md:col-span-7 bg-white/5 p-3.5 rounded border border-white/10 space-y-2">
           <div className="flex items-center justify-between text-[10px] font-mono text-white/50">
-            <span className="text-[#6366F1] font-bold">BLOOMBERG &amp; REFINITIV BENCHMARKED IA</span>
+            <span className="text-[#6366F1] font-bold">BLOOMBERG BENCHMARKED</span>
             <span>12 ANALYSTS VALIDATED</span>
           </div>
           <p className="text-xs text-white/90 leading-relaxed font-sans">
-            &ldquo;Restructured primary hedge fund analyst viewport: collapsed 4 navigational layers into high-density 24px tabular figures with dark-mode semantic color tokens.&rdquo;
+            &ldquo;Restructured primary hedge fund analyst viewport into high-density 24px tabular figures with dark-mode semantic color tokens.&rdquo;
           </p>
-          <div className="p-2 bg-black/40 border border-white/10 rounded text-[10px] font-mono text-indigo-300 flex justify-between">
-            <span>Semantic Color Token Contrast: WCAG 2.1 AA Passed</span>
-            <span className="text-white/40">5 ROADMAP FEATURES</span>
-          </div>
         </div>
 
         <div className="md:col-span-5 bg-white/5 p-3.5 rounded border border-white/10 flex flex-col justify-between font-mono">
@@ -476,23 +398,8 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
             <div className="text-xl font-bold text-emerald-400 flex items-center gap-1">
               <TrendingUp size={18} /> -35% TIME SAVED
             </div>
-            <div className="w-full bg-white/10 h-1.5 rounded-full mt-2 overflow-hidden">
-              <div className="bg-emerald-400 h-full rounded-full w-[85%]" />
-            </div>
-          </div>
-          <div className="pt-2 border-t border-white/10 text-[10px] text-white/60 flex justify-between">
-            <span>USABILITY ROUNDS</span>
-            <span className="text-emerald-400 font-bold">3 Rounds / 12 Analysts</span>
           </div>
         </div>
-      </div>
-
-      <div className="relative z-10 flex items-center justify-between bg-black/60 p-2.5 rounded border border-white/10 text-[11px] font-mono">
-        <div className="flex items-center gap-2 text-white/70">
-          <span className="text-[#6366F1] font-bold">● ROADMAP IMPACT:</span>
-          <span>SHAPED 5 CORE FEATURES BENCHMARKED VS FACTSET</span>
-        </div>
-        <span className="text-emerald-400">HEDGE FUND IA ↗</span>
       </div>
     </div>
   );

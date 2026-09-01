@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, useMotionValue, animate } from "framer-motion";
-import { Trash2, Sparkles } from "lucide-react";
 
 interface CanvasContextType {
   isInspectMode: boolean;
@@ -48,13 +47,11 @@ export const InteractiveCanvasProvider: React.FC<{ children: React.ReactNode }> 
 
   const autoResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // 10-Second Auto-Reset Timer on Inactivity
   const scheduleAutoReset = () => {
     setHasModifications(true);
     if (autoResetTimerRef.current) {
       clearTimeout(autoResetTimerRef.current);
     }
-    // After 10 seconds of no new user modifications, smoothly return all elements to their original state
     autoResetTimerRef.current = setTimeout(() => {
       resetAll();
     }, 10000);
@@ -64,7 +61,6 @@ export const InteractiveCanvasProvider: React.FC<{ children: React.ReactNode }> 
     scheduleAutoReset();
   };
 
-  // Delete element with comic poof explosion
   const deleteElement = (id: string, coords?: { x: number; y: number }) => {
     if (!deletedIds.includes(id)) {
       setDeletedIds((prev) => [...prev, id]);
@@ -81,14 +77,12 @@ export const InteractiveCanvasProvider: React.FC<{ children: React.ReactNode }> 
     }
   };
 
-  // Restore deleted elements
   const restoreAll = () => {
     setDeletedIds([]);
     setSelectedId(null);
     scheduleAutoReset();
   };
 
-  // Complete Reset: smoothly spring all dragged/dropped elements back to origin & un-delete
   const resetAll = () => {
     if (autoResetTimerRef.current) {
       clearTimeout(autoResetTimerRef.current);
@@ -100,7 +94,6 @@ export const InteractiveCanvasProvider: React.FC<{ children: React.ReactNode }> 
     setResetVersion((v) => v + 1);
   };
 
-  // Clean up timer on unmount
   useEffect(() => {
     return () => {
       if (autoResetTimerRef.current) {
@@ -109,7 +102,6 @@ export const InteractiveCanvasProvider: React.FC<{ children: React.ReactNode }> 
     };
   }, []);
 
-  // Keyboard shortcut listener: Cmd+Z to undo, Backspace to delete selected
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.key === "Delete" || e.key === "Backspace") && selectedId) {
@@ -154,9 +146,6 @@ export const InteractiveCanvasProvider: React.FC<{ children: React.ReactNode }> 
     >
       {children}
 
-      {/* ─────────────────────────────────────────────────────────────
-          POOF DUST / DELETION SMOKE PARTICLES
-          ───────────────────────────────────────────────────────────── */}
       <AnimatePresence>
         {poofs.map((poof) => (
           <div
@@ -164,7 +153,6 @@ export const InteractiveCanvasProvider: React.FC<{ children: React.ReactNode }> 
             style={{ left: poof.x, top: poof.y }}
             className="fixed pointer-events-none z-50 -translate-x-1/2 -translate-y-1/2"
           >
-            {/* Comic POOF! text bubble */}
             <motion.div
               initial={{ scale: 0, rotate: -20, opacity: 1 }}
               animate={{ scale: 1.4, rotate: 10, opacity: 0, y: -40 }}
@@ -174,7 +162,6 @@ export const InteractiveCanvasProvider: React.FC<{ children: React.ReactNode }> 
               POOF! 💨
             </motion.div>
 
-            {/* Radiating Dust Particles */}
             {[0, 45, 90, 135, 180, 225, 270, 315].map((angle, idx) => {
               const rad = (angle * Math.PI) / 180;
               const dist = 55;
@@ -198,9 +185,6 @@ export const InteractiveCanvasProvider: React.FC<{ children: React.ReactNode }> 
   );
 };
 
-// ─────────────────────────────────────────────────────────────
-// REUSABLE CANVAS DRAGGABLE ELEMENT WRAPPER (CLEAN NATURAL SELECT)
-// ─────────────────────────────────────────────────────────────
 interface CanvasElementProps {
   id: string;
   children: React.ReactNode;
@@ -223,11 +207,19 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({
 
   const isDeleted = deletedIds.includes(id);
 
-  // Spring Motion values for natural physics return
+  // Check if touch device - disable drag on mobile to allow smooth scroll
+  const [isTouch, setIsTouch] = useState<boolean>(false);
+  useEffect(() => {
+    setIsTouch(
+      window.matchMedia("(pointer: coarse)").matches ||
+      "ontouchstart" in window ||
+      navigator.maxTouchPoints > 0
+    );
+  }, []);
+
   const x = useMotionValue(0);
   const y = useMotionValue(0);
 
-  // When reset is triggered (manually via Undo or via 10s timer), smoothly spring back to origin
   useEffect(() => {
     if (resetVersion > 0) {
       animate(x, 0, { type: "spring", stiffness: 220, damping: 24 });
@@ -237,16 +229,19 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({
 
   if (isDeleted) return null;
 
+  const isSticky = id.toLowerCase().includes("sticky") || id.toLowerCase().includes("note");
+  const canDrag = isTouch ? (allowDrag && isSticky) : allowDrag;
+
   return (
     <motion.div
       data-canvas-id={id}
-      style={{ x, y }}
-      drag={allowDrag}
+      style={{ x, y, touchAction: canDrag ? "none" : "auto" }}
+      drag={canDrag}
       dragElastic={0.25}
       whileDrag={{ scale: 1.04, zIndex: 90 }}
       onDragStart={() => notifyChange()}
       onDragEnd={() => notifyChange()}
-      className={`${className.includes("absolute") || className.includes("fixed") ? "" : "relative "}${className}`.trim()}
+      className={`${canDrag ? "cursor-grab active:cursor-grabbing " : ""}${className.includes("absolute") || className.includes("fixed") ? "" : "relative "}${className}`.trim()}
     >
       {children}
     </motion.div>

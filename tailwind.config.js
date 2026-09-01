@@ -35,8 +35,8 @@ export default {
       fontFamily: {
         sans: ["Plus Jakarta Sans", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
         handwriting: ["Caveat", "cursive"],
-        mono: ["Plus Jakarta Sans", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
-        pixel: ["Plus Jakarta Sans", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        pixel: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
       boxShadow: {
         "canvas-sm": "0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04)",

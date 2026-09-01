@@ -1,11 +1,9 @@
 import React, { useState, useRef } from "react";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
-import { Sparkles, Layers, Cpu, Compass, Flame } from "lucide-react";
+import { Sparkles, Layers, Cpu, Zap, ArrowRight, ShieldCheck, HeartHandshake } from "lucide-react";
 import { PolaroidCard } from "../components/ui/PolaroidCard";
 import { StickyNote } from "../components/ui/StickyNote";
 import { StampBadge } from "../components/ui/StampBadge";
-import { HandDrawnArrow, HandDrawnCircle } from "../components/ui/HandDoodles";
-import { WashiTape } from "../components/ui/WashiTape";
 import { CanvasElement } from "../components/canvas/InteractiveCanvasProvider";
 
 type DisciplineType = "saas-ux" | "ai-products" | "design-systems" | "product-execution";
@@ -50,7 +48,7 @@ export const About: React.FC = () => {
 
   const selected = DISCIPLINE_CONTENT[activeTab];
 
-  // ─── TACTILE MULTI-PLANE SCROLL PARALLAX ───
+  // Multi-Plane Scroll Parallax
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start end", "end start"],
@@ -62,28 +60,23 @@ export const About: React.FC = () => {
     mass: 0.12,
   });
 
-  // 1. Left Stack Bottom Photo (Mobius crew - deeper background plane)
-  const yMobius = useTransform(smoothProgress, [0, 1], [-35, 45]);
-  const rotateMobius = useTransform(smoothProgress, [0, 1], [-9, -4]);
+  const yMobius = useTransform(smoothProgress, [0, 1], [-25, 30]);
+  const rotateMobius = useTransform(smoothProgress, [0, 1], [-8, -4]);
 
-  // 2. Left Stack Top Photo (Workspace - floating foreground plane)
-  const yWorkspace = useTransform(smoothProgress, [0, 1], [40, -45]);
-  const rotateWorkspace = useTransform(smoothProgress, [0, 1], [2, 6]);
+  const yWorkspace = useTransform(smoothProgress, [0, 1], [30, -35]);
+  const rotateWorkspace = useTransform(smoothProgress, [0, 1], [2, 5]);
 
-  // 3. Center Bio Card (Subtle grounding depth)
-  const yCenter = useTransform(smoothProgress, [0, 1], [15, -15]);
+  const yCenter = useTransform(smoothProgress, [0, 1], [10, -10]);
 
-  // 4. Right Portrait (Dynamic opposing physical lift)
-  const yPortrait = useTransform(smoothProgress, [0, 1], [-45, 50]);
-  const rotatePortrait = useTransform(smoothProgress, [0, 1], [6, 2]);
+  const yPortrait = useTransform(smoothProgress, [0, 1], [-30, 35]);
+  const rotatePortrait = useTransform(smoothProgress, [0, 1], [5, 2]);
 
-  // 5. Sticky Notes Row (Staggered bulletin board drift)
-  const ySticky1 = useTransform(smoothProgress, [0, 1], [25, -25]);
-  const ySticky2 = useTransform(smoothProgress, [0, 1], [-18, 18]);
-  const ySticky3 = useTransform(smoothProgress, [0, 1], [30, -30]);
+  const ySticky1 = useTransform(smoothProgress, [0, 1], [15, -15]);
+  const ySticky2 = useTransform(smoothProgress, [0, 1], [-12, 12]);
+  const ySticky3 = useTransform(smoothProgress, [0, 1], [18, -18]);
 
   return (
-    <section ref={sectionRef} id="about" className="py-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto relative select-none">
+    <section ref={sectionRef} id="about" className="py-14 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto relative select-none">
       {/* ─────────────────────────────────────────────────────────────
           SECTION HEADER
           ───────────────────────────────────────────────────────────── */}
@@ -101,18 +94,17 @@ export const About: React.FC = () => {
           </h2>
         </div>
 
-        {/* Casual handwritten roots scribble (Kept in a single line with whitespace-nowrap) */}
         <div className="text-knockout font-handwriting text-lg sm:text-xl text-slate-600 -rotate-1 select-none whitespace-nowrap sm:shrink-0">
           roots in kerala 🌴 · raised in chhattisgarh 🏔️ · now in hyderabad 🏛️
         </div>
       </div>
 
-      {/* Main Minimal Composition: Stacked Workspace Photos (Left), Bio & Stamps (Center), Real Portrait (Right) */}
+      {/* Main Composition: Stacked Workspace Photos (Left), Bio & Stamps (Center), Real Portrait (Right) */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
         {/* Left Stack: Stacked Workspace & Team Photos */}
         <div className="md:col-span-3 flex flex-col items-center justify-center">
           <div className="relative w-full max-w-[260px] h-[340px] flex items-center justify-center">
-            {/* 1. Bottom Stacked Photo: Mobius Crew (Peeking Out at -6deg) */}
+            {/* 1. Bottom Photo: Mobius Crew */}
             <CanvasElement
               id="about-photo-mobius"
               className="absolute top-6 -left-2 z-10 hover:z-30 transition-all cursor-grab active:cursor-grabbing"
@@ -131,7 +123,7 @@ export const About: React.FC = () => {
               </motion.div>
             </CanvasElement>
 
-            {/* 2. Top Stacked Photo: Workspace (Stacked on Top at +4deg) */}
+            {/* 2. Top Photo: Workspace */}
             <CanvasElement
               id="about-photo-workspace"
               className="absolute top-0 right-0 z-20 hover:z-30 transition-all cursor-grab active:cursor-grabbing"
@@ -152,78 +144,66 @@ export const About: React.FC = () => {
           </div>
         </div>
 
-        {/* Center: Badge + Conversational Statement + Interactive Craft Stamps */}
+        {/* Center: Badge + Statement + Interactive Craft Stamps */}
         <CanvasElement id="about-bio-center" className="md:col-span-6 flex flex-col items-center text-center space-y-6">
           <motion.div
             style={{ y: yCenter }}
             className="w-full flex flex-col items-center text-center space-y-6"
           >
-            <div className="px-5 py-1 bg-white border border-slate-200/80 rounded-[4px] shadow-xs">
+            <div className="px-4 py-1 bg-white border border-slate-200/80 rounded-[6px] shadow-2xs">
               <span className="font-mono text-xs font-bold text-[#0F172A] tracking-wider uppercase">
                 ENTERPRISE SAAS · AI TOOLS · LOW-CODE CANVAS
               </span>
             </div>
 
-            <div className="space-y-3 max-w-lg">
-              <h3 className="text-knockout font-sans font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-tight leading-tight">
-                I design powerful software for Enterprise SaaS, AI, and Low-Code tools.
+            <div className="space-y-2.5 max-w-lg">
+              <h3 className="text-knockout font-sans font-black text-2xl sm:text-3xl text-[#0F172A] tracking-tight leading-tight">
+                I design high-density software for Enterprise SaaS, AI, and Low-Code tools.
               </h3>
               <p className="text-knockout font-sans text-sm sm:text-base text-slate-600 leading-relaxed">
-                3+ years taking complex, high-density products from 0 to 1 across enterprise platforms, developer tooling, and visual node builders — turning deep technical power into self-serve products. 🚀
+                4+ years taking complex systems from 0 to 1 across developer platforms, finTech pipelines, and AI agent builders — turning deep engineering capabilities into self-serve products. 🚀
               </p>
             </div>
 
             {/* 4 Craft Stamp Badges */}
-            <div className="space-y-3 pt-2">
-              <div className="flex flex-wrap items-center justify-center gap-3">
+            <div className="space-y-2.5 pt-1">
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
                 <StampBadge
                   name="SaaS UX & Workflows"
                   color="yellow"
                   iconType="dots"
                   selected={activeTab === "saas-ux"}
-                  onClick={() => {
-                    setActiveTab("saas-ux");
-                    window.dispatchEvent(new CustomEvent("portfolio_achievement", { detail: { achievementId: "switch_discipline" } }));
-                  }}
+                  onClick={() => setActiveTab("saas-ux")}
                 />
                 <StampBadge
                   name="AI Products & PromptOps"
                   color="blue"
                   iconType="palette"
                   selected={activeTab === "ai-products"}
-                  onClick={() => {
-                    setActiveTab("ai-products");
-                    window.dispatchEvent(new CustomEvent("portfolio_achievement", { detail: { achievementId: "switch_discipline" } }));
-                  }}
+                  onClick={() => setActiveTab("ai-products")}
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-3">
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
                 <StampBadge
                   name="Design Systems"
                   color="pink"
                   iconType="puzzle"
                   selected={activeTab === "design-systems"}
-                  onClick={() => {
-                    setActiveTab("design-systems");
-                    window.dispatchEvent(new CustomEvent("portfolio_achievement", { detail: { achievementId: "switch_discipline" } }));
-                  }}
+                  onClick={() => setActiveTab("design-systems")}
                 />
                 <StampBadge
                   name="Product Execution"
                   color="green"
                   iconType="eyes"
                   selected={activeTab === "product-execution"}
-                  onClick={() => {
-                    setActiveTab("product-execution");
-                    window.dispatchEvent(new CustomEvent("portfolio_achievement", { detail: { achievementId: "switch_discipline" } }));
-                  }}
+                  onClick={() => setActiveTab("product-execution")}
                 />
               </div>
             </div>
 
             {/* Selected Discipline Inspector */}
-            <div className="w-full p-4 bg-white border border-slate-200/80 rounded-[6px] shadow-xs text-left font-sans text-xs space-y-2 mt-2">
+            <div className="w-full p-4 bg-white border border-slate-200/90 rounded-xl shadow-2xs text-left font-sans text-xs space-y-2">
               <div className="flex items-center justify-between border-b border-slate-100 pb-1.5 font-mono">
                 <span className="font-bold text-[#0F172A] uppercase">● {selected.title}</span>
                 <span className="text-slate-400">PRACTICE &amp; TOOLKIT</span>
@@ -245,7 +225,7 @@ export const About: React.FC = () => {
           </motion.div>
         </CanvasElement>
 
-        {/* Right Column: Yash Portrait Photo with Unique Die-Cut Pixel Sticker */}
+        {/* Right Column: Yash Portrait Photo */}
         <div className="md:col-span-3 flex flex-col items-center justify-center relative">
           <CanvasElement id="about-photo-portrait" className="w-full flex justify-center">
             <motion.div
@@ -260,7 +240,6 @@ export const About: React.FC = () => {
                 imageSrc="/yash-portrait.jpg"
               />
 
-              {/* 👾 Single 8-Bit Die-Cut Pixel Sticker Pinned to Yash's Portrait */}
               <motion.div
                 whileHover={{ scale: 1.15, rotate: 6 }}
                 whileTap={{ scale: 0.95 }}
@@ -277,14 +256,18 @@ export const About: React.FC = () => {
         </div>
       </div>
 
-      {/* 3 Interactive Draggable Sticky Notes */}
-      <div className="mt-16 pt-10 border-t border-slate-100">
+
+
+      {/* ─────────────────────────────────────────────────────────────
+          TACTILE BULLETIN CANVAS (BONUS INTERACTIVE STICKY PLAYGROUND)
+          ───────────────────────────────────────────────────────────── */}
+      <div className="mt-12 pt-8 border-t border-slate-100">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2 font-mono text-xs font-bold text-[#0F172A] uppercase tracking-wider">
-            <span className="px-2 py-0.5 bg-[#FEF08A] border border-[#FACC15] rounded text-[#854D0E]">
+            <span className="px-2.5 py-0.5 bg-[#FEF08A] border border-[#FACC15] rounded text-[#854D0E]">
               STICKY NOTES
             </span>
-            <span>MY JOURNEY &amp; PHILOSOPHY</span>
+            <span>TACTILE PLAYGROUND CANVAS</span>
           </div>
           <span className="font-handwriting text-base text-slate-400 select-none hidden sm:inline">
             (click &amp; drag notes around the canvas! 📝)
@@ -292,7 +275,6 @@ export const About: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
-          {/* Note 1: Design & Development Blend */}
           <CanvasElement id="about-sticky-mindset">
             <motion.div style={{ y: ySticky1 }}>
               <StickyNote
@@ -305,7 +287,6 @@ export const About: React.FC = () => {
             </motion.div>
           </CanvasElement>
 
-          {/* Note 2: Enterprise Complexity */}
           <CanvasElement id="about-sticky-complexity">
             <motion.div style={{ y: ySticky2 }}>
               <StickyNote
@@ -318,7 +299,6 @@ export const About: React.FC = () => {
             </motion.div>
           </CanvasElement>
 
-          {/* Note 3: Fast Prototyping */}
           <CanvasElement id="about-sticky-velocity">
             <motion.div style={{ y: ySticky3 }}>
               <StickyNote

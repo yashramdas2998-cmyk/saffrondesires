@@ -62,8 +62,8 @@ export const ExperienceSection: React.FC = () => {
               <span>EXPERIENCE // 4+ YEARS</span>
             </span>
           </div>
-          <h2 className="text-knockout font-handwriting font-bold text-4xl sm:text-5xl text-[#0F172A] tracking-normal relative inline-block">
-            where i&apos;ve built &amp; scaled 💼
+          <h2 className="font-sans font-black text-3xl sm:text-4xl text-[#0F172A] tracking-tight relative inline-block">
+            Where I&apos;ve Built &amp; Scaled 💼
             <HandDrawnUnderline color="#2563EB" className="absolute -bottom-2 left-0 w-44 opacity-80" />
           </h2>
         </div>
@@ -162,8 +162,7 @@ const MilestoneRow: React.FC<{
   const primaryChips = exp.metricChips?.slice(0, 2) || [];
 
   return (
-    <CanvasElement id={`exp-${exp.id}`}>
-      <div ref={rowRef} className="relative z-10 group">
+    <div ref={rowRef} className="relative z-10 group">
         {/* ─── Timeline Spine Milestone Node ─── */}
         <div className="absolute -left-7 sm:-left-9 top-1.5 w-7 sm:w-9 flex items-center justify-center z-20 pointer-events-none">
           {exp.current ? (
@@ -322,6 +321,5 @@ const MilestoneRow: React.FC<{
           </AnimatePresence>
         </motion.div>
       </div>
-    </CanvasElement>
   );
 };

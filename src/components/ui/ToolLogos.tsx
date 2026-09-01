@@ -392,10 +392,10 @@ export const ToolLogos: React.FC = () => {
             </span>
             <span className="text-slate-400">· DESIGN · AI · CODE · PROD</span>
           </div>
-          <h2 className="font-handwriting font-bold text-4xl sm:text-5xl text-[#0F172A]">
-            primary weapons &amp; vibe{" "}
+          <h2 className="font-sans font-black text-3xl sm:text-4xl text-[#0F172A] tracking-tight">
+            Primary Weapons &amp; Vibe{" "}
             <span className="inline-flex items-center whitespace-nowrap">
-              stack
+              Stack
               <motion.img
                 src="/pixel-lightning-sticker.png"
                 alt="Pixel Lightning"
