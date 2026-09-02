@@ -52,8 +52,105 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
   const [cursorScale, setCursorScale] = useState<number>(1);
   const [clickRipple, setClickRipple] = useState<{ x: number; y: number; id: number } | null>(null);
 
+  const [isHoveringLink, setIsHoveringLink] = useState<boolean>(false);
+  const [hoverContextLabel, setHoverContextLabel] = useState<string | null>(null);
   const [heroCursorPos, setHeroCursorPos] = useState({ x: 0, y: 0, rotate: 0, active: false });
   const [isInHeroSection, setIsInHeroSection] = useState<boolean>(true);
+
+  useEffect(() => {
+    const handlePointerOver = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) {
+        setHoverContextLabel(null);
+        setIsHoveringLink(false);
+        return;
+      }
+
+      // 1. Case Study / Project Cards
+      const projectCard = target.closest("article, [data-project-id], [id^='project-']");
+      if (projectCard) {
+        const cardTitle = projectCard.querySelector("h3, h2")?.textContent?.trim() || "Case Study";
+        const cleanTitle = cardTitle.replace(/[\n\r]+/g, " ").slice(0, 22);
+        setHoverContextLabel(`Open ${cleanTitle} 🍿`);
+        setIsHoveringLink(true);
+        return;
+      }
+
+      const text = (target.textContent || "").trim().toLowerCase();
+      const aria = (target.getAttribute("aria-label") || "").toLowerCase();
+
+      // 2. Skim / Deep Dive Mode Toggle
+      if (text.includes("skim") || text.includes("deep dive") || aria.includes("skim")) {
+        setHoverContextLabel("Switch Reader Mode ⚡");
+        setIsHoveringLink(true);
+        return;
+      }
+
+      // 3. Figma / Prototype / External Link
+      if (
+        text.includes("figma") ||
+        text.includes("prototype") ||
+        text.includes("github") ||
+        text.includes("resume") ||
+        Boolean(target.closest("a[target='_blank']"))
+      ) {
+        setHoverContextLabel("Open External Link ↗️");
+        setIsHoveringLink(true);
+        return;
+      }
+
+      // 4. Contact / Email / Connect Buttons
+      if (
+        text.includes("contact") ||
+        text.includes("email") ||
+        text.includes("hire") ||
+        text.includes("send") ||
+        text.includes("connect")
+      ) {
+        setHoverContextLabel("Click to Connect ✉️");
+        setIsHoveringLink(true);
+        return;
+      }
+
+      // 5. Canvas Editor / Interactive Tools
+      if (
+        target.closest("[data-canvas-tool]") ||
+        text.includes("canvas") ||
+        text.includes("grid") ||
+        text.includes("editor")
+      ) {
+        setHoverContextLabel("Interact with Canvas 🎨");
+        setIsHoveringLink(true);
+        return;
+      }
+
+      // 6. Navigation items
+      if (target.closest("nav a, nav button, [role='navigation'] a")) {
+        setHoverContextLabel("Jump to Section ⚓");
+        setIsHoveringLink(true);
+        return;
+      }
+
+      // 7. General Buttons & Interactive Elements
+      const interactive = target.closest("a, button, [role='button'], input, select, textarea");
+      if (interactive) {
+        const rawBtnText = (interactive.textContent || "").trim().replace(/[\n\r]+/g, " ");
+        if (rawBtnText && rawBtnText.length > 0 && rawBtnText.length < 22) {
+          setHoverContextLabel(`Click to ${rawBtnText} ✨`);
+        } else {
+          setHoverContextLabel("Click to Interact ✨");
+        }
+        setIsHoveringLink(true);
+        return;
+      }
+
+      setHoverContextLabel(null);
+      setIsHoveringLink(false);
+    };
+
+    window.addEventListener("mouseover", handlePointerOver, { passive: true });
+    return () => window.removeEventListener("mouseover", handlePointerOver);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -1092,11 +1189,12 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
       <div
         className="fixed top-0 left-0 z-[9999] pointer-events-none select-none transition-opacity duration-200"
         style={{
-          transform: `translate3d(${heroCursorPos.active ? heroCursorPos.x : mouse.x}px, ${heroCursorPos.active ? heroCursorPos.y : mouse.y}px, 0) rotate(${heroCursorPos.active ? heroCursorPos.rotate : Math.max(-14, Math.min(14, (mouse.x - yashPos.x) * 0.08))}deg)`,
+          transform: `translate3d(${heroCursorPos.active ? heroCursorPos.x : mouse.x}px, ${heroCursorPos.active ? heroCursorPos.y : mouse.y}px, 0) rotate(${heroCursorPos.active ? heroCursorPos.rotate : 0}deg)`,
           opacity: mouse.isInsideWindow ? 1 : 0,
         }}
       >
         <div className="relative flex items-start -translate-x-[1px] -translate-y-[1px]">
+          {/* Royal Blue Figma Chevron Pointer */}
           <svg
             className="w-4 h-4 drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)] shrink-0 z-10"
             viewBox="0 0 16 16"
@@ -1115,7 +1213,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
             className="ml-1.5 mt-1 px-3.5 py-1 bg-[#1E60FF] text-white rounded-r-2xl rounded-bl-2xl rounded-tl-none shadow-md transition-all flex items-center"
           >
             <span className="font-sans font-bold text-[12px] leading-snug tracking-tight">
-              {cursorLabel}
+              {hoverContextLabel && !heroCursorPos.active ? hoverContextLabel : cursorLabel}
             </span>
           </div>
         </div>

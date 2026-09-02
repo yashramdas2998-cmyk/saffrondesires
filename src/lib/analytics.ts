@@ -23,7 +23,13 @@ export function trackEvent(eventName: string, params: Record<string, any> = {}):
 
 export function trackPageView(pagePath?: string): void {
   if (typeof window === "undefined") return;
-  const path = pagePath || (window.location.pathname + window.location.hash);
+  let path = pagePath || (window.location.pathname + window.location.hash);
+  
+  // Normalize root and hero hashes to canonical "/"
+  if (path === "/#hero" || path === "/#" || path === "") {
+    path = "/";
+  }
+
   if (typeof window.gtag === "function") {
     window.gtag("event", "page_view", {
       page_path: path,
