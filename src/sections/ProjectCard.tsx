@@ -22,9 +22,9 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onInsp
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 26,
-    mass: 0.12,
+    stiffness: 350,
+    damping: 30,
+    restDelta: 0.001,
   });
 
   // Multi-Plane Scroll Parallax Transforms
@@ -56,6 +56,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onInsp
 
   return (
     <article
+      id={`project-${project.id}`}
       ref={cardRef}
       onClick={() => onInspect(project)}
       onMouseEnter={() => setIsHovered(true)}
@@ -125,7 +126,9 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onInsp
                 <motion.div
                   key={i}
                   style={{ y: ySticky }}
-                  className={`relative p-3 ${style.bg} border ${style.border} ${style.rotate} rounded-2xl shadow-md space-y-1 transition-transform group-hover:rotate-0`}
+                  whileHover={{ scale: 1.05, rotateZ: 0, zIndex: 30 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                  className={`relative p-3 ${style.bg} border ${style.border} ${style.rotate} rounded-2xl shadow-md space-y-1 transition-transform cursor-pointer`}
                 >
                   <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 pointer-events-none">
                     <WashiTape color={style.tape} rotation={i % 2 === 0 ? -12 : 10} className="w-8 h-3" />
@@ -176,7 +179,11 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onInsp
           </motion.div>
 
           {/* Main Polaroid Photo Frame Container */}
-          <div className="relative bg-white p-3 sm:p-4 pb-6 rounded-xl border border-slate-200/80 shadow-2xs group-hover:shadow-md transition-all duration-300 overflow-hidden">
+          <motion.div
+            whileHover={{ scale: 1.025, y: -4 }}
+            transition={{ type: "spring", stiffness: 260, damping: 22 }}
+            className="relative bg-white p-3 sm:p-4 pb-6 rounded-xl border border-slate-200/80 shadow-2xs group-hover:shadow-xl transition-all duration-300 overflow-hidden"
+          >
             {/* Visual Mockup Surface */}
             <div className="relative rounded-lg overflow-hidden bg-slate-950 border border-slate-100 shadow-inner">
               <ProjectVisualMockup type={project.visualType} isHovered={isHovered} />
@@ -188,7 +195,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onInsp
                 {(project.client || project.id).toLowerCase().replace("-", " ")}
               </span>
             </div>
-          </div>
+          </motion.div>
         </motion.div>
       </div>
     </article>

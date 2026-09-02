@@ -23,11 +23,11 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
   // 0. PaisaPop Loan Journey Redesign (Fintech / Consumer Lending)
   if (type === "paisapop" || type === "fintech") {
     return (
-      <div className="w-full h-full aspect-[16/10] min-h-[220px] sm:min-h-[260px] max-h-[300px] bg-[#0A101D] rounded-md overflow-hidden relative group flex items-center justify-center">
+      <div className="w-full h-full aspect-[16/10] min-h-[220px] sm:min-h-[260px] max-h-[300px] bg-[#0A101D] rounded-md overflow-hidden relative group flex items-center justify-center p-3">
         <img
           src="/case-studies/paisapop-hero-hand.jpg"
           alt="PaisaPop Loan Journey Redesign 3D Hand iPhone Showcase"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-500"
         />
       </div>
     );
@@ -36,11 +36,11 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
   // Unified Canvas ML Pipeline Case Study Thumbnail
   if (type === "canvas") {
     return (
-      <div className="w-full h-full aspect-[16/10] min-h-[220px] sm:min-h-[260px] max-h-[300px] bg-[#0A0D14] rounded-md overflow-hidden relative group">
+      <div className="w-full h-full aspect-[16/10] min-h-[220px] sm:min-h-[260px] max-h-[300px] bg-[#0A0D14] rounded-md overflow-hidden relative group flex items-center justify-center p-2">
         <img
           src="/images/case-study/unified-canvas/hero_thumbnail.jpg"
           alt="Unified Canvas ML Pipeline Thumbnail"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-500"
         />
       </div>
     );
@@ -49,11 +49,11 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
   // Lucio Legal AI Case Study Cover Thumbnail
   if (type === "lucio" || type === "devops") {
     return (
-      <div className="w-full h-full aspect-[16/10] min-h-[220px] sm:min-h-[260px] max-h-[300px] bg-[#0C102A] rounded-md overflow-hidden relative group flex items-center justify-center p-2 sm:p-4">
+      <div className="w-full h-full aspect-[16/10] min-h-[220px] sm:min-h-[260px] max-h-[300px] bg-[#0C102A] rounded-md overflow-hidden relative group flex items-center justify-center p-2">
         <img
           src="/case-studies/lucio/lucio-hero-laptop.png"
           alt="Lucio AI Assistant 3D Laptop Cover Showcase"
-          className="w-full h-auto max-h-full object-contain group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-500"
         />
       </div>
     );
@@ -122,11 +122,11 @@ export const ProjectVisualMockup: React.FC<ProjectVisualMockupProps> = ({ type }
   // FinovaERP Enterprise Payment Approval Layer Thumbnail
   if (type === "finova") {
     return (
-      <div className="w-full h-full aspect-[16/10] min-h-[220px] sm:min-h-[260px] max-h-[300px] bg-slate-900 rounded-md overflow-hidden relative group flex items-center justify-center p-2 sm:p-4">
+      <div className="w-full h-full aspect-[16/10] min-h-[220px] sm:min-h-[260px] max-h-[300px] bg-slate-900 rounded-md overflow-hidden relative group flex items-center justify-center p-2">
         <img
           src="/case-studies/finova-approval-hero.jpg"
           alt="FinovaERP Enterprise Payment Approval Layer Showcase"
-          className="w-full h-auto max-h-full object-contain group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-500"
         />
       </div>
     );

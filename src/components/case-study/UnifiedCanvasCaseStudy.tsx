@@ -664,13 +664,16 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
         <aside
           role="navigation"
           aria-label="Case Study Table of Contents"
-          className="hidden lg:flex w-72 xl:w-80 shrink-0 my-3 ml-4 mr-2 h-[calc(100%-1.5rem)] overflow-hidden select-none p-5 flex-col justify-between z-20 bg-white/90 backdrop-blur-md rounded-2xl border border-slate-200/80 shadow-lg shadow-slate-900/5 ring-1 ring-slate-900/5"
+          className="hidden lg:flex w-72 xl:w-80 shrink-0 my-3 ml-4 mr-2 h-[calc(100%-1.5rem)] overflow-y-auto custom-scrollbar select-none p-5 flex-col justify-between z-20 bg-white/90 backdrop-blur-md rounded-2xl border border-slate-200/80 shadow-lg shadow-slate-900/5 ring-1 ring-slate-900/5"
         >
           <div className="space-y-3.5">
             {/* Minimal Accessible Index Header */}
-            <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 font-mono">
-              <span className="font-bold text-xs text-slate-900">UNIFIED CANVAS</span>
-              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">20 SECTIONS</span>
+            <div className="space-y-1 pb-3 border-b border-slate-100">
+              <div className="flex items-center justify-between font-mono text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                <span>CASE STUDY INDEX</span>
+                <span className="text-[#2563EB]">20 SECTIONS</span>
+              </div>
+              <h3 className="font-sans text-sm font-black text-slate-900 tracking-tight">Unified Canvas ML Pipeline</h3>
             </div>
 
             {/* 5 Distinct Chapters with Strong Typographic Hierarchy */}
@@ -701,7 +704,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                           className={`w-full text-left py-1 px-2.5 rounded-md text-xs transition-all flex items-center gap-2 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                             isActive
                               ? "bg-blue-50/80 text-[#1E40AF] font-bold border-l-2 border-[#2563EB]"
-                              : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium"
+                              : "text-slate-700 hover:text-slate-950 hover:bg-slate-100/80 font-medium"
                           }`}
                         >
                           <span
@@ -715,7 +718,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                           />
                           <span
                             className={`font-mono text-[11px] shrink-0 ${
-                              isActive ? "text-[#2563EB] font-bold" : "text-slate-400 font-normal"
+                              isActive ? "text-[#2563EB] font-bold" : "text-slate-500 font-bold"
                             }`}
                           >
                             {item.num}

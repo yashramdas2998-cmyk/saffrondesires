@@ -362,15 +362,15 @@ export const CmsDitaCaseStudy: React.FC<CmsDitaCaseStudyProps> = ({ onBack }) =>
 
       {/* ─── MAIN 2-PANE WORKSPACE ─── */}
       <div className="flex-1 flex overflow-hidden z-10">
-        {/* ─── LEFT FLOATING CHAPTER RAIL (STRICT 1:1 DOM PARITY) ─── */}
-        <aside className="w-64 border-r border-slate-100 bg-slate-50/50 backdrop-blur-xs overflow-y-auto hidden md:flex flex-col justify-between p-4 font-mono text-xs shrink-0 select-none scrollbar-thin">
+        {/* ─── LEFT FLOATING CHAPTER RAIL (UNIFIED DESIGN SYSTEM) ─── */}
+        <aside className="w-72 shrink-0 border-r border-slate-200/80 bg-white/90 backdrop-blur-md overflow-y-auto custom-scrollbar hidden md:flex flex-col justify-between p-5 font-mono text-xs select-none">
           <div className="space-y-6">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Case Study Index</span>
-                <span className="px-1.5 py-0.2 bg-amber-500/10 text-amber-600 border border-amber-300/60 rounded text-[9px] font-bold">COMING SOON</span>
+            <div className="space-y-1 pb-3 border-b border-slate-100">
+              <div className="flex items-center justify-between font-mono text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                <span>CASE STUDY INDEX</span>
+                <span className="text-[#EA580C]">18 SECTIONS</span>
               </div>
-              <h3 className="font-bold text-slate-900 text-sm">Ved DITA Platform</h3>
+              <h3 className="font-sans text-sm font-black text-slate-900 tracking-tight">Ved DITA Platform</h3>
             </div>
 
             <nav className="space-y-5">
@@ -379,22 +379,26 @@ export const CmsDitaCaseStudy: React.FC<CmsDitaCaseStudyProps> = ({ onBack }) =>
                   <span className="text-[10px] uppercase font-bold text-[#EA580C] block tracking-wider">
                     {ch.title}
                   </span>
-                  <div className="space-y-0.5 border-l border-slate-200/80 ml-1 pl-2">
+                  <div className="space-y-0.5 border-l-2 border-slate-200/80 ml-1 pl-2">
                     {ch.items.map((item) => {
                       const isActive = activeSectionId === item.id;
-                      const isVisited = visitedSections.has(item.id);
                       return (
                         <button
                           key={item.id}
                           onClick={() => scrollToSection(item.id)}
-                          className={`w-full text-left py-1 px-2 rounded font-mono text-xs transition-colors flex items-center justify-between cursor-pointer ${
+                          className={`w-full text-left py-1.5 px-2 rounded-md font-mono text-xs transition-all flex items-center justify-between cursor-pointer ${
                             isActive
-                              ? "bg-[#EA580C]/10 text-[#EA580C] font-bold"
-                              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                              ? "bg-[#EA580C]/15 text-[#EA580C] font-black border-l-2 border-[#EA580C] -ml-[9px] pl-3"
+                              : "text-slate-700 hover:text-slate-950 hover:bg-slate-200/60 font-medium"
                           }`}
                         >
-                          <span className="truncate">{item.num}. {item.title}</span>
-                          {isVisited && <Check className="w-3 h-3 text-slate-400 shrink-0 ml-1" />}
+                          <span className="truncate flex items-center gap-1.5">
+                            <span className={isActive ? "text-[#EA580C] font-bold" : "text-slate-500 font-bold"}>
+                              {item.num}
+                            </span>
+                            <span className="truncate">{item.title}</span>
+                          </span>
+                          {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#EA580C] shrink-0" />}
                         </button>
                       );
                     })}

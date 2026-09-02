@@ -59,7 +59,7 @@ export const CanvasPlayground: React.FC = () => {
   const [doodleQuoteIndex, setDoodleQuoteIndex] = useState<number>(0);
 
   const FUNNY_DOODLE_QUOTES = [
-    "Bored? Enter Edit Mode to sketch neon annotations 🎨",
+    "Bored? Enter Canvas Editor to sketch neon annotations 🎨",
     "Secret FigJam mode: Draw ideas & flows live on canvas ✍️",
     "Productivity break: Annotate & remix right on screen 🖍️",
     "Zero UI debt: Freehand sketches auto-clean in 6s 🧼",
@@ -496,7 +496,7 @@ export const CanvasPlayground: React.FC = () => {
               className="px-4 py-2 bg-white/95 backdrop-blur-xl border border-slate-200 shadow-[0_12px_28px_rgba(15,23,42,0.12)] rounded-full font-sans text-xs font-bold text-slate-800 flex items-center gap-2 hover:bg-slate-50 transition-all hover:scale-105 cursor-pointer ring-1 ring-slate-100 group"
             >
               <Sparkles size={13} className="text-[#2563EB]" />
-              <span>Edit Mode</span>
+              <span>Canvas Editor</span>
               <span className="text-[10px] text-slate-400 font-mono font-normal group-hover:text-slate-600">[E]</span>
             </button>
           </motion.div>
@@ -542,13 +542,13 @@ export const CanvasPlayground: React.FC = () => {
                   <span className="relative z-10">View</span>
                 </button>
 
-                {/* Edit Mode */}
+                {/* Canvas Editor */}
                 <button
                   onClick={() => setActiveTool("draw")}
-                  onMouseEnter={() => setHoveredTool("Edit Mode (E) · Draw & Annotate · Fades in 6s")}
+                  onMouseEnter={() => setHoveredTool("Canvas Editor (E) · Draw & Annotate · Fades in 6s")}
                   onMouseLeave={() => setHoveredTool(null)}
                   data-cursor="link"
-                  aria-label="Edit Mode (E)"
+                  aria-label="Canvas Editor (E)"
                   className={`relative px-3 py-1.5 rounded-lg font-sans text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
                     activeTool === "draw"
                       ? "text-white"

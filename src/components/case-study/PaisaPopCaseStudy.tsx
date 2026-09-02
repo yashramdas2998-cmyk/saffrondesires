@@ -465,19 +465,16 @@ export const PaisaPopCaseStudy: React.FC<PaisaPopCaseStudyProps> = ({ onBack }) 
         <aside
           role="navigation"
           aria-label="Case Study Table of Contents"
-          className="hidden lg:flex w-72 xl:w-80 shrink-0 my-3 ml-4 mr-2 h-[calc(100%-1.5rem)] overflow-hidden select-none p-5 flex-col justify-between z-20 bg-white/90 backdrop-blur-md rounded-2xl border border-slate-200/80 shadow-lg shadow-slate-900/5 ring-1 ring-slate-900/5"
+          className="hidden lg:flex w-72 xl:w-80 shrink-0 my-3 ml-4 mr-2 h-[calc(100%-1.5rem)] overflow-y-auto custom-scrollbar select-none p-5 flex-col justify-between z-20 bg-white/90 backdrop-blur-md rounded-2xl border border-slate-200/80 shadow-lg shadow-slate-900/5 ring-1 ring-slate-900/5"
         >
           <div className="space-y-3.5">
-            {/* Minimal Accessible Index Header with Logo */}
-            <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 font-mono">
-              <div className="flex items-center gap-2">
-                <img
-                  src="/case-studies/paisapop-logo-light.png"
-                  alt="PaisaPop"
-                  className="h-5 w-auto object-contain"
-                />
+            {/* Minimal Accessible Index Header */}
+            <div className="space-y-1 pb-3 border-b border-slate-100">
+              <div className="flex items-center justify-between font-mono text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                <span>CASE STUDY INDEX</span>
+                <span className="text-[#2563EB]">20 SECTIONS</span>
               </div>
-              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">20 SECTIONS</span>
+              <h3 className="font-sans text-sm font-black text-slate-900 tracking-tight">PaisaPop Loan Journey</h3>
             </div>
 
             {/* 5 Distinct Chapters with Strong Typographic Hierarchy */}
@@ -508,7 +505,7 @@ export const PaisaPopCaseStudy: React.FC<PaisaPopCaseStudyProps> = ({ onBack }) 
                           className={`w-full text-left py-1 px-2.5 rounded-md text-xs transition-all flex items-center gap-2 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                             isActive
                               ? "bg-blue-50/80 text-[#1E40AF] font-bold border-l-2 border-[#2563EB]"
-                              : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium"
+                              : "text-slate-700 hover:text-slate-950 hover:bg-slate-100/80 font-medium"
                           }`}
                         >
                           <span
@@ -522,7 +519,7 @@ export const PaisaPopCaseStudy: React.FC<PaisaPopCaseStudyProps> = ({ onBack }) 
                           />
                           <span
                             className={`font-mono text-[11px] shrink-0 ${
-                              isActive ? "text-[#2563EB] font-bold" : "text-slate-400 font-normal"
+                              isActive ? "text-[#2563EB] font-bold" : "text-slate-500 font-bold"
                             }`}
                           >
                             {item.num}
@@ -818,7 +815,7 @@ export const PaisaPopCaseStudy: React.FC<PaisaPopCaseStudyProps> = ({ onBack }) 
                     <button
                       onClick={() => setActiveLegacyPageIndex((prev) => Math.max(0, prev - 1))}
                       disabled={activeLegacyPageIndex === 0}
-                      className="px-4 py-2 rounded-full bg-slate-100 text-slate-800 hover:bg-slate-200 disabled:opacity-30 disabled:cursor-not-allowed font-bold transition-all flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-full bg-slate-100 text-slate-800 hover:bg-slate-200 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed font-bold transition-all flex items-center gap-1.5"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
                       <span>Prev Page</span>
@@ -831,7 +828,7 @@ export const PaisaPopCaseStudy: React.FC<PaisaPopCaseStudyProps> = ({ onBack }) 
                     <button
                       onClick={() => setActiveLegacyPageIndex((prev) => Math.min(legacyPages.length - 1, prev + 1))}
                       disabled={activeLegacyPageIndex === legacyPages.length - 1}
-                      className="px-5 py-2 rounded-full bg-slate-900 text-white hover:bg-black disabled:opacity-30 disabled:cursor-not-allowed font-bold transition-all flex items-center gap-1.5 shadow-sm"
+                      className="px-5 py-2 rounded-full bg-slate-900 text-white hover:bg-black disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed font-bold transition-all flex items-center gap-1.5 shadow-sm"
                     >
                       <span>Next Page</span>
                       <ChevronRight className="w-3.5 h-3.5" />
@@ -912,7 +909,7 @@ export const PaisaPopCaseStudy: React.FC<PaisaPopCaseStudyProps> = ({ onBack }) 
                       <button
                         onClick={() => setActiveLegacyPageIndex((prev) => Math.max(0, prev - 1))}
                         disabled={activeLegacyPageIndex === 0}
-                        className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1.5"
+                        className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white disabled:bg-slate-900 disabled:text-slate-600 disabled:cursor-not-allowed flex items-center gap-1.5"
                       >
                         <ChevronLeft className="w-4 h-4" />
                         <span>Prev Page</span>
@@ -923,7 +920,7 @@ export const PaisaPopCaseStudy: React.FC<PaisaPopCaseStudyProps> = ({ onBack }) 
                       <button
                         onClick={() => setActiveLegacyPageIndex((prev) => Math.min(legacyPages.length - 1, prev + 1))}
                         disabled={activeLegacyPageIndex === legacyPages.length - 1}
-                        className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1.5"
+                        className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white disabled:bg-slate-900 disabled:text-slate-600 disabled:cursor-not-allowed flex items-center gap-1.5"
                       >
                         <span>Next Page</span>
                         <ChevronRight className="w-4 h-4" />
@@ -2632,7 +2629,7 @@ export const PaisaPopCaseStudy: React.FC<PaisaPopCaseStudyProps> = ({ onBack }) 
                   <button
                     onClick={() => setActiveScreenIndex((prev) => Math.max(0, prev - 1))}
                     disabled={activeScreenIndex === 0}
-                    className="px-4 py-2 rounded-full bg-slate-100 text-slate-800 hover:bg-slate-200 disabled:opacity-30 disabled:cursor-not-allowed font-bold transition-all flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-full bg-slate-100 text-slate-800 hover:bg-slate-200 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed font-bold transition-all flex items-center gap-1.5"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                     <span>Previous</span>
@@ -2645,7 +2642,7 @@ export const PaisaPopCaseStudy: React.FC<PaisaPopCaseStudyProps> = ({ onBack }) 
                   <button
                     onClick={() => setActiveScreenIndex((prev) => Math.min(screens.length - 1, prev + 1))}
                     disabled={activeScreenIndex === screens.length - 1}
-                    className="px-5 py-2 rounded-full bg-slate-900 text-white hover:bg-black disabled:opacity-30 disabled:cursor-not-allowed font-bold transition-all flex items-center gap-1.5 shadow-xs"
+                    className="px-5 py-2 rounded-full bg-slate-900 text-white hover:bg-black disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed font-bold transition-all flex items-center gap-1.5 shadow-xs"
                   >
                     <span>Next</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -2774,7 +2771,7 @@ export const PaisaPopCaseStudy: React.FC<PaisaPopCaseStudyProps> = ({ onBack }) 
                       <button
                         onClick={() => setActiveScreenIndex((prev) => Math.max(0, prev - 1))}
                         disabled={activeScreenIndex === 0}
-                        className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1"
+                        className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white disabled:bg-slate-900 disabled:text-slate-600 disabled:cursor-not-allowed flex items-center gap-1"
                       >
                         <ChevronLeft className="w-4 h-4" />
                         <span>Prev</span>
@@ -2785,7 +2782,7 @@ export const PaisaPopCaseStudy: React.FC<PaisaPopCaseStudyProps> = ({ onBack }) 
                       <button
                         onClick={() => setActiveScreenIndex((prev) => Math.min(screens.length - 1, prev + 1))}
                         disabled={activeScreenIndex === screens.length - 1}
-                        className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1"
+                        className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white disabled:bg-slate-900 disabled:text-slate-600 disabled:cursor-not-allowed flex items-center gap-1"
                       >
                         <span>Next</span>
                         <ChevronRight className="w-4 h-4" />

@@ -28,6 +28,7 @@ import {
   Terminal,
   Database,
   Scale,
+  Zap,
   Lock,
   Mic,
   Plus,
@@ -59,6 +60,7 @@ const fadeUpVariant = {
 };
 
 export const LucioCaseStudy: React.FC<LucioCaseStudyProps> = ({ onBack }) => {
+  const [readerMode, setReaderMode] = useState<"skim" | "deep">("skim");
   const [activeSectionId, setActiveSectionId] = useState<string>("cover");
   const [visitedSections, setVisitedSections] = useState<Set<string>>(new Set(["cover"]));
   const [scrollProgress, setScrollProgress] = useState<number>(0);
@@ -341,26 +343,57 @@ export const LucioCaseStudy: React.FC<LucioCaseStudyProps> = ({ onBack }) => {
           </span>
         </div>
 
-        <div className="flex items-center gap-3 font-mono text-xs text-slate-500">
-          <span className="hidden sm:inline text-slate-400">Scroll:</span>
-          <span className="font-bold text-slate-800">{scrollProgress}%</span>
-          <div className="w-16 h-1.5 bg-slate-200 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-[#597CEC] transition-all duration-150 rounded-full"
-              style={{ width: `${scrollProgress}%` }}
-            />
+        <div className="flex items-center gap-3">
+          {/* Skim Mode vs Deep Dive Mode Toggle */}
+          <div className="flex items-center p-1 bg-slate-100/90 rounded-full border border-slate-200/80 text-xs font-sans font-bold select-none">
+            <button
+              onClick={() => setReaderMode("skim")}
+              className={`px-3 py-1 rounded-full transition-all flex items-center gap-1.5 cursor-pointer ${
+                readerMode === "skim"
+                  ? "bg-[#597CEC] text-white shadow-xs font-black"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <Zap size={12} className={readerMode === "skim" ? "fill-white text-white" : "text-amber-500"} />
+              <span>Skim Mode (30s)</span>
+            </button>
+            <button
+              onClick={() => setReaderMode("deep")}
+              className={`px-3 py-1 rounded-full transition-all flex items-center gap-1.5 cursor-pointer ${
+                readerMode === "deep"
+                  ? "bg-[#0F172A] text-white shadow-xs font-black"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <Search size={12} />
+              <span>Deep Dive</span>
+            </button>
+          </div>
+
+          <div className="hidden md:flex items-center gap-2 font-mono text-xs text-slate-500">
+            <span className="text-slate-400">Progress:</span>
+            <span className="font-bold text-slate-800">{scrollProgress}%</span>
+            <div className="w-16 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[#597CEC] transition-all duration-150 rounded-full"
+                style={{ width: `${scrollProgress}%` }}
+              />
+            </div>
           </div>
         </div>
       </header>
 
       {/* ─── MAIN 2-PANE WORKSPACE ─── */}
       <div className="flex-1 flex overflow-hidden z-10">
-        {/* ─── LEFT FLOATING CHAPTER RAIL (STRICT 1:1 DOM PARITY) ─── */}
-        <aside className="w-64 border-r border-slate-100 bg-slate-50/50 backdrop-blur-xs overflow-y-auto hidden md:flex flex-col justify-between p-4 font-mono text-xs shrink-0 select-none scrollbar-thin">
+        {/* ─── LEFT FLOATING CHAPTER RAIL (UNIFIED DESIGN SYSTEM) ─── */}
+        <aside className="w-72 shrink-0 border-r border-slate-200/80 bg-white/90 backdrop-blur-md overflow-y-auto custom-scrollbar hidden md:flex flex-col justify-between p-5 font-mono text-xs select-none">
           <div className="space-y-6">
-            <div className="space-y-1">
-              <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Case Study Index</span>
-              <h3 className="font-bold text-slate-900 text-sm">Lucio Legal AI</h3>
+            <div className="space-y-1 pb-3 border-b border-slate-100">
+              <div className="flex items-center justify-between font-mono text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                <span>CASE STUDY INDEX</span>
+                <span className="text-[#597CEC]">18 SECTIONS</span>
+              </div>
+              <h3 className="font-sans text-sm font-black text-slate-900 tracking-tight">Lucio Legal AI</h3>
             </div>
 
             <nav className="space-y-5">
@@ -369,25 +402,24 @@ export const LucioCaseStudy: React.FC<LucioCaseStudyProps> = ({ onBack }) => {
                   <span className="text-[10px] uppercase font-bold text-[#597CEC] block tracking-wider">
                     {ch.title}
                   </span>
-                  <div className="space-y-0.5 border-l border-slate-200/80 ml-1 pl-2">
+                  <div className="space-y-0.5 border-l-2 border-slate-200/80 ml-1 pl-2">
                     {ch.items.map((item) => {
                       const isActive = activeSectionId === item.id;
-                      const isVisited = visitedSections.has(item.id);
                       return (
                         <button
                           key={item.id}
                           onClick={() => scrollToSection(item.id)}
-                          className={`w-full text-left py-1 px-2 rounded-md transition-all text-[11px] flex items-center justify-between cursor-pointer ${
+                          className={`w-full text-left py-1.5 px-2 rounded-md transition-all text-[11px] flex items-center justify-between cursor-pointer ${
                             isActive
-                              ? "bg-slate-900 text-white font-bold shadow-2xs"
-                              : isVisited
-                              ? "text-slate-700 hover:text-slate-900 hover:bg-slate-200/50"
-                              : "text-slate-400 hover:text-slate-700"
+                              ? "bg-[#597CEC]/15 text-[#597CEC] font-black border-l-2 border-[#597CEC] -ml-[9px] pl-3"
+                              : "text-slate-700 hover:text-slate-950 hover:bg-slate-200/60 font-medium"
                           }`}
                         >
-                          <span className="truncate">
-                            <span className="opacity-50 mr-1.5">{item.num}</span>
-                            {item.title}
+                          <span className="truncate flex items-center gap-1.5">
+                            <span className={isActive ? "text-[#597CEC] font-bold" : "text-slate-500 font-bold"}>
+                              {item.num}
+                            </span>
+                            <span className="truncate">{item.title}</span>
                           </span>
                           {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#597CEC] shrink-0" />}
                         </button>
@@ -411,6 +443,27 @@ export const LucioCaseStudy: React.FC<LucioCaseStudyProps> = ({ onBack }) => {
           onScroll={handleRightPaneScroll}
           className="flex-1 overflow-y-auto px-6 sm:px-12 lg:px-20 py-10 space-y-24 scroll-smooth max-w-5xl"
         >
+          {/* ⚡ Skim Mode Active Banner */}
+          {readerMode === "skim" && (
+            <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-50 via-indigo-50 to-blue-50 border border-blue-200/90 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-sans shadow-2xs">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-[#597CEC] text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-xs">
+                  ⚡
+                </div>
+                <div>
+                  <strong className="font-sans font-bold text-slate-900 text-sm block">⚡ Skim Mode Active (30-Second Visual Summary)</strong>
+                  <p className="text-slate-600 text-xs">Paragraphs hidden for instant scannability. Showing 3 visual cards, metrics &amp; screens.</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setReaderMode("deep")}
+                className="px-3.5 py-1.5 bg-[#0F172A] text-white font-mono text-xs font-bold rounded-lg hover:bg-slate-800 transition-all shrink-0 cursor-pointer shadow-xs"
+              >
+                Switch to Deep Dive (18 Sections) ➔
+              </button>
+            </div>
+          )}
+
           {/* ─── 01. OVERVIEW & STORY ─── */}
           <motion.section
             id="cover"
@@ -433,29 +486,11 @@ export const LucioCaseStudy: React.FC<LucioCaseStudyProps> = ({ onBack }) => {
 
             {/* Hero 3D Laptop Showcase (Cover & Thumbnail) */}
             <div className="relative rounded-3xl border border-slate-200/80 overflow-hidden group shadow-xl bg-[#0C102A]">
-              {/* Frame Header Telemetry */}
-              <div className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between font-mono text-[11px] text-white/80 bg-black/40 backdrop-blur-md px-6 py-3 border-b border-white/10">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#597CEC] animate-pulse" />
-                  <span className="text-white font-bold">#FRAME // LUCIO_LEGAL_AI_V2</span>
-                </div>
-                <span className="text-emerald-300 font-mono">CITATION PINS · VERIFIABLE GROUND TRUTH</span>
-              </div>
-
               <img
                 src="/case-studies/lucio/lucio-hero-laptop.png"
                 alt="Lucio AI Assistant 3D Laptop Cover Showcase"
-                className="w-full h-auto max-h-[620px] object-contain object-center group-hover:scale-[1.01] transition-transform duration-700 p-2 sm:p-4 pt-12 pb-12"
+                className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-700"
               />
-
-              {/* Bottom Overlay Telemetry Bar */}
-              <div className="absolute bottom-0 left-0 right-0 z-20 flex items-center justify-between font-mono text-[10px] text-white/90 bg-black/60 backdrop-blur-md px-6 py-3 border-t border-white/10">
-                <div className="flex items-center gap-2">
-                  <span className="text-[#597CEC] font-bold">● LEGAL INTELLIGENCE:</span>
-                  <span className="text-slate-200">100% VERIFIABLE CITATIONS ANCHORED TO PDF SOURCE</span>
-                </div>
-                <span className="text-emerald-400 font-bold">-60% AUDIT HOURS · 99.4% RECALL ↗</span>
-              </div>
             </div>
 
             {/* Editorial Opening Statement */}
@@ -521,22 +556,29 @@ export const LucioCaseStudy: React.FC<LucioCaseStudyProps> = ({ onBack }) => {
               </h2>
             </div>
 
-            <div className="space-y-3 pt-2">
+            {/* Visual Process Flowchart Infographic */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
               {[
-                { step: "Step 01", title: "Manual Ctrl+F Hunting", time: "2.5 Hours", desc: "Searching 90 pages for definitions of 'Indemnified Parties' across 14 amendments." },
-                { step: "Step 02", title: "Side-by-Side Word Redlines", time: "3.0 Hours", desc: "Manually comparing version 4.2 against counterparty markups in Microsoft Word." },
-                { step: "Step 03", title: "Cross-Reference Verification", time: "2.0 Hours", desc: "Flipping back and forth to ensure Section 14.3(b) actually refers to the correct termination clause." },
-                { step: "Step 04", title: "Client Advisory Summary", time: "1.0 Hour", desc: "Synthesizing risks into an executive memo for the General Counsel." },
+                { step: "01", title: "Ctrl+F Hunting", time: "2.5 Hours", newTime: "4 Mins", desc: "Searching 90 pages for 'Indemnified Parties' across 14 amendments." },
+                { step: "02", title: "Word Redlines", time: "3.0 Hours", newTime: "8 Mins", desc: "Comparing v4.2 against counterparty markups in MS Word." },
+                { step: "03", title: "Cross-Ref Audit", time: "2.0 Hours", newTime: "5 Mins", desc: "Verifying Section 14.3(b) termination clause links." },
+                { step: "04", title: "Client Memo", time: "1.0 Hour", newTime: "3 Mins", desc: "Synthesizing risks into an executive memo for General Counsel." },
               ].map((row, idx) => (
-                <div key={idx} className="border-l-2 border-slate-200 pl-4 py-1 flex items-start justify-between">
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-slate-400">{row.step}</span>
-                      <strong className="text-xs text-slate-900">{row.title}</strong>
-                    </div>
-                    <p className="text-xs text-slate-600">{row.desc}</p>
+                <div key={idx} className="bg-slate-50 border border-slate-200/90 p-4 rounded-xl space-y-2 relative overflow-hidden group hover:border-[#597CEC] hover:bg-white transition-all shadow-2xs">
+                  <div className="flex items-center justify-between font-mono text-xs">
+                    <span className="font-bold text-[#597CEC] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                      STEP {row.step}
+                    </span>
+                    <span className="text-slate-400 line-through text-[11px]">{row.time}</span>
                   </div>
-                  <span className="font-mono text-xs font-bold text-slate-500 shrink-0 ml-4">{row.time}</span>
+                  <h4 className="font-sans font-bold text-sm text-slate-900">{row.title}</h4>
+                  <p className="text-xs text-slate-600 leading-snug">{row.desc}</p>
+                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between font-mono text-[11px]">
+                    <span className="text-slate-500">AI Speedup:</span>
+                    <span className="font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                      ⚡ {row.newTime}
+                    </span>
+                  </div>
                 </div>
               ))}
             </div>

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { GridBackground } from "./components/canvas/GridBackground";
 import { CustomCursor } from "./components/canvas/CustomCursor";
 import { CanvasPlayground } from "./components/canvas/CanvasPlayground";
@@ -21,10 +21,12 @@ import { CmsDitaCaseStudy } from "./components/case-study/CmsDitaCaseStudy";
 import { FinovaCaseStudy } from "./components/case-study/FinovaCaseStudy";
 import { UniversalCaseStudy } from "./components/case-study/UniversalCaseStudy";
 import { InteractiveCanvasProvider } from "./components/canvas/InteractiveCanvasProvider";
+import { SplashScreen } from "./components/canvas/SplashScreen";
 import { AnalyticsDashboard } from "./components/dashboard/AnalyticsDashboard";
 import { trackEmailClick, trackCaseStudyOpen, trackPageView } from "./lib/analytics";
 
 export const App: React.FC = () => {
+  const [showSplash, setShowSplash] = useState<boolean>(true);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [activeCaseStudyId, setActiveCaseStudyId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -124,15 +126,45 @@ export const App: React.FC = () => {
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
+  const lastProjectRef = useRef<string | null>(null);
+
   const handleInspectProject = (project: Project) => {
+    lastProjectRef.current = project.id;
     setActiveCaseStudyId(project.id);
     trackCaseStudyOpen(project.id, project.title);
     window.location.hash = project.id;
   };
 
   const handleCloseCaseStudy = () => {
+    const targetId = activeCaseStudyId || lastProjectRef.current;
     setActiveCaseStudyId(null);
     window.history.pushState(null, "", window.location.pathname);
+
+    // Instantly jump directly focused to THAT SPECIFIC PROJECT CARD (zero scroll sweep)
+    requestAnimationFrame(() => {
+      if (targetId) {
+        const cardEl =
+          document.getElementById(`project-${targetId}`) ||
+          document.getElementById(targetId) ||
+          (targetId === "paisapop" ? document.getElementById("project-paisapop") : null) ||
+          (targetId === "finova" ? document.getElementById("project-finova") : null) ||
+          (targetId === "lucio-legal" || targetId === "lucio" ? document.getElementById("project-lucio-legal") : null) ||
+          (targetId === "mobius-canvas" || targetId === "canvas" || targetId === "unified-canvas" ? document.getElementById("project-mobius-canvas") : null) ||
+          (targetId === "cms-dita" || targetId === "cms" ? document.getElementById("project-cms-dita") : null);
+
+        if (cardEl) {
+          cardEl.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "center" });
+          return;
+        }
+      }
+
+      const workEl = document.getElementById("work") || document.getElementById("projects");
+      if (workEl) {
+        workEl.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "start" });
+      } else {
+        window.scrollTo({ top: window.innerHeight * 2.2, behavior: "instant" as ScrollBehavior });
+      }
+    });
   };
 
   if (isDashboardView) {
@@ -215,7 +247,8 @@ export const App: React.FC = () => {
 
   return (
     <InteractiveCanvasProvider>
-      <div className="relative min-h-screen bg-white text-[#0F172A] overflow-x-clip font-sans">
+      {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
+      <div className="relative min-h-screen bg-white text-[#0F172A] font-sans">
         {/* 1. Dynamic Water-Touch Cursor-Flow High-Density Figma Dot Grid (14px Spacing) */}
         <GridBackground gridSize={14} />
 

@@ -52,12 +52,53 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
   const [cursorScale, setCursorScale] = useState<number>(1);
   const [clickRipple, setClickRipple] = useState<{ x: number; y: number; id: number } | null>(null);
 
+  const [heroCursorPos, setHeroCursorPos] = useState({ x: 0, y: 0, rotate: 0, active: false });
   const [isInHeroSection, setIsInHeroSection] = useState<boolean>(true);
 
   useEffect(() => {
     const handleScroll = () => {
-      // In the hero sticky runway (scrollY < window.innerHeight * 1.2), let the Hero component choreograph the intro cursors
-      setIsInHeroSection(window.scrollY < window.innerHeight * 1.2);
+      const heroHeight = window.innerHeight * 2.2;
+      const isHero = window.scrollY < heroHeight;
+      setIsInHeroSection(isHero);
+
+      if (isHero) {
+        const progress = Math.min(1, Math.max(0, window.scrollY / heroHeight));
+        const screenW = window.innerWidth;
+        const screenH = window.innerHeight;
+
+        if (progress <= 0.30) {
+          const p = progress / 0.30;
+          const w = Math.round(1440 * p);
+          const h = Math.round(900 * p);
+          setCursorLabel(`Dragging #hero (${w} × ${h}) 📐`);
+
+          const startX = screenW * 0.15;
+          const startY = screenH * 0.22;
+          const targetX = screenW * 0.85;
+          const targetY = screenH * 0.78;
+
+          const posX = startX + (targetX - startX) * p;
+          const posY = startY + (targetY - startY) * p;
+
+          // Velocity-Based Drag Tilt (0° -> 12° -> -6°)
+          const rotate = p <= 0.5 ? p * 2 * 12 : 12 - (p - 0.5) * 2 * 18;
+          setHeroCursorPos({ x: posX, y: posY, rotate, active: true });
+        } else if (progress <= 0.65) {
+          setCursorLabel("Text Tool [T] ✍️");
+          const p = (progress - 0.30) / 0.35;
+          const posX = screenW * 0.25 + screenW * 0.45 * p;
+          const posY = screenH * 0.46;
+          setHeroCursorPos({ x: posX, y: posY, rotate: -6 * (1 - p), active: true });
+        } else {
+          setCursorLabel("Yash (Me) ✨");
+          setHeroCursorPos((prev) => ({ ...prev, active: false }));
+        }
+      } else {
+        setHeroCursorPos((prev) => ({ ...prev, active: false }));
+        if (!activeProjectRef.current) {
+          setCursorLabel("You");
+        }
+      }
     };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -899,7 +940,10 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
               <svg className="w-4 h-4 drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)] shrink-0 z-10" viewBox="0 0 16 16" fill="none">
                 <path d="M1 1 L14 6 L8.5 8.5 L6 14 Z" fill="#7C3AED" stroke="#FFFFFF" strokeWidth="1.25" strokeLinejoin="round" />
               </svg>
-              <button
+              <motion.button
+                whileHover={{ scale: 1.08, rotate: -2 }}
+                whileTap={{ scale: 0.94 }}
+                transition={{ type: "spring", stiffness: 400, damping: 22 }}
                 onClick={() => {
                   if (!isPlayingScript.current) {
                     playConversationChain(COLLABORATION_SCRIPTS[0]);
@@ -907,13 +951,13 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
                     triggerPmTalk();
                   }
                 }}
-                title="Click PM to hear sprint updates!"
+                title="Click PM to discuss sprint goals & outcomes!"
                 className="ml-1.5 mt-1 select-none cursor-pointer pointer-events-auto"
               >
                 <motion.div
                   layout
                   transition={{ type: "spring", stiffness: 450, damping: 30 }}
-                  className={`bg-[#7C3AED] text-white rounded-r-2xl rounded-bl-2xl rounded-tl-none shadow-[0_2px_10px_rgba(0,0,0,0.18)] select-none group-hover:scale-105 transition-transform ${
+                  className={`bg-[#7C3AED]/95 backdrop-blur-md border border-white/20 text-white rounded-r-2xl rounded-bl-2xl rounded-tl-none shadow-[0_4px_14px_rgba(124,58,237,0.3)] select-none ${
                     pmSpeech && pmSpeech.trim() !== ""
                       ? "px-3.5 py-1.5 flex flex-col items-start text-left max-w-[280px]"
                       : "px-2.5 py-1 flex items-center"
@@ -921,18 +965,18 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
                 >
                   {pmSpeech && pmSpeech.trim() !== "" ? (
                     <>
-                      <span className="text-[10px] font-sans font-medium text-white/85 leading-tight">Product Lead</span>
-                      <span className="text-[12.5px] font-sans font-bold text-white leading-snug mt-0.5 truncate max-w-full">
+                      <span className="text-[10px] font-sans font-medium text-purple-200 leading-tight">PM 💬</span>
+                      <span className="text-[12px] font-sans font-bold text-white leading-snug mt-0.5 truncate max-w-full">
                         {pmSpeech}
                       </span>
                     </>
                   ) : (
                     <span className="text-[11px] font-sans font-bold text-white leading-none whitespace-nowrap">
-                      Product Lead
+                      PM 💬
                     </span>
                   )}
                 </motion.div>
-              </button>
+              </motion.button>
             </div>
           </div>
 
@@ -948,7 +992,10 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
               <svg className="w-4 h-4 drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)] shrink-0 z-10" viewBox="0 0 16 16" fill="none">
                 <path d="M1 1 L14 6 L8.5 8.5 L6 14 Z" fill="#10B981" stroke="#FFFFFF" strokeWidth="1.25" strokeLinejoin="round" />
               </svg>
-              <button
+              <motion.button
+                whileHover={{ scale: 1.08, rotate: 2 }}
+                whileTap={{ scale: 0.94 }}
+                transition={{ type: "spring", stiffness: 400, damping: 22 }}
                 onClick={() => {
                   if (!isPlayingScript.current) {
                     playConversationChain(COLLABORATION_SCRIPTS[1]);
@@ -956,13 +1003,13 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
                     triggerDevTalk();
                   }
                 }}
-                title="Click Frontend Dev to discuss CSS & tokens!"
+                title="Click Frontend Dev to check Framer Motion & design tokens!"
                 className="ml-1.5 mt-1 select-none cursor-pointer pointer-events-auto"
               >
                 <motion.div
                   layout
                   transition={{ type: "spring", stiffness: 450, damping: 30 }}
-                  className={`bg-[#10B981] text-white rounded-r-2xl rounded-bl-2xl rounded-tl-none shadow-[0_2px_10px_rgba(0,0,0,0.18)] select-none group-hover:scale-105 transition-transform ${
+                  className={`bg-[#10B981]/95 backdrop-blur-md border border-white/20 text-white rounded-r-2xl rounded-bl-2xl rounded-tl-none shadow-[0_4px_14px_rgba(16,185,129,0.3)] select-none ${
                     devSpeech && devSpeech.trim() !== ""
                       ? "px-3.5 py-1.5 flex flex-col items-start text-left max-w-[280px]"
                       : "px-2.5 py-1 flex items-center"
@@ -970,18 +1017,18 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
                 >
                   {devSpeech && devSpeech.trim() !== "" ? (
                     <>
-                      <span className="text-[10px] font-sans font-medium text-white/85 leading-tight">Frontend Dev</span>
-                      <span className="text-[12.5px] font-sans font-bold text-white leading-snug mt-0.5 truncate max-w-full">
+                      <span className="text-[10px] font-sans font-medium text-emerald-200 leading-tight">Frontend Dev ⚡</span>
+                      <span className="text-[12px] font-sans font-bold text-white leading-snug mt-0.5 truncate max-w-full">
                         {devSpeech}
                       </span>
                     </>
                   ) : (
                     <span className="text-[11px] font-sans font-bold text-white leading-none whitespace-nowrap">
-                      Frontend Dev
+                      Frontend Dev ⚡
                     </span>
                   )}
                 </motion.div>
-              </button>
+              </motion.button>
             </div>
           </div>
 
@@ -997,7 +1044,10 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
               <svg className="w-4 h-4 drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)] shrink-0 z-10" viewBox="0 0 16 16" fill="none">
                 <path d="M1 1 L14 6 L8.5 8.5 L6 14 Z" fill="#EA580C" stroke="#FFFFFF" strokeWidth="1.25" strokeLinejoin="round" />
               </svg>
-              <button
+              <motion.button
+                whileHover={{ scale: 1.08, rotate: -2 }}
+                whileTap={{ scale: 0.94 }}
+                transition={{ type: "spring", stiffness: 400, damping: 22 }}
                 onClick={() => {
                   if (!isPlayingScript.current) {
                     playConversationChain(COLLABORATION_SCRIPTS[2]);
@@ -1005,13 +1055,13 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
                     triggerBackendTalk();
                   }
                 }}
-                title="Click Backend Dev to check performance & architecture!"
+                title="Click Backend Dev to inspect API architecture!"
                 className="ml-1.5 mt-1 select-none cursor-pointer pointer-events-auto"
               >
                 <motion.div
                   layout
                   transition={{ type: "spring", stiffness: 450, damping: 30 }}
-                  className={`bg-[#EA580C] text-white rounded-r-2xl rounded-bl-2xl rounded-tl-none shadow-[0_2px_10px_rgba(0,0,0,0.18)] select-none group-hover:scale-105 transition-transform ${
+                  className={`bg-[#EA580C]/95 backdrop-blur-md border border-white/20 text-white rounded-r-2xl rounded-bl-2xl rounded-tl-none shadow-[0_4px_14px_rgba(234,88,12,0.3)] select-none ${
                     backendSpeech && backendSpeech.trim() !== ""
                       ? "px-3.5 py-1.5 flex flex-col items-start text-left max-w-[280px]"
                       : "px-2.5 py-1 flex items-center"
@@ -1019,18 +1069,18 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
                 >
                   {backendSpeech && backendSpeech.trim() !== "" ? (
                     <>
-                      <span className="text-[10px] font-sans font-medium text-white/85 leading-tight">Backend Dev</span>
-                      <span className="text-[12.5px] font-sans font-bold text-white leading-snug mt-0.5 truncate max-w-full">
+                      <span className="text-[10px] font-sans font-medium text-orange-200 leading-tight">Backend Dev 🛡️</span>
+                      <span className="text-[12px] font-sans font-bold text-white leading-snug mt-0.5 truncate max-w-full">
                         {backendSpeech}
                       </span>
                     </>
                   ) : (
                     <span className="text-[11px] font-sans font-bold text-white leading-none whitespace-nowrap">
-                      Backend Dev
+                      Backend Dev 🛡️
                     </span>
                   )}
                 </motion.div>
-              </button>
+              </motion.button>
             </div>
           </div>
         </>
@@ -1042,7 +1092,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
       <div
         className="fixed top-0 left-0 z-[9999] pointer-events-none select-none transition-opacity duration-200"
         style={{
-          transform: `translate3d(${mouse.x}px, ${mouse.y}px, 0)`,
+          transform: `translate3d(${heroCursorPos.active ? heroCursorPos.x : mouse.x}px, ${heroCursorPos.active ? heroCursorPos.y : mouse.y}px, 0) rotate(${heroCursorPos.active ? heroCursorPos.rotate : Math.max(-14, Math.min(14, (mouse.x - yashPos.x) * 0.08))}deg)`,
           opacity: mouse.isInsideWindow ? 1 : 0,
         }}
       >
@@ -1177,7 +1227,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
                   </>
                 ) : (
                   <span className="text-[11px] font-sans font-bold text-white leading-none whitespace-nowrap">
-                    Yash (Me) ✨
+                    Yash 💬
                   </span>
                 )}
               </motion.div>
@@ -1200,42 +1250,59 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
                 </div>
 
                 <div className="pt-1 space-y-0.5 font-sans text-xs">
+                  {/* Case Study Shortcuts */}
+                  <button
+                    onClick={() => {
+                      setShowAssistantMenu(false);
+                      const screensEl =
+                        document.getElementById("production-screens") ||
+                        document.getElementById("final-screens") ||
+                        document.getElementById("screens") ||
+                        document.getElementById("outcomes");
+                      if (screensEl) {
+                        screensEl.scrollIntoView({ behavior: "smooth", block: "start" });
+                        triggerYashTalk("Jumped to Production Screens! 📱", 3000);
+                      } else {
+                        triggerYashTalk("Production Screens grid highlighted below! 📱", 3000);
+                      }
+                    }}
+                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-emerald-50 hover:text-emerald-900 font-bold transition-colors flex items-center justify-between group text-emerald-800"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <span>📱</span>
+                      <span>Jump to Final Screens</span>
+                    </span>
+                    <ArrowRight size={11} className="opacity-0 group-hover:opacity-100 text-emerald-600 transition-opacity" />
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setShowAssistantMenu(false);
+                      window.open("https://www.figma.com", "_blank");
+                      triggerYashTalk("Figma File & Token Library opened in new tab! 🎨", 4000);
+                    }}
+                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-purple-50 hover:text-purple-900 font-medium transition-colors flex items-center justify-between group"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <span>🎨</span>
+                      <span>Access Figma File &amp; Tokens</span>
+                    </span>
+                    <ArrowRight size={11} className="opacity-0 group-hover:opacity-100 text-purple-600 transition-opacity" />
+                  </button>
+
                   <button
                     onClick={() =>
                       handleGuideAction(
                         "work",
-                        "Mobius Canvas: Unlocked INR 100Cr+ enterprise contracts! 🚀"
+                        "Production Case Studies: Mobius, PaisaPop, Lucio AI & Ved! 🚀"
                       )
                     }
                     className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-pink-50 hover:text-pink-900 font-medium transition-colors flex items-center justify-between group"
                   >
-                    <span>Inspect Mobius Case Study</span>
-                    <ArrowRight size={11} className="opacity-0 group-hover:opacity-100 text-pink-600 transition-opacity" />
-                  </button>
-
-                  <button
-                    onClick={() =>
-                      handleGuideAction(
-                        "about",
-                        "Meet the real Yash: Hyderabad desk, roots & craft philosophy 🪴"
-                      )
-                    }
-                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-pink-50 hover:text-pink-900 font-medium transition-colors flex items-center justify-between group"
-                  >
-                    <span>About Yash &amp; Craft</span>
-                    <ArrowRight size={11} className="opacity-0 group-hover:opacity-100 text-pink-600 transition-opacity" />
-                  </button>
-
-                  <button
-                    onClick={() =>
-                      handleGuideAction(
-                        "testimonials",
-                        "Real reviews from my PMs, Design Leads & Devs! 💬"
-                      )
-                    }
-                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-pink-50 hover:text-pink-900 font-medium transition-colors flex items-center justify-between group"
-                  >
-                    <span>Read Peer Reviews</span>
+                    <span className="flex items-center gap-1.5">
+                      <span>📂</span>
+                      <span>All Case Studies</span>
+                    </span>
                     <ArrowRight size={11} className="opacity-0 group-hover:opacity-100 text-pink-600 transition-opacity" />
                   </button>
 
@@ -1243,12 +1310,15 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
                     onClick={() =>
                       handleGuideAction(
                         "contact",
-                        "Let's chat! My coffee tolerance is enterprise-grade ☕"
+                        "Let's chat! Open for 0-to-1 Product Design roles 💼"
                       )
                     }
                     className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-blue-50 hover:text-[#2563EB] font-bold transition-colors flex items-center justify-between group text-[#2563EB]"
                   >
-                    <span>Get in Touch / Hire Me ✉️</span>
+                    <span className="flex items-center gap-1.5">
+                      <span>✉️</span>
+                      <span>Contact Yash</span>
+                    </span>
                     <ArrowRight size={11} className="opacity-0 group-hover:opacity-100 text-[#2563EB] transition-opacity" />
                   </button>
                 </div>

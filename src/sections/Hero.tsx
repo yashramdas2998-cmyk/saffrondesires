@@ -40,18 +40,19 @@ export const Hero: React.FC<HeroProps> = ({
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 90,
-    damping: 24,
-    restDelta: 0.001,
+    stiffness: 400,
+    damping: 38,
+    restDelta: 0.0001,
   });
 
-  // Phase 1: Frame Bounding Box Dimensions (0.00 -> 0.30)
-  const boxWidth = useTransform(smoothProgress, [0, 0.30], ["12%", "100%"]);
-  const boxHeight = useTransform(smoothProgress, [0, 0.30], ["14%", "100%"]);
+  // Phase 1: Frame Bounding Box Dimensions starting from Top-Left (0.00 -> 0.30)
+  const boxWidth = useTransform(smoothProgress, [0, 0.30], ["0%", "100%"]);
+  const boxHeight = useTransform(smoothProgress, [0, 0.30], ["0%", "100%"]);
 
-  // Cursor Drag Coordinates
-  const cursorX = useTransform(smoothProgress, [0, 0.30, 0.35, 0.65], ["12%", "98%", "18%", "65%"]);
-  const cursorY = useTransform(smoothProgress, [0, 0.30, 0.35, 0.65], ["14%", "98%", "38%", "45%"]);
+  // Cursor Drag Coordinates starting at top-left (0%, 0%)
+  const cursorX = useTransform(smoothProgress, [0, 0.30, 0.35, 0.65], ["0%", "98%", "18%", "65%"]);
+  const cursorY = useTransform(smoothProgress, [0, 0.30, 0.35, 0.65], ["0%", "98%", "38%", "45%"]);
+  const cursorRotate = useTransform(smoothProgress, [0, 0.15, 0.30, 0.35, 0.65], [0, 12, 6, -6, 0]);
 
   // Live Dimensions & Typewriter state driven strictly by scroll
   const [liveW, setLiveW] = useState(0);
@@ -59,7 +60,10 @@ export const Hero: React.FC<HeroProps> = ({
   const [typedChars, setTypedChars] = useState(0);
   const [currentProgress, setCurrentProgress] = useState(0);
 
-  // Phase 3: Reveal opacity & translate transforms (0.65 -> 0.85)
+  // Top Status Badges opacity (hidden before scroll, reveals as frame finishes)
+  const badgesOpacity = useTransform(smoothProgress, [0.25, 0.35], [0, 1]);
+
+  // Phase 3: Reveal opacity & translate transforms for Subtitle, Underline, Stickers & CTAs (0.65 -> 0.85)
   const revealOpacity = useTransform(smoothProgress, [0.65, 0.85], [0, 1]);
   const revealY = useTransform(smoothProgress, [0.65, 0.85], [24, 0]);
 
@@ -120,20 +124,19 @@ export const Hero: React.FC<HeroProps> = ({
     : "Yash (Me) ✨";
 
   return (
-    <div ref={scrollContainerRef} className="relative w-full h-[300vh] select-none">
+    <div ref={scrollContainerRef} className="hero-scroll-section relative w-full h-[300vh] select-none">
       {/* Sticky Viewport Anchor */}
-      <div className="sticky top-0 h-screen w-full flex flex-col justify-center items-center px-4 sm:px-6 overflow-hidden">
+      <div className="hero-sticky sticky top-0 h-screen w-full flex flex-col justify-center items-center px-4 sm:px-6 pt-16 pb-8">
         <motion.section
           id="hero"
-          style={{ y: exitY, scale: exitScale }}
-          className="relative flex flex-col justify-center items-center text-center max-w-4xl w-full mx-auto p-6 sm:p-10 min-h-[460px] sm:min-h-[500px]"
+          className="relative flex flex-col justify-center items-center text-center max-w-4xl w-full mx-auto p-6 sm:p-10 min-h-[440px] sm:min-h-[480px] mt-10 sm:mt-14"
         >
           {/* ─────────────────────────────────────────────────────────────
-              SCROLL-DRIVEN FIGMA BOUNDING BOX & SMART GUIDES
+              SCROLL-DRIVEN FIGMA BOUNDING BOX & SMART GUIDES (PERFECTLY IN VIEWPORT)
               ───────────────────────────────────────────────────────────── */}
           {!reducedMotion && currentProgress < 0.95 && (
             <div className="absolute inset-0 pointer-events-none z-[100] overflow-visible hidden md:block">
-              {/* Scroll-Driven Expanding Blue Bounding Box */}
+              {/* Scroll-Driven Expanding Blue Bounding Box Starting from Top-Left */}
               <motion.div
                 style={{
                   width: boxWidth,
@@ -183,51 +186,17 @@ export const Hero: React.FC<HeroProps> = ({
                 <span className="w-2.5 h-2.5 bg-white border-2 border-[#2563EB] rounded-none absolute top-1/2 -translate-y-1/2 -right-1.5 shadow-xs" />
                 <span className="w-2.5 h-2.5 bg-white border-2 border-[#2563EB] rounded-none absolute -bottom-1.5 -left-1.5 shadow-xs" />
                 <span className="w-2.5 h-2.5 bg-white border-2 border-[#2563EB] rounded-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 shadow-xs" />
-                <span className="w-2.5 h-2.5 bg-white border-2 border-[#2563EB] rounded-none absolute -bottom-1.5 -right-1.5 shadow-xs z-30" />
-              </motion.div>
-
-              {/* ─── YASH CURSOR (DRAGGED & ANCHORED BY SCROLL) ─── */}
-              <motion.div
-                style={{ left: cursorX, top: cursorY }}
-                className="absolute pointer-events-none z-[120] flex items-start will-change-transform transform-gpu"
-              >
-                <div className="relative flex items-start -translate-x-[2px] -translate-y-[2px]">
-                  <div className="absolute -top-1.5 -left-1.5 w-4 h-4 pointer-events-none z-30 flex items-center justify-center">
-                    <div className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_6px_#ffffff,0_0_10px_#EC4899]" />
-                  </div>
-
-                  {/* Pointer Chevron */}
-                  <div className="relative shrink-0 z-10">
-                    <svg
-                      className="w-4 h-4 drop-shadow-[0_0_8px_rgba(236,72,153,0.9)] drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                    >
-                      <path
-                        d="M1 1 L14 6 L8.5 8.5 L6 14 Z"
-                        fill="#EC4899"
-                        stroke="#FFFFFF"
-                        strokeWidth="1.25"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </div>
-
-                  {/* Dynamic Speech Tag */}
-                  <div className="ml-1.5 mt-1 bg-gradient-to-r from-[#EC4899] via-[#F43F5E] to-[#E11D48] text-white px-2.5 py-1 rounded-r-2xl rounded-bl-2xl rounded-tl-none shadow-md flex items-center">
-                    <span className="text-[11px] font-sans font-bold text-white leading-none whitespace-nowrap">
-                      {cursorTagText}
-                    </span>
-                  </div>
-                </div>
               </motion.div>
             </div>
           )}
 
           {/* ─────────────────────────────────────────────────────────────
-              HEADER BADGES & AVAILABILITY PILL
+              HEADER BADGES & AVAILABILITY PILL (REVEALED ON SCROLL)
               ───────────────────────────────────────────────────────────── */}
-          <div className="flex flex-wrap items-center justify-center gap-2 mb-4">
+          <motion.div
+            style={{ opacity: badgesOpacity }}
+            className="flex flex-wrap items-center justify-center gap-2 mb-4"
+          >
             <div className="px-3.5 py-1 bg-white border border-slate-200/90 rounded-full shadow-2xs text-xs font-sans flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#2563EB] animate-ping" />
               <span className="font-bold text-[#0F172A]">Yash Ramdas</span>
@@ -239,7 +208,7 @@ export const Hero: React.FC<HeroProps> = ({
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <span className="font-bold tracking-tight">AVAILABLE IMMEDIATELY</span>
             </div>
-          </div>
+          </motion.div>
 
           {/* ─────────────────────────────────────────────────────────────
               MAIN HEADLINE (TYPED ON SCROLL)
@@ -270,11 +239,14 @@ export const Hero: React.FC<HeroProps> = ({
             )}
           </h1>
 
-          {/* Subtitle Line */}
-          <p className="hero-text-knockout font-sans text-base sm:text-lg text-slate-600 max-w-2xl mx-auto mb-8 leading-relaxed font-normal">
+          {/* Subtitle Line (Revealed on Scroll) */}
+          <motion.p
+            style={{ opacity: revealOpacity, y: revealY }}
+            className="hero-text-knockout font-sans text-base sm:text-lg text-slate-600 max-w-2xl mx-auto mb-8 leading-relaxed font-normal"
+          >
             Hey, I&apos;m <strong className="text-slate-900 font-bold">Yash Ramdas</strong>.{" "}
             Designing high-density enterprise software, AI platforms, and complex SaaS canvases.
-          </p>
+          </motion.p>
 
           {/* ─────────────────────────────────────────────────────────────
               CTA BUTTONS & STICKIES (REVEALED ON SCROLL)

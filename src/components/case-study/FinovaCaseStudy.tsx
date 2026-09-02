@@ -359,43 +359,41 @@ export const FinovaCaseStudy: React.FC<FinovaCaseStudyProps> = ({ onBack }) => {
 
       {/* ─── MAIN TWO-COLUMN WORKSPACE ─── */}
       <div className="flex-1 flex overflow-hidden relative">
-        {/* ─── LEFT ASIDE: 5-CHAPTER NAV ─── */}
-        <aside className="w-80 shrink-0 border-r border-slate-200/80 bg-white/80 backdrop-blur-sm p-6 hidden md:flex flex-col justify-between overflow-y-auto">
+        {/* ─── LEFT ASIDE: 5-CHAPTER NAV (UNIFIED DESIGN SYSTEM) ─── */}
+        <aside className="w-72 shrink-0 border-r border-slate-200/80 bg-white/90 backdrop-blur-md p-5 hidden md:flex flex-col justify-between overflow-y-auto custom-scrollbar font-mono text-xs select-none">
           <div className="space-y-6">
-            <div className="space-y-1">
-              <span className="font-mono text-[10px] text-slate-400 uppercase tracking-widest block font-bold">
-                FinovaERP · Accounts Payable
-              </span>
-              <h2 className="font-sans text-sm font-black text-slate-900 tracking-tight">
-                Case Study Index
-              </h2>
+            <div className="space-y-1 pb-3 border-b border-slate-100">
+              <div className="flex items-center justify-between font-mono text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                <span>CASE STUDY INDEX</span>
+                <span className="text-[#0D9488]">18 SECTIONS</span>
+              </div>
+              <h3 className="font-sans text-sm font-black text-slate-900 tracking-tight">FinovaERP · Accounts Payable</h3>
             </div>
 
             <nav className="space-y-5">
               {chapters.map((ch, cIdx) => (
                 <div key={cIdx} className="space-y-2">
-                  <div className="font-mono text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  <div className="font-mono text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                     {ch.title}
                   </div>
-                  <div className="space-y-0.5">
+                  <div className="space-y-0.5 border-l-2 border-slate-200/80 ml-1 pl-2">
                     {ch.items.map((item) => {
                       const isActive = activeSectionId === item.id;
-                      const isVisited = visitedSections.has(item.id);
                       return (
                         <button
                           key={item.id}
                           onClick={() => scrollToSection(item.id)}
-                          className={`w-full text-left px-2.5 py-1 rounded-md text-xs font-mono transition-all flex items-center justify-between cursor-pointer ${
+                          className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs font-mono transition-all flex items-center justify-between cursor-pointer ${
                             isActive
-                              ? "bg-[#0D9488]/10 text-[#0D9488] font-bold"
-                              : isVisited
-                              ? "text-slate-700 hover:text-slate-950 hover:bg-slate-50"
-                              : "text-slate-400 hover:text-slate-600"
+                              ? "bg-[#0D9488]/15 text-[#0D9488] font-black border-l-2 border-[#0D9488] -ml-[9px] pl-3"
+                              : "text-slate-700 hover:text-slate-950 hover:bg-slate-100/80 font-medium"
                           }`}
                         >
-                          <span className="truncate">
-                            <span className="opacity-50 mr-1.5">{item.num}</span>
-                            {item.title}
+                          <span className="truncate flex items-center gap-1.5">
+                            <span className={isActive ? "text-[#0D9488] font-bold" : "text-slate-500 font-bold"}>
+                              {item.num}
+                            </span>
+                            <span className="truncate">{item.title}</span>
                           </span>
                           {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#0D9488] shrink-0" />}
                         </button>
@@ -529,51 +527,41 @@ export const FinovaCaseStudy: React.FC<FinovaCaseStudyProps> = ({ onBack }) => {
               </ul>
             </div>
 
-            {/* 8 Stakeholder Personas Table */}
+            {/* 8 Stakeholder Personas Infographic Grid */}
             <div className="border-t border-slate-100 pt-3 space-y-3">
-              <span className="font-mono text-xs font-bold text-slate-900 uppercase">
-                Enterprise Stakeholder Ecosystem (8 Roles)
-              </span>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-sans">
-                <div className="border-l-2 border-slate-300 pl-3 py-1 space-y-0.5">
-                  <strong className="font-mono text-slate-900 block font-bold">1. Requester (Non-Finance)</strong>
-                  <p className="text-slate-600">Marketing/ops lead who needs something purchased. Kicks off the need; not a daily finance tool user.</p>
-                </div>
-
-                <div className="border-l-2 border-[#0D9488] pl-3 py-1 space-y-0.5">
-                  <strong className="font-mono text-slate-900 block font-bold">2. AP Clerk / Initiator</strong>
-                  <p className="text-slate-600">Enters formal payment request — vendor, invoice ref, GL coding. Frustrated by 40–60 clicks in legacy ERPs.</p>
-                </div>
-
-                <div className="border-l-2 border-slate-300 pl-3 py-1 space-y-0.5">
-                  <strong className="font-mono text-slate-900 block font-bold">3. Department Manager (Budget Owner)</strong>
-                  <p className="text-slate-600">First-tier approver for departmental spend; verifies project budget fit.</p>
-                </div>
-
-                <div className="border-l-2 border-[#0D9488] pl-3 py-1 space-y-0.5">
-                  <strong className="font-mono text-slate-900 block font-bold">4. Finance Manager / Controller</strong>
-                  <p className="text-slate-600">Mid-tier approver; validates accounting accuracy, tax withholding, and policy compliance.</p>
-                </div>
-
-                <div className="border-l-2 border-slate-300 pl-3 py-1 space-y-0.5">
-                  <strong className="font-mono text-slate-900 block font-bold">5. CFO / Finance Director</strong>
-                  <p className="text-slate-600">Top-tier sign-off for high-value (&gt;$10K) or high-risk payments. Demands 30-second mobile approvals.</p>
-                </div>
-
-                <div className="border-l-2 border-slate-300 pl-3 py-1 space-y-0.5">
-                  <strong className="font-mono text-slate-900 block font-bold">6. Treasury Team</strong>
-                  <p className="text-slate-600">Separate from AP approval — manages cash movement, bank liquidity, and bank-side release.</p>
-                </div>
-
-                <div className="border-l-2 border-slate-300 pl-3 py-1 space-y-0.5">
-                  <strong className="font-mono text-slate-900 block font-bold">7. Compliance / Internal Audit</strong>
-                  <p className="text-slate-600">Sets rules (segregation of duties, audit trails). Background monitor needing exportable proof.</p>
-                </div>
-
-                <div className="border-l-2 border-slate-300 pl-3 py-1 space-y-0.5">
-                  <strong className="font-mono text-slate-900 block font-bold">8. External Recipient</strong>
-                  <p className="text-slate-600">Vendor receiving funds. Banking details, payment terms, and IBAN validity feed into verification.</p>
-                </div>
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs font-bold text-slate-900 uppercase tracking-wider">
+                  ENTERPRISE STAKEHOLDER ECOSYSTEM (8 ROLES)
+                </span>
+                <span className="font-mono text-[11px] text-[#0D9488] font-bold">
+                  8 ROLES MAP OUTLINED
+                </span>
+              </div>
+              
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-sans">
+                {[
+                  { id: "01", role: "Requester", tag: "Non-Finance", desc: "Ops lead initiating purchase needs.", pain: "Unclear approval status" },
+                  { id: "02", role: "AP Clerk", tag: "Initiator", desc: "Enters formal payment invoice & GL coding.", pain: "40-60 clicks in legacy ERPs" },
+                  { id: "03", role: "Dept Manager", tag: "Budget Owner", desc: "Tier 1 approver for departmental spend.", pain: "Email clutter & missing context" },
+                  { id: "04", role: "Finance Manager", tag: "Compliance", desc: "Verifies tax codes, GL allocations & policy.", pain: "Manual policy cross-checks" },
+                  { id: "05", role: "Treasury Lead", tag: "Cash Flow", desc: "Schedules payment batch runs.", pain: "Surprise liquidity spikes" },
+                  { id: "06", role: "CFO / Exec", tag: "Sign-Off", desc: "Dual control on transactions > $1M.", pain: "Slow mobile sign-offs" },
+                  { id: "07", role: "Internal Auditor", tag: "Governance", desc: "Reviews post-facto audit trails.", pain: "Missing approval history" },
+                  { id: "08", role: "Vendor", tag: "External", desc: "Tracks payment ETA & remittance advice.", pain: "Frequent support inquiries" },
+                ].map((item, idx) => (
+                  <div key={idx} className="bg-slate-50 border border-slate-200 p-3 rounded-xl space-y-1.5 hover:border-[#0D9488] hover:bg-white transition-all shadow-2xs">
+                    <div className="flex items-center justify-between font-mono text-[10px]">
+                      <span className="font-bold text-[#0D9488] bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200">
+                        {item.id} // {item.tag}
+                      </span>
+                    </div>
+                    <strong className="font-sans font-bold text-slate-900 text-xs block">{item.role}</strong>
+                    <p className="text-[11px] text-slate-600 leading-snug">{item.desc}</p>
+                    <div className="pt-1.5 border-t border-slate-100 font-mono text-[10px] text-amber-700">
+                      Pain: {item.pain}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </motion.section>

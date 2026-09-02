@@ -424,18 +424,9 @@ export const UniversalCaseStudy: React.FC<UniversalCaseStudyProps> = ({ project,
               </div>
 
               {/* High-Craft Visual Thumbnail Container */}
-              <div className="relative aspect-[16/9] bg-gradient-to-br from-[#0D0F2C] via-[#151945] to-[#1E255E] rounded-3xl border border-white/10 overflow-hidden flex flex-col justify-between p-6 sm:p-8 group shadow-xl">
-                {/* Figma Canvas Coordinates & Frame Tag */}
-                <div className="flex items-center justify-between font-mono text-[11px] text-slate-400 border-b border-white/10 pb-3">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                    <span className="text-white font-bold">#FRAME // {project.id.toUpperCase()}_HERO_V2</span>
-                  </div>
-                  <span className="text-slate-300 font-mono">HIGH FIDELITY · PRODUCTION ARCHITECTURE</span>
-                </div>
-
+              <div className="relative aspect-[16/10] bg-gradient-to-br from-[#0D0F2C] via-[#151945] to-[#1E255E] rounded-3xl border border-white/10 overflow-hidden flex flex-col justify-center items-center p-6 sm:p-8 group shadow-xl">
                 {/* Center Hero Stage with Live Badges */}
-                <div className="flex flex-col items-center justify-center text-center space-y-3.5 py-4">
+                <div className="flex flex-col items-center justify-center text-center space-y-3.5 my-auto">
                   <div className="w-14 h-14 rounded-2xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-400 font-black text-2xl shadow-inner group-hover:scale-105 transition-transform">
                     ⚡
                   </div>
@@ -447,12 +438,6 @@ export const UniversalCaseStudy: React.FC<UniversalCaseStudyProps> = ({ project,
                       {project.client} · {project.category} · {project.impact}
                     </p>
                   </div>
-                </div>
-
-                {/* Bottom Telemetry Bar */}
-                <div className="flex items-center justify-between font-mono text-[10px] text-slate-300 border-t border-white/10 pt-3">
-                  <span className="text-slate-400">FIGTREE GEOMETRIC TYPE SYSTEM</span>
-                  <span className="text-emerald-400 font-bold">{project.impact}</span>
                 </div>
               </div>
             </div>
