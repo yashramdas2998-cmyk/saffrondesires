@@ -40,9 +40,10 @@ export const Hero: React.FC<HeroProps> = ({
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 400,
-    damping: 38,
-    restDelta: 0.0001,
+    stiffness: 180,
+    damping: 24,
+    mass: 0.5,
+    restDelta: 0.001,
   });
 
   // Phase 1: Frame Bounding Box Dimensions starting from Top-Left (0.00 -> 0.30)
@@ -60,6 +61,9 @@ export const Hero: React.FC<HeroProps> = ({
   const [typedChars, setTypedChars] = useState(0);
   const [currentProgress, setCurrentProgress] = useState(0);
 
+  const lastTypedCharsRef = useRef(0);
+  const lastWRef = useRef(0);
+
   // Top Status Badges opacity (hidden before scroll, reveals as frame finishes)
   const badgesOpacity = useTransform(smoothProgress, [0.25, 0.35], [0, 1]);
 
@@ -75,24 +79,35 @@ export const Hero: React.FC<HeroProps> = ({
     setCurrentProgress(latest);
     if (reducedMotion) return;
 
-    // Dimensions calculation on scroll
+    // Dimensions calculation on scroll (only update state when changed by > 15px)
     if (latest <= 0.30) {
       const p = Math.min(1, Math.max(0, latest / 0.30));
-      setLiveW(Math.round(1440 * p));
-      setLiveH(Math.round(900 * p));
-    } else {
+      const w = Math.round(1440 * p);
+      const h = Math.round(900 * p);
+      if (Math.abs(w - lastWRef.current) > 15 || latest === 0) {
+        lastWRef.current = w;
+        setLiveW(w);
+        setLiveH(h);
+      }
+    } else if (lastWRef.current !== 1440) {
+      lastWRef.current = 1440;
       setLiveW(1440);
       setLiveH(900);
     }
 
-    // Typewriter calculation on scroll
+    // Typewriter calculation on scroll (only update state when character count changes)
     if (latest >= 0.30 && latest <= 0.65) {
       const p = (latest - 0.30) / 0.35;
       const count = Math.min(FULL_HEADLINE.length, Math.floor(p * FULL_HEADLINE.length));
-      setTypedChars(count);
-    } else if (latest > 0.65) {
+      if (count !== lastTypedCharsRef.current) {
+        lastTypedCharsRef.current = count;
+        setTypedChars(count);
+      }
+    } else if (latest > 0.65 && lastTypedCharsRef.current !== FULL_HEADLINE.length) {
+      lastTypedCharsRef.current = FULL_HEADLINE.length;
       setTypedChars(FULL_HEADLINE.length);
-    } else {
+    } else if (latest < 0.30 && lastTypedCharsRef.current !== 0) {
+      lastTypedCharsRef.current = 0;
       setTypedChars(0);
     }
   });
@@ -197,17 +212,25 @@ export const Hero: React.FC<HeroProps> = ({
             style={{ opacity: badgesOpacity }}
             className="flex flex-wrap items-center justify-center gap-2 mb-4"
           >
-            <div className="px-3.5 py-1 bg-white border border-slate-200/90 rounded-full shadow-2xs text-xs font-sans flex items-center gap-2">
+            <motion.div
+              whileHover={{ scale: 1.05, y: -1 }}
+              transition={{ type: "spring", stiffness: 400, damping: 25 }}
+              className="px-3.5 py-1 bg-white border border-slate-200/90 rounded-full shadow-2xs text-xs font-sans flex items-center gap-2 cursor-pointer select-none"
+            >
               <span className="w-2 h-2 rounded-full bg-[#2563EB] animate-ping" />
               <span className="font-bold text-[#0F172A]">Yash Ramdas</span>
               <span className="text-slate-300">|</span>
               <span className="text-slate-500 font-mono text-[11px]">Product Designer</span>
-            </div>
+            </motion.div>
 
-            <div className="relative inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50/90 border border-emerald-200/90 rounded-full text-xs font-sans text-emerald-800 shadow-2xs">
+            <motion.div
+              whileHover={{ scale: 1.05, y: -1 }}
+              transition={{ type: "spring", stiffness: 400, damping: 25 }}
+              className="relative inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50/90 border border-emerald-200/90 rounded-full text-xs font-sans text-emerald-800 shadow-2xs cursor-pointer select-none"
+            >
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <span className="font-bold tracking-tight">AVAILABLE IMMEDIATELY</span>
-            </div>
+            </motion.div>
           </motion.div>
 
           {/* ─────────────────────────────────────────────────────────────
@@ -255,32 +278,42 @@ export const Hero: React.FC<HeroProps> = ({
             style={{ opacity: revealOpacity, y: revealY }}
             className="flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full max-w-md mx-auto"
           >
-            <button
+            <motion.button
+              whileHover={{ scale: 1.05, y: -2 }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 400, damping: 25 }}
               onClick={onExploreWork}
-              className="w-full sm:w-auto px-7 py-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-full font-sans text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
+              className="w-full sm:w-auto px-7 py-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-full font-sans text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 shadow-md cursor-pointer"
             >
               <span>Explore Selected Work</span>
               <ArrowDown size={14} />
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
+              whileHover={{ scale: 1.05, y: -2 }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 400, damping: 25 }}
               onClick={onOpenContact}
-              className="w-full sm:w-auto px-7 py-3.5 bg-slate-900 hover:bg-[#2563EB] text-white rounded-full font-sans text-xs font-bold uppercase tracking-wider transition-all shadow-xs cursor-pointer inline-flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-7 py-3.5 bg-slate-900 hover:bg-[#2563EB] text-white rounded-full font-sans text-xs font-bold uppercase tracking-wider shadow-xs cursor-pointer inline-flex items-center justify-center gap-2"
             >
               <span>Get in Touch</span>
               <Sparkles size={14} />
-            </button>
+            </motion.button>
           </motion.div>
 
           {/* ─────────────────────────────────────────────────────────────
-              PAPER STICKY NOTE CARDS (REVEALED ON SCROLL)
+              PAPER STICKY NOTE CARDS (REVEALED ON SCROLL & INTERACTIVE HOVER)
               ───────────────────────────────────────────────────────────── */}
           <motion.div
             style={{ opacity: revealOpacity, y: revealY }}
-            className="hidden lg:block pointer-events-none"
+            className="hidden lg:block pointer-events-auto"
           >
             {/* Kerala / Hyd Dossier Sticky */}
-            <div className="absolute top-20 -left-12 z-30">
+            <motion.div
+              whileHover={{ scale: 1.08, rotate: 0, zIndex: 40 }}
+              transition={{ type: "spring", stiffness: 350, damping: 20 }}
+              className="absolute top-20 -left-12 z-30 cursor-grab active:cursor-grabbing"
+            >
               <div className="absolute -top-3.5 -right-2 z-30 px-2.5 py-0.5 bg-[#EA580C] text-white font-black font-sans text-[11px] rounded-md shadow-md border border-white rotate-12 flex items-center gap-1">
                 <span>📍 DOSSIER</span>
               </div>
@@ -295,10 +328,14 @@ export const Hero: React.FC<HeroProps> = ({
                   — 4+ Yrs Product Design
                 </div>
               </div>
-            </div>
+            </motion.div>
 
             {/* Design Systems ROI Sticky */}
-            <div className="absolute top-24 -right-12 z-30">
+            <motion.div
+              whileHover={{ scale: 1.08, rotate: 0, zIndex: 40 }}
+              transition={{ type: "spring", stiffness: 350, damping: 20 }}
+              className="absolute top-24 -right-12 z-30 cursor-grab active:cursor-grabbing"
+            >
               <div className="absolute -top-3.5 -left-2 z-30 px-2.5 py-0.5 bg-[#E62E9B] text-white font-black font-sans text-[11px] rounded-md shadow-md border border-white -rotate-12 flex items-center gap-1">
                 <span>✨ CRAFT</span>
               </div>
@@ -313,7 +350,7 @@ export const Hero: React.FC<HeroProps> = ({
                   — Zero UI debt
                 </div>
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         </motion.section>
       </div>
