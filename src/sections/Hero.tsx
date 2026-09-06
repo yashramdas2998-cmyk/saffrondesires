@@ -17,10 +17,10 @@ export const Hero: React.FC<HeroProps> = ({
   onOpenContact,
 }) => {
   const reducedMotion = useReducedMotion();
-  const [phase, setPhase] = useState<"drawing" | "typing" | "complete">("complete");
+  const [phase, setPhase] = useState<"drawing" | "typing" | "complete">("drawing");
   const [typedIndex, setTypedIndex] = useState(0);
-  const [liveWidth, setLiveWidth] = useState(1440);
-  const [liveHeight, setLiveHeight] = useState(900);
+  const [liveWidth, setLiveWidth] = useState(100);
+  const [liveHeight, setLiveHeight] = useState(60);
 
   const PART1 = "Designing 0➔1 systems ";
   const PART2 = "that scale,";
@@ -32,6 +32,8 @@ export const Hero: React.FC<HeroProps> = ({
     if (reducedMotion) {
       setPhase("complete");
       setTypedIndex(FULL_HEADLINE.length);
+      setLiveWidth(1440);
+      setLiveHeight(900);
       return;
     }
 
@@ -78,7 +80,7 @@ export const Hero: React.FC<HeroProps> = ({
         }
         return next;
       });
-    }, 28); // ~28ms per character
+    }, 26); // ~26ms per character
 
     return () => clearInterval(typeInterval);
   }, [phase]);
@@ -110,9 +112,9 @@ export const Hero: React.FC<HeroProps> = ({
         className="relative flex flex-col justify-center items-center text-center max-w-4xl w-full mx-auto p-6 sm:p-10 min-h-[440px] sm:min-h-[480px] z-10"
       >
         {/* ─────────────────────────────────────────────────────────────
-            FIGMA BOUNDING BOX & SMART GUIDES
+            FIGMA BOUNDING BOX & SMART GUIDES (VISIBLE ON ALL DEVICES)
             ───────────────────────────────────────────────────────────── */}
-        <div className="absolute inset-0 pointer-events-none z-[100] overflow-visible hidden md:block">
+        <div className="absolute inset-0 pointer-events-none z-[100] overflow-visible block">
           <motion.div
             initial={false}
             animate={{
@@ -133,17 +135,17 @@ export const Hero: React.FC<HeroProps> = ({
               </div>
             )}
 
-            {/* Top Left Figma Frame Tab & Replay Button */}
-            <div className="absolute -top-7 left-0 bg-[#2563EB] text-white px-3 py-1 rounded-none font-mono text-xs font-bold flex items-center gap-1.5 shadow-xs whitespace-nowrap pointer-events-auto">
+            {/* Top Left Figma Frame Tab & Replay Button (ALWAYS VISIBLE) */}
+            <div className="absolute -top-7 left-0 bg-[#2563EB] text-white px-2 sm:px-3 py-1 rounded-none font-mono text-[11px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 shadow-xs whitespace-nowrap pointer-events-auto z-30">
               <span>#</span>
               <span>hero</span>
-              <span className="text-blue-200 font-normal">
+              <span className="hidden sm:inline text-blue-200 font-normal">
                 · Auto Layout [Shift+A] ⊞
               </span>
               <button
                 onClick={() => startAutoSequence()}
                 onMouseEnter={() => soundManager.playHover()}
-                className="hover:bg-blue-600/80 text-blue-100 transition-all flex items-center gap-1 ml-2 font-mono text-[10px] bg-blue-700/80 px-2 py-0.5 rounded cursor-pointer active:scale-95"
+                className="hover:bg-blue-600 text-blue-100 transition-all flex items-center gap-1 ml-1 sm:ml-2 font-mono text-[10px] bg-blue-700/90 px-1.5 sm:px-2 py-0.5 rounded cursor-pointer active:scale-95 shadow-2xs"
                 title="Replay Auto Hero Construction"
               >
                 <RotateCcw size={10} className={phase !== "complete" ? "animate-spin text-blue-200" : ""} />
@@ -153,7 +155,7 @@ export const Hero: React.FC<HeroProps> = ({
 
             {/* Live Dimensions Callout */}
             {phase === "drawing" && (
-              <div className="absolute bottom-2.5 right-3 bg-slate-900 border border-slate-700 text-white px-3 py-1 rounded-none text-xs font-mono font-bold shadow-xs flex items-center gap-1.5 z-20">
+              <div className="absolute bottom-2.5 right-3 bg-slate-900 border border-slate-700 text-white px-2.5 py-1 rounded-none text-[11px] sm:text-xs font-mono font-bold shadow-xs flex items-center gap-1.5 z-20">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 <span>
                   {liveWidth} × {liveHeight}
@@ -173,20 +175,20 @@ export const Hero: React.FC<HeroProps> = ({
         </div>
 
         {/* ─────────────────────────────────────────────────────────────
-            ANIMATED DRAGGING CURSOR
+            ANIMATED DRAGGING CURSOR (VISIBLE ON ALL DEVICES)
             ───────────────────────────────────────────────────────────── */}
         <AnimatePresence>
           {phase !== "complete" && !reducedMotion && (
             <motion.div
               initial={{ x: 0, y: 0, opacity: 0 }}
               animate={{
-                x: phase === "drawing" ? (liveWidth / 1440) * 550 : 280,
-                y: phase === "drawing" ? (liveHeight / 900) * 260 : 120,
+                x: phase === "drawing" ? (liveWidth / 1440) * Math.min(typeof window !== "undefined" ? window.innerWidth * 0.65 : 450, 450) : 160,
+                y: phase === "drawing" ? (liveHeight / 900) * 220 : 90,
                 opacity: 1,
               }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.1, ease: "linear" }}
-              className="absolute top-4 left-4 pointer-events-none z-[120] hidden md:block"
+              className="absolute top-4 left-4 pointer-events-none z-[120] block"
             >
               <svg width="22" height="26" viewBox="0 0 20 24" fill="none" className="drop-shadow-md">
                 <path
