@@ -60,69 +60,10 @@ export const PROJECTS: Project[] = [
     },
   },
 
-  // ─── 02. FINOVAERP (APPROVAL WORKFLOW - DIRECTLY AFTER PAISAPOP) ───
-  {
-    id: "finova",
-    number: "02",
-    title: "FinovaERP — Designing the Approval Layer for Enterprise Payments",
-    client: "FINOVAERP",
-    year: "2024–2025",
-    role: "Senior Product Designer",
-    category: "Enterprise Finance & Treasury Workflow",
-    impact: "4.2h ➔ <45m · 100% In-Product · 0 Manual Audits",
-    accentColor: "#0D9488",
-    bgPattern: "grid",
-    visualType: "finova",
-    subtitle:
-      "What happens when a $2M wire transfer needs three signatures before end of day — and the approval chain is scattered across email, Slack, and a spreadsheet.",
-    problem:
-      "FinovaERP handled invoices and vendors, but high-value approval workflows had not been redesigned since launch. 73% of approvals happened outside the ERP across email and Slack with zero audit trail.",
-    solution:
-      "Designed a split-panel approval workspace with threshold-based multi-level tiering (< €1K, €1–10K, > €10K), categorized AI risk signals at decision point, and automated real-time audit logging.",
-    problemSummary:
-      "Approvers spent 38% of their time hunting context across 11 browser tabs, resulting in dual-control bypass risks and $12K/month in late-payment penalties.",
-    howISolved:
-      "Brought the evidence directly to the decision point: split-panel layout, invoice OCR verification, vendor pattern confidence signals, and automated SLA escalation.",
-    impactSummary:
-      "Cut approval cycle time from 4.2 hours to under 45 minutes (-82%), increased in-product approvals from 27% to 100%, and completely eliminated manual audit reconstruction.",
-    businessHeadline:
-      "Enterprise Payment Approvals: 82% cycle time reduction, 100% in-product decisions, and zero manual audit reconstruction.",
-    metrics: [
-      { label: "Approval Cycle Time", value: "4.2h ➔ <45m", context: "↓ 82% reduction from creation to sign-off" },
-      { label: "In-Product Approvals", value: "27% ➔ 100%", context: "Eliminated email/Slack side-channel leaks" },
-      { label: "Audit Reconstruction", value: "0 Manual", context: "Real-time action logging with timestamps" },
-      { label: "Context Hunting Time", value: "38% ➔ 0%", context: "Pre-loaded split panel with invoice & vendor history" },
-    ],
-    tags: ["Enterprise Finance", "Treasury Workflow", "Accounts Payable", "AI Risk Signals", "Audit Trail", "Fintech UX"],
-    figmaLink: "https://www.figma.com/@yashramdas",
-    liveUrl: "https://www.yashramdas.site/article/finova",
-    story: {
-      messyMiddle:
-        "Approvers distrusted numeric risk scores ('7.2/10') and bulk approval lacked safety guardrails. I redesigned AI signals into plain-language categorized warnings with exact data citations, and restricted bulk approval to AI-verified low-risk payments.",
-      pivots: [
-        {
-          from: "Single numeric risk score (7.2/10) with no explanation",
-          to: "Categorized risk signals (vendor anomaly, amount deviation, timing pattern) with plain-language data citations",
-          reason: "Approvers needed verifiable reasons to trust AI recommendations during 30-second decision windows.",
-        },
-        {
-          from: "Unrestricted bulk approval button",
-          to: "Guardrailed bulk approval for AI-verified low-risk payments only",
-          reason: "Prevented accidental sign-off on duplicate or anomalous high-value transactions.",
-        },
-      ],
-      tokens: [
-        { name: "Finova Teal Primary", value: "#0D9488", type: "surface", description: "Primary brand action & status token" },
-        { name: "SLA Urgent Amber", value: "#F59E0B", type: "alert", description: "Imminent deadline & escalation warning" },
-        { name: "Audit Timestamp Green", value: "#10B981", type: "state", description: "Sealed cryptographic audit reference" },
-      ],
-    },
-  },
-
-  // ─── 03. MOBIUS // UNIFIED CANVAS (ML PIPELINE EXECUTION) ───
+  // ─── 02. MOBIUS // UNIFIED CANVAS (ML PIPELINE EXECUTION) ───
   {
     id: "mobius-canvas",
-    number: "03",
+    number: "02",
     title: "Mobius // Unified Canvas — ML Pipeline Execution & Telemetry Cockpit",
     client: "MOBIUS // UNIFIED CANVAS",
     year: "2024–2025",
@@ -174,6 +115,65 @@ export const PROJECTS: Project[] = [
         { name: "Running Trace Blue", value: "#4A9EFF", type: "state", description: "Active execution stream indicator" },
         { name: "Success Node Green", value: "#4ADE80", type: "state", description: "Completed pipeline brick status" },
         { name: "Failed Anchor Red", value: "#F87171", type: "alert", description: "Failed brick visual anchor & error pulse" },
+      ],
+    },
+  },
+
+  // ─── 03. FINOVAERP (APPROVAL WORKFLOW - 3RD POSITION) ───
+  {
+    id: "finova",
+    number: "03",
+    title: "FinovaERP — Designing the Approval Layer for Enterprise Payments",
+    client: "FINOVAERP",
+    year: "2024–2025",
+    role: "Senior Product Designer",
+    category: "Enterprise Finance & Treasury Workflow",
+    impact: "4.2h ➔ <45m · 100% In-Product · 0 Manual Audits",
+    accentColor: "#0D9488",
+    bgPattern: "grid",
+    visualType: "finova",
+    subtitle:
+      "What happens when a $2M wire transfer needs three signatures before end of day — and the approval chain is scattered across email, Slack, and a spreadsheet.",
+    problem:
+      "FinovaERP handled invoices and vendors, but high-value approval workflows had not been redesigned since launch. 73% of approvals happened outside the ERP across email and Slack with zero audit trail.",
+    solution:
+      "Designed a split-panel approval workspace with threshold-based multi-level tiering (< €1K, €1–10K, > €10K), categorized AI risk signals at decision point, and automated real-time audit logging.",
+    problemSummary:
+      "Approvers spent 38% of their time hunting context across 11 browser tabs, resulting in dual-control bypass risks and $12K/month in late-payment penalties.",
+    howISolved:
+      "Brought the evidence directly to the decision point: split-panel layout, invoice OCR verification, vendor pattern confidence signals, and automated SLA escalation.",
+    impactSummary:
+      "Cut approval cycle time from 4.2 hours to under 45 minutes (-82%), increased in-product approvals from 27% to 100%, and completely eliminated manual audit reconstruction.",
+    businessHeadline:
+      "Enterprise Payment Approvals: 82% cycle time reduction, 100% in-product decisions, and zero manual audit reconstruction.",
+    metrics: [
+      { label: "Approval Cycle Time", value: "4.2h ➔ <45m", context: "↓ 82% reduction from creation to sign-off" },
+      { label: "In-Product Approvals", value: "27% ➔ 100%", context: "Eliminated email/Slack side-channel leaks" },
+      { label: "Audit Reconstruction", value: "0 Manual", context: "Real-time action logging with timestamps" },
+      { label: "Context Hunting Time", value: "38% ➔ 0%", context: "Pre-loaded split panel with invoice & vendor history" },
+    ],
+    tags: ["Enterprise Finance", "Treasury Workflow", "Accounts Payable", "AI Risk Signals", "Audit Trail", "Fintech UX"],
+    figmaLink: "https://www.figma.com/@yashramdas",
+    liveUrl: "https://www.yashramdas.site/article/finova",
+    story: {
+      messyMiddle:
+        "Approvers distrusted numeric risk scores ('7.2/10') and bulk approval lacked safety guardrails. I redesigned AI signals into plain-language categorized warnings with exact data citations, and restricted bulk approval to AI-verified low-risk payments.",
+      pivots: [
+        {
+          from: "Single numeric risk score (7.2/10) with no explanation",
+          to: "Categorized risk signals (vendor anomaly, amount deviation, timing pattern) with plain-language data citations",
+          reason: "Approvers needed verifiable reasons to trust AI recommendations during 30-second decision windows.",
+        },
+        {
+          from: "Unrestricted bulk approval button",
+          to: "Guardrailed bulk approval for AI-verified low-risk payments only",
+          reason: "Prevented accidental sign-off on duplicate or anomalous high-value transactions.",
+        },
+      ],
+      tokens: [
+        { name: "Finova Teal Primary", value: "#0D9488", type: "surface", description: "Primary brand action & status token" },
+        { name: "SLA Urgent Amber", value: "#F59E0B", type: "alert", description: "Imminent deadline & escalation warning" },
+        { name: "Audit Timestamp Green", value: "#10B981", type: "state", description: "Sealed cryptographic audit reference" },
       ],
     },
   },

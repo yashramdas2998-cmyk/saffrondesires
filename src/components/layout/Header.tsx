@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, Sparkles, Menu, X, Layers, User, Briefcase, MessageSquare, Download } from "lucide-react";
+import { ArrowUpRight, Sparkles, Menu, X, Layers, User, Briefcase, MessageSquare, Download, Volume2, VolumeX } from "lucide-react";
 import { trackResumeDownload, trackContactClick } from "../../lib/analytics";
+import { soundManager } from "../../utils/sound";
 
 export const Header: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMuted, setIsMuted] = useState(soundManager.getMuted());
 
   useEffect(() => {
     const handleScroll = () => {
@@ -72,6 +74,8 @@ export const Header: React.FC = () => {
         <nav className="hidden md:flex items-center justify-center gap-1 sm:gap-2 font-sans text-xs md:text-sm font-semibold text-slate-600">
           <a
             href="#work"
+            onClick={() => soundManager.playClick()}
+            onMouseEnter={() => soundManager.playHover()}
             className="px-3 py-1.5 rounded-full hover:bg-slate-100/80 hover:text-[#0F172A] transition-all duration-150"
             data-cursor="link"
           >
@@ -79,6 +83,8 @@ export const Header: React.FC = () => {
           </a>
           <a
             href="#about"
+            onClick={() => soundManager.playClick()}
+            onMouseEnter={() => soundManager.playHover()}
             className="px-3 py-1.5 rounded-full hover:bg-slate-100/80 hover:text-[#0F172A] transition-all duration-150"
             data-cursor="link"
           >
@@ -86,6 +92,8 @@ export const Header: React.FC = () => {
           </a>
           <a
             href="#experience"
+            onClick={() => soundManager.playClick()}
+            onMouseEnter={() => soundManager.playHover()}
             className="px-3 py-1.5 rounded-full hover:bg-slate-100/80 hover:text-[#0F172A] transition-all duration-150"
             data-cursor="link"
           >
@@ -93,6 +101,8 @@ export const Header: React.FC = () => {
           </a>
           <a
             href="#testimonials"
+            onClick={() => soundManager.playClick()}
+            onMouseEnter={() => soundManager.playHover()}
             className="px-3 py-1.5 rounded-full hover:bg-slate-100/80 hover:text-[#0F172A] transition-all duration-150"
             data-cursor="link"
           >
@@ -100,14 +110,33 @@ export const Header: React.FC = () => {
           </a>
         </nav>
 
-        {/* Right Anchor: Contact & Mobile Hamburger Button */}
-        <div className="flex items-center justify-end gap-2 shrink-0">
+        {/* Right Anchor: Sound SFX Toggle, Contact & Mobile Hamburger */}
+        <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
+          <button
+            onClick={() => {
+              const muted = soundManager.toggleMute();
+              setIsMuted(muted);
+              if (!muted) soundManager.playSnap();
+            }}
+            onMouseEnter={() => soundManager.playHover()}
+            title={isMuted ? "Unmute UI Sound SFX" : "Mute UI Sound SFX"}
+            className={`p-1.5 rounded-full transition-all flex items-center justify-center cursor-pointer active:scale-95 shadow-2xs border ${
+              isMuted
+                ? "bg-slate-100/80 text-slate-400 border-slate-200/60 hover:text-slate-700"
+                : "bg-blue-50/90 text-[#2563EB] border-blue-200/80 hover:bg-blue-100/80 shadow-xs"
+            }`}
+          >
+            {isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+          </button>
+
           <a
             href="#contact"
             onClick={() => {
+              soundManager.playClick();
               trackContactClick("header");
               handleNavClick();
             }}
+            onMouseEnter={() => soundManager.playHover()}
             className="px-3 sm:px-3.5 py-1.5 rounded-full bg-[#0F172A] text-white hover:bg-[#2563EB] transition-all font-semibold text-[11px] sm:text-xs flex items-center gap-1 shadow-xs hover:scale-[1.02] active:scale-[0.98]"
             data-cursor="link"
           >

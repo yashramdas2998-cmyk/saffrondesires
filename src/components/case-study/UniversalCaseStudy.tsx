@@ -293,6 +293,13 @@ export const UniversalCaseStudy: React.FC<UniversalCaseStudyProps> = ({ project,
         </div>
 
         <div className="flex items-center gap-3 font-mono text-xs">
+          <button
+            onClick={() => scrollToSection("key-screens")}
+            className="px-3.5 py-1.5 bg-[#0F172A] hover:bg-[#2563EB] text-white rounded-full font-bold transition-all flex items-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer"
+          >
+            <span>Final Screens ➔</span>
+          </button>
+
           <span className="text-slate-400 font-bold hidden md:inline">{project.year} · {project.role}</span>
           <span className="px-3.5 py-1 rounded-full bg-blue-50 text-[#2563EB] font-bold border border-blue-100 shadow-2xs">
             {project.category}

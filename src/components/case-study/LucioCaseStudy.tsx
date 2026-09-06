@@ -60,7 +60,6 @@ const fadeUpVariant = {
 };
 
 export const LucioCaseStudy: React.FC<LucioCaseStudyProps> = ({ onBack }) => {
-  const [readerMode, setReaderMode] = useState<"skim" | "deep">("skim");
   const [activeSectionId, setActiveSectionId] = useState<string>("cover");
   const [visitedSections, setVisitedSections] = useState<Set<string>>(new Set(["cover"]));
   const [scrollProgress, setScrollProgress] = useState<number>(0);
@@ -344,31 +343,12 @@ export const LucioCaseStudy: React.FC<LucioCaseStudyProps> = ({ onBack }) => {
         </div>
 
         <div className="flex items-center gap-3">
-          {/* Skim Mode vs Deep Dive Mode Toggle */}
-          <div className="flex items-center p-1 bg-slate-100/90 rounded-full border border-slate-200/80 text-xs font-sans font-bold select-none">
-            <button
-              onClick={() => setReaderMode("skim")}
-              className={`px-3 py-1 rounded-full transition-all flex items-center gap-1.5 cursor-pointer ${
-                readerMode === "skim"
-                  ? "bg-[#597CEC] text-white shadow-xs font-black"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <Zap size={12} className={readerMode === "skim" ? "fill-white text-white" : "text-amber-500"} />
-              <span>Skim Mode (30s)</span>
-            </button>
-            <button
-              onClick={() => setReaderMode("deep")}
-              className={`px-3 py-1 rounded-full transition-all flex items-center gap-1.5 cursor-pointer ${
-                readerMode === "deep"
-                  ? "bg-[#0F172A] text-white shadow-xs font-black"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <Search size={12} />
-              <span>Deep Dive</span>
-            </button>
-          </div>
+          <button
+            onClick={() => scrollToSection("key-screens")}
+            className="px-3.5 py-1.5 bg-[#0F172A] hover:bg-slate-800 text-white rounded-full font-mono text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer"
+          >
+            <span>Final Screens ➔</span>
+          </button>
 
           <div className="hidden md:flex items-center gap-2 font-mono text-xs text-slate-500">
             <span className="text-slate-400">Progress:</span>
@@ -383,45 +363,57 @@ export const LucioCaseStudy: React.FC<LucioCaseStudyProps> = ({ onBack }) => {
         </div>
       </header>
 
-      {/* ─── MAIN 2-PANE WORKSPACE ─── */}
-      <div className="flex-1 flex overflow-hidden z-10">
-        {/* ─── LEFT FLOATING CHAPTER RAIL (UNIFIED DESIGN SYSTEM) ─── */}
-        <aside className="w-72 shrink-0 border-r border-slate-200/80 bg-white/90 backdrop-blur-md overflow-y-auto custom-scrollbar hidden md:flex flex-col justify-between p-5 font-mono text-xs select-none">
+      {/* ─── MAIN TWO-COLUMN WORKSPACE ─── */}
+      <div className="flex-1 flex overflow-hidden relative">
+        {/* ─── LEFT ASIDE: 5-CHAPTER NAV ─── */}
+        <aside className="w-72 shrink-0 border-r border-slate-200/80 bg-white/90 backdrop-blur-md p-5 hidden md:flex flex-col justify-between overflow-y-auto custom-scrollbar font-mono text-xs select-none">
           <div className="space-y-6">
             <div className="space-y-1 pb-3 border-b border-slate-100">
               <div className="flex items-center justify-between font-mono text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                 <span>CASE STUDY INDEX</span>
-                <span className="text-[#597CEC]">18 SECTIONS</span>
+                <span className="text-[#597CEC]">20 SECTIONS</span>
               </div>
-              <h3 className="font-sans text-sm font-black text-slate-900 tracking-tight">Lucio Legal AI</h3>
+              <h3 className="font-sans text-sm font-black text-slate-900 tracking-tight">Lucio AI · Legal Copilot</h3>
             </div>
 
             <nav className="space-y-5">
-              {chapters.map((ch, chIdx) => (
-                <div key={chIdx} className="space-y-1.5">
-                  <span className="text-[10px] uppercase font-bold text-[#597CEC] block tracking-wider">
+              {chapters.map((ch, cIdx) => (
+                <div key={cIdx} className="space-y-2">
+                  <div className="font-mono text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                     {ch.title}
-                  </span>
-                  <div className="space-y-0.5 border-l-2 border-slate-200/80 ml-1 pl-2">
+                  </div>
+                  <div className="space-y-0.5">
                     {ch.items.map((item) => {
                       const isActive = activeSectionId === item.id;
+                      const isVisited = visitedSections.has(item.id);
                       return (
                         <button
                           key={item.id}
                           onClick={() => scrollToSection(item.id)}
-                          className={`w-full text-left py-1.5 px-2 rounded-md transition-all text-[11px] flex items-center justify-between cursor-pointer ${
+                          aria-current={isActive ? "location" : undefined}
+                          className={`w-full text-left py-1 px-2.5 rounded-md text-xs transition-all flex items-center gap-2 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                             isActive
-                              ? "bg-[#597CEC]/15 text-[#597CEC] font-black border-l-2 border-[#597CEC] -ml-[9px] pl-3"
-                              : "text-slate-700 hover:text-slate-950 hover:bg-slate-200/60 font-medium"
+                              ? "bg-blue-50/80 text-blue-950 font-bold border-l-2 border-[#597CEC]"
+                              : "text-slate-700 hover:text-slate-950 hover:bg-slate-100/80 font-medium"
                           }`}
                         >
-                          <span className="truncate flex items-center gap-1.5">
-                            <span className={isActive ? "text-[#597CEC] font-bold" : "text-slate-500 font-bold"}>
-                              {item.num}
-                            </span>
-                            <span className="truncate">{item.title}</span>
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full transition-all shrink-0 ${
+                              isActive
+                                ? "bg-[#597CEC] ring-2 ring-blue-200"
+                                : isVisited
+                                ? "bg-emerald-500"
+                                : "bg-slate-300 group-hover:bg-slate-400"
+                            }`}
+                          />
+                          <span
+                            className={`font-mono text-[11px] shrink-0 ${
+                              isActive ? "text-[#597CEC] font-bold" : "text-slate-500 font-bold"
+                            }`}
+                          >
+                            {item.num}
                           </span>
-                          {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#597CEC] shrink-0" />}
+                          <span className="truncate">{item.title}</span>
                         </button>
                       );
                     })}
@@ -431,9 +423,9 @@ export const LucioCaseStudy: React.FC<LucioCaseStudyProps> = ({ onBack }) => {
             </nav>
           </div>
 
-          <div className="pt-4 border-t border-slate-200/60 text-[10px] text-slate-400 space-y-1">
-            <div>Senior Product Designer</div>
-            <div className="text-[#597CEC] font-bold">6 Weeks · Legal AI Architecture</div>
+          <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between font-mono text-[10px] text-slate-400">
+            <span>LUCIO AI</span>
+            <span className="text-blue-600 font-bold">● V2 ARCHITECTURE</span>
           </div>
         </aside>
 
@@ -443,27 +435,6 @@ export const LucioCaseStudy: React.FC<LucioCaseStudyProps> = ({ onBack }) => {
           onScroll={handleRightPaneScroll}
           className="flex-1 overflow-y-auto px-6 sm:px-12 lg:px-20 py-10 space-y-24 scroll-smooth max-w-5xl"
         >
-          {/* ⚡ Skim Mode Active Banner */}
-          {readerMode === "skim" && (
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-50 via-indigo-50 to-blue-50 border border-blue-200/90 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-sans shadow-2xs">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-[#597CEC] text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-xs">
-                  ⚡
-                </div>
-                <div>
-                  <strong className="font-sans font-bold text-slate-900 text-sm block">⚡ Skim Mode Active (30-Second Visual Summary)</strong>
-                  <p className="text-slate-600 text-xs">Paragraphs hidden for instant scannability. Showing 3 visual cards, metrics &amp; screens.</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setReaderMode("deep")}
-                className="px-3.5 py-1.5 bg-[#0F172A] text-white font-mono text-xs font-bold rounded-lg hover:bg-slate-800 transition-all shrink-0 cursor-pointer shadow-xs"
-              >
-                Switch to Deep Dive (18 Sections) ➔
-              </button>
-            </div>
-          )}
-
           {/* ─── 01. OVERVIEW & STORY ─── */}
           <motion.section
             id="cover"

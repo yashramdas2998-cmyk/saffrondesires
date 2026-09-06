@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import { motion, useScroll, useTransform, useSpring, useMotionValue } from "framer-motion";
 import { Lock, ArrowUpRight } from "lucide-react";
 import { Project } from "../types/portfolio";
 import { WashiTape } from "../components/ui/WashiTape";
@@ -15,6 +15,28 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onInsp
   const [isHovered, setIsHovered] = useState(false);
   const isEven = index % 2 === 0;
   const cardRef = useRef<HTMLElement | null>(null);
+
+  // 3D Tilt Physics State
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  const cardRotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [6, -6]), { stiffness: 300, damping: 25 });
+  const cardRotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-6, 6]), { stiffness: 300, damping: 25 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (!cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const xPct = (e.clientX - rect.left) / rect.width - 0.5;
+    const yPct = (e.clientY - rect.top) / rect.height - 0.5;
+    mouseX.set(xPct);
+    mouseY.set(yPct);
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+    mouseX.set(0);
+    mouseY.set(0);
+  };
 
   const { scrollYProgress } = useScroll({
     target: cardRef,
@@ -60,7 +82,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onInsp
       ref={cardRef}
       onClick={() => onInspect(project)}
       onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
       data-cursor="inspect"
       data-cursor-project={displayProjectName}
       className="py-12 sm:py-16 border-b border-slate-200/60 last:border-b-0 select-none cursor-pointer group relative overflow-visible"
@@ -164,10 +187,16 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onInsp
         </motion.div>
 
         {/* ─────────────────────────────────────────────────────────────
-            RIGHT COLUMN: PARALLAX POLAROID ARTIFACT FRAME
+            RIGHT COLUMN: PARALLAX POLAROID ARTIFACT FRAME (WITH 3D TILT)
             ───────────────────────────────────────────────────────────── */}
         <motion.div
-          style={{ y: yPolaroid, rotate: rotatePolaroid }}
+          style={{
+            y: yPolaroid,
+            rotate: rotatePolaroid,
+            rotateX: cardRotateX,
+            rotateY: cardRotateY,
+            perspective: 1000,
+          }}
           className={[
             "lg:col-span-6 relative",
             isEven ? "lg:order-2" : "lg:order-1",

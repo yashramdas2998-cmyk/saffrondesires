@@ -346,6 +346,13 @@ export const FinovaCaseStudy: React.FC<FinovaCaseStudyProps> = ({ onBack }) => {
         </div>
 
         <div className="flex items-center gap-3 font-mono text-xs text-slate-500">
+          <button
+            onClick={() => scrollToSection("key-screens")}
+            className="px-3.5 py-1.5 bg-[#0F172A] hover:bg-[#0D9488] text-white rounded-full font-mono text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer"
+          >
+            <span>Final Screens ➔</span>
+          </button>
+
           <span className="hidden sm:inline text-slate-400">Scroll:</span>
           <span className="font-bold text-slate-800">{scrollProgress}%</span>
           <div className="w-16 h-1.5 bg-slate-200 rounded-full overflow-hidden">
@@ -376,26 +383,38 @@ export const FinovaCaseStudy: React.FC<FinovaCaseStudyProps> = ({ onBack }) => {
                   <div className="font-mono text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                     {ch.title}
                   </div>
-                  <div className="space-y-0.5 border-l-2 border-slate-200/80 ml-1 pl-2">
+                  <div className="space-y-0.5">
                     {ch.items.map((item) => {
                       const isActive = activeSectionId === item.id;
+                      const isVisited = visitedSections.has(item.id);
                       return (
                         <button
                           key={item.id}
                           onClick={() => scrollToSection(item.id)}
-                          className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs font-mono transition-all flex items-center justify-between cursor-pointer ${
+                          aria-current={isActive ? "location" : undefined}
+                          className={`w-full text-left py-1 px-2.5 rounded-md text-xs transition-all flex items-center gap-2 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 ${
                             isActive
-                              ? "bg-[#0D9488]/15 text-[#0D9488] font-black border-l-2 border-[#0D9488] -ml-[9px] pl-3"
+                              ? "bg-teal-50/80 text-teal-950 font-bold border-l-2 border-[#0D9488]"
                               : "text-slate-700 hover:text-slate-950 hover:bg-slate-100/80 font-medium"
                           }`}
                         >
-                          <span className="truncate flex items-center gap-1.5">
-                            <span className={isActive ? "text-[#0D9488] font-bold" : "text-slate-500 font-bold"}>
-                              {item.num}
-                            </span>
-                            <span className="truncate">{item.title}</span>
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full transition-all shrink-0 ${
+                              isActive
+                                ? "bg-[#0D9488] ring-2 ring-teal-200"
+                                : isVisited
+                                ? "bg-emerald-500"
+                                : "bg-slate-300 group-hover:bg-slate-400"
+                            }`}
+                          />
+                          <span
+                            className={`font-mono text-[11px] shrink-0 ${
+                              isActive ? "text-[#0D9488] font-bold" : "text-slate-500 font-bold"
+                            }`}
+                          >
+                            {item.num}
                           </span>
-                          {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#0D9488] shrink-0" />}
+                          <span className="truncate">{item.title}</span>
                         </button>
                       );
                     })}
@@ -405,9 +424,9 @@ export const FinovaCaseStudy: React.FC<FinovaCaseStudyProps> = ({ onBack }) => {
             </nav>
           </div>
 
-          <div className="pt-4 border-t border-slate-200/60 text-[10px] text-slate-400 space-y-1">
-            <div>Senior Product Designer</div>
-            <div className="text-[#0D9488] font-bold">8 Weeks · FinovaERP</div>
+          <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between font-mono text-[10px] text-slate-400">
+            <span>FINOVAERP</span>
+            <span className="text-teal-600 font-bold">● V2 ARCHITECTURE</span>
           </div>
         </aside>
 

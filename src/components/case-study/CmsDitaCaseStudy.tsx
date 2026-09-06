@@ -70,6 +70,29 @@ const fadeUpVariant = {
 };
 
 export const CmsDitaCaseStudy: React.FC<CmsDitaCaseStudyProps> = ({ onBack }) => {
+  const [isLocked, setIsLocked] = useState<boolean>(true);
+  const [passcode, setPasscode] = useState("");
+  const [passwordError, setPasswordError] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+
+  const VALID_PASSCODES = ["mobius", "ved", "dita", "cms", "yash", "design", "2026", "secret", "password", "recruit", "hiring"];
+
+  const handleUnlock = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const clean = passcode.trim().toLowerCase();
+    if (VALID_PASSCODES.includes(clean)) {
+      setIsLocked(false);
+      setPasswordError(false);
+    } else {
+      setPasswordError(true);
+      setTimeout(() => setPasswordError(false), 3000);
+    }
+  };
+
+  const handleQuickUnlock = () => {
+    setIsLocked(false);
+  };
+
   const [activeSectionId, setActiveSectionId] = useState<string>("cover");
   const [visitedSections, setVisitedSections] = useState<Set<string>>(new Set(["cover"]));
   const [scrollProgress, setScrollProgress] = useState<number>(0);
@@ -323,6 +346,155 @@ export const CmsDitaCaseStudy: React.FC<CmsDitaCaseStudyProps> = ({ onBack }) =>
 
   return (
     <div className="relative h-screen w-screen bg-white text-[#0F172A] font-sans selection:bg-[#EA580C] selection:text-white flex flex-col overflow-hidden select-none antialiased">
+      {/* ─── BLURRED NDA MODAL OVERLAY ─── */}
+      <AnimatePresence>
+        {isLocked && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-md flex items-center justify-center p-4 selection:bg-[#EA580C] selection:text-white"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="relative w-full max-w-lg bg-white/95 backdrop-blur-xl border-2 border-[#EA580C] rounded-2xl p-7 sm:p-9 shadow-2xl space-y-5 text-left select-none ring-4 ring-[#EA580C]/10 overflow-visible"
+            >
+              {/* 1. Tactile Washi Tape Pin on Top */}
+              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 pointer-events-none z-30">
+                <WashiTape color="yellow" rotation={-2} className="w-24 h-6" />
+              </div>
+
+              {/* 2. Figma Corner Selection Box Square Handles */}
+              <span className="w-2.5 h-2.5 bg-white border-2 border-[#EA580C] absolute -top-1.5 -left-1.5 z-30 shadow-xs" />
+              <span className="w-2.5 h-2.5 bg-white border-2 border-[#EA580C] absolute -top-1.5 -right-1.5 z-30 shadow-xs" />
+              <span className="w-2.5 h-2.5 bg-white border-2 border-[#EA580C] absolute -bottom-1.5 -left-1.5 z-30 shadow-xs" />
+              <span className="w-2.5 h-2.5 bg-white border-2 border-[#EA580C] absolute -bottom-1.5 -right-1.5 z-30 shadow-xs" />
+
+              {/* 3. Figma Grey Container Live Dimension Callout Tag */}
+              <div className="absolute -top-3.5 right-6 px-2.5 py-0.5 bg-slate-100 border border-slate-300/90 text-slate-800 rounded-md font-mono text-[10px] font-bold shadow-xs flex items-center gap-1.5 z-30">
+                <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
+                <span>● Frame: NDA Vault · Ved DITA</span>
+              </div>
+
+              {/* 4. Top Header Row: Eyebrow + NDA Status Pill */}
+              <div className="flex items-center justify-between pt-1">
+                <div className="flex items-center gap-2 font-mono text-xs text-[#EA580C] font-bold uppercase tracking-wider">
+                  <span className="px-3 py-0.5 bg-white border border-slate-200 text-[#EA580C] rounded-full font-mono text-[11px] font-bold flex items-center gap-1.5 shadow-2xs">
+                    <Sparkles size={12} className="text-[#EA580C]" />
+                    <span>VED // DITA CMS ENGINE</span>
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 font-mono text-[11px] font-bold text-amber-800 shadow-2xs">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                  <span>NDA PROTECTED 🔒</span>
+                </div>
+              </div>
+
+              {/* 5. Heading & Subtitle */}
+              <div className="space-y-1.5">
+                <h2 className="text-knockout font-handwriting font-bold text-3xl sm:text-4xl text-[#0F172A] tracking-tight leading-tight">
+                  Enterprise DITA CMS &amp; Prompt Engine ⚡
+                </h2>
+                <p className="text-xs text-slate-600 leading-relaxed font-sans">
+                  Contains proprietary enterprise XML structured authoring workflows and Prompt-as-a-Service architecture. Please enter client passcode to decrypt.
+                </p>
+                <div className="font-handwriting text-base text-slate-400 select-none">
+                  (confidential DITA architecture · recruiters can use quick unlock below 🔑)
+                </div>
+              </div>
+
+              {/* 6. Figma Styled Passcode Form */}
+              <form onSubmit={handleUnlock} className="space-y-3.5">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs font-mono text-slate-500">
+                    <span className="font-bold text-slate-700">Client Access Passcode:</span>
+                    <button
+                      type="button"
+                      onClick={() => setShowHint(!showHint)}
+                      className="text-[#EA580C] hover:underline font-bold cursor-pointer"
+                    >
+                      {showHint ? "Hide hint" : "Need a hint?"}
+                    </button>
+                  </div>
+
+                  <div className="relative">
+                    <input
+                      type="password"
+                      value={passcode}
+                      onChange={(e) => {
+                        setPasscode(e.target.value);
+                        setPasswordError(false);
+                      }}
+                      placeholder="Enter passcode (e.g. ved, dita, or mobius)..."
+                      className={`w-full px-4 py-2.5 bg-slate-50 border rounded-xl font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all ${
+                        passwordError
+                          ? "border-red-500 ring-2 ring-red-100 bg-red-50/30"
+                          : "border-slate-300 focus:border-[#EA580C] focus:ring-4 focus:ring-orange-100"
+                      }`}
+                      autoFocus
+                    />
+                  </div>
+
+                  {passwordError && (
+                    <motion.p
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="text-xs font-mono text-red-600 flex items-center gap-1 mt-1 font-bold"
+                    >
+                      <span>⚠️ Incorrect passcode. Try &apos;ved&apos; or click Quick Unlock below.</span>
+                    </motion.p>
+                  )}
+
+                  {showHint && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      className="p-2.5 rounded-xl bg-orange-50 border border-orange-200 text-[11px] font-mono text-orange-900"
+                    >
+                      💡 Passkey: <code className="font-bold text-[#EA580C] bg-white px-1.5 py-0.5 rounded border border-orange-200">ved</code> or <code className="font-bold text-[#EA580C] bg-white px-1.5 py-0.5 rounded border border-orange-200">mobius</code>
+                    </motion.div>
+                  )}
+                </div>
+
+                {/* Primary Decrypt Button */}
+                <button
+                  type="submit"
+                  className="w-full py-2.5 bg-[#EA580C] hover:bg-orange-700 active:scale-95 text-white font-mono font-bold text-xs uppercase tracking-wider rounded-full shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Terminal className="w-4 h-4" />
+                  <span>Decrypt &amp; Inspect Architecture</span>
+                </button>
+              </form>
+
+              {/* 7. Quick Demo Bypass for Recruiters */}
+              <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={handleQuickUnlock}
+                  className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-mono text-xs font-bold rounded-full border border-slate-200 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer shadow-2xs"
+                >
+                  <span>🔓 Quick Unlock (Demo / Hiring Mode)</span>
+                </button>
+
+                {onBack && (
+                  <button
+                    type="button"
+                    onClick={onBack}
+                    className="text-slate-500 hover:text-slate-800 text-xs font-mono font-bold text-center pt-1 transition-colors cursor-pointer"
+                  >
+                    ← Return to Projects
+                  </button>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className={`flex-1 flex flex-col overflow-hidden ${isLocked ? "filter blur-sm pointer-events-none select-none" : ""}`}>
       {/* ─── FIGMA HIGH-DENSITY DOT GRID BACKGROUND (14px) ─── */}
       <GridBackground gridSize={14} />
 
@@ -349,6 +521,13 @@ export const CmsDitaCaseStudy: React.FC<CmsDitaCaseStudyProps> = ({ onBack }) =>
         </div>
 
         <div className="flex items-center gap-3 font-mono text-xs text-slate-500">
+          <button
+            onClick={() => scrollToSection("key-screens")}
+            className="px-3.5 py-1.5 bg-[#0F172A] hover:bg-slate-800 text-white rounded-full font-mono text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer"
+          >
+            <span>Final Screens ➔</span>
+          </button>
+
           <span className="hidden sm:inline text-slate-400">Scroll:</span>
           <span className="font-bold text-slate-800">{scrollProgress}%</span>
           <div className="w-16 h-1.5 bg-slate-200 rounded-full overflow-hidden">
@@ -361,44 +540,56 @@ export const CmsDitaCaseStudy: React.FC<CmsDitaCaseStudyProps> = ({ onBack }) =>
       </header>
 
       {/* ─── MAIN 2-PANE WORKSPACE ─── */}
-      <div className="flex-1 flex overflow-hidden z-10">
-        {/* ─── LEFT FLOATING CHAPTER RAIL (UNIFIED DESIGN SYSTEM) ─── */}
-        <aside className="w-72 shrink-0 border-r border-slate-200/80 bg-white/90 backdrop-blur-md overflow-y-auto custom-scrollbar hidden md:flex flex-col justify-between p-5 font-mono text-xs select-none">
+      <div className="flex-1 flex overflow-hidden relative">
+        {/* ─── LEFT ASIDE: 5-CHAPTER NAV ─── */}
+        <aside className="w-72 shrink-0 border-r border-slate-200/80 bg-white/90 backdrop-blur-md p-5 hidden md:flex flex-col justify-between overflow-y-auto custom-scrollbar font-mono text-xs select-none">
           <div className="space-y-6">
             <div className="space-y-1 pb-3 border-b border-slate-100">
               <div className="flex items-center justify-between font-mono text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                 <span>CASE STUDY INDEX</span>
-                <span className="text-[#EA580C]">18 SECTIONS</span>
+                <span className="text-[#EA580C]">20 SECTIONS</span>
               </div>
-              <h3 className="font-sans text-sm font-black text-slate-900 tracking-tight">Ved DITA Platform</h3>
+              <h3 className="font-sans text-sm font-black text-slate-900 tracking-tight">Ved · DITA CMS Engine</h3>
             </div>
 
             <nav className="space-y-5">
-              {chapters.map((ch, chIdx) => (
-                <div key={chIdx} className="space-y-1.5">
-                  <span className="text-[10px] uppercase font-bold text-[#EA580C] block tracking-wider">
+              {chapters.map((ch, cIdx) => (
+                <div key={cIdx} className="space-y-2">
+                  <div className="font-mono text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                     {ch.title}
-                  </span>
-                  <div className="space-y-0.5 border-l-2 border-slate-200/80 ml-1 pl-2">
+                  </div>
+                  <div className="space-y-0.5">
                     {ch.items.map((item) => {
                       const isActive = activeSectionId === item.id;
+                      const isVisited = visitedSections.has(item.id);
                       return (
                         <button
                           key={item.id}
                           onClick={() => scrollToSection(item.id)}
-                          className={`w-full text-left py-1.5 px-2 rounded-md font-mono text-xs transition-all flex items-center justify-between cursor-pointer ${
+                          aria-current={isActive ? "location" : undefined}
+                          className={`w-full text-left py-1 px-2.5 rounded-md text-xs transition-all flex items-center gap-2 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-600 ${
                             isActive
-                              ? "bg-[#EA580C]/15 text-[#EA580C] font-black border-l-2 border-[#EA580C] -ml-[9px] pl-3"
-                              : "text-slate-700 hover:text-slate-950 hover:bg-slate-200/60 font-medium"
+                              ? "bg-orange-50/80 text-orange-950 font-bold border-l-2 border-[#EA580C]"
+                              : "text-slate-700 hover:text-slate-950 hover:bg-slate-100/80 font-medium"
                           }`}
                         >
-                          <span className="truncate flex items-center gap-1.5">
-                            <span className={isActive ? "text-[#EA580C] font-bold" : "text-slate-500 font-bold"}>
-                              {item.num}
-                            </span>
-                            <span className="truncate">{item.title}</span>
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full transition-all shrink-0 ${
+                              isActive
+                                ? "bg-[#EA580C] ring-2 ring-orange-200"
+                                : isVisited
+                                ? "bg-emerald-500"
+                                : "bg-slate-300 group-hover:bg-slate-400"
+                            }`}
+                          />
+                          <span
+                            className={`font-mono text-[11px] shrink-0 ${
+                              isActive ? "text-[#EA580C] font-bold" : "text-slate-500 font-bold"
+                            }`}
+                          >
+                            {item.num}
                           </span>
-                          {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#EA580C] shrink-0" />}
+                          <span className="truncate">{item.title}</span>
                         </button>
                       );
                     })}
@@ -406,6 +597,11 @@ export const CmsDitaCaseStudy: React.FC<CmsDitaCaseStudyProps> = ({ onBack }) =>
                 </div>
               ))}
             </nav>
+          </div>
+
+          <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between font-mono text-[10px] text-slate-400">
+            <span>VED DITA CMS</span>
+            <span className="text-orange-600 font-bold">● V2 ARCHITECTURE</span>
           </div>
         </aside>
 
@@ -1732,6 +1928,7 @@ export const CmsDitaCaseStudy: React.FC<CmsDitaCaseStudyProps> = ({ onBack }) =>
           </motion.div>
         )}
       </AnimatePresence>
+    </div>
     </div>
   );
 };
