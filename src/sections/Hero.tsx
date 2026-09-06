@@ -1,10 +1,9 @@
-import React, { useState, useRef } from "react";
-import { motion, useScroll, useTransform, useSpring, useMotionValueEvent } from "framer-motion";
-import { ArrowDown, Download, Sparkles } from "lucide-react";
-import { HandDrawnArrow, HandDrawnUnderline } from "../components/ui/HandDoodles";
-import { WashiTape } from "../components/ui/WashiTape";
-import { CanvasElement } from "../components/canvas/InteractiveCanvasProvider";
+import React, { useState, useEffect, useRef } from "react";
+import { motion, useScroll, useTransform, useSpring, useMotionValueEvent, animate, useMotionValue } from "framer-motion";
+import { ArrowDown, Sparkles, RotateCcw } from "lucide-react";
+import { HandDrawnUnderline } from "../components/ui/HandDoodles";
 import { useReducedMotion } from "../hooks/useReducedMotion";
+import { soundManager } from "../utils/sound";
 
 interface HeroProps {
   onExploreWork: () => void;
@@ -18,7 +17,7 @@ export const Hero: React.FC<HeroProps> = ({
   onOpenContact,
   onCopyEmail,
 }) => {
-  const [copied, setCopied] = useState(false);
+  const [, setCopied] = useState(false);
   const reducedMotion = useReducedMotion();
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -28,34 +27,66 @@ export const Hero: React.FC<HeroProps> = ({
   const FULL_HEADLINE = PART1 + PART2 + " " + PART3;
 
   // ─────────────────────────────────────────────────────────────
-  // 100% SCROLL-ANCHORED HERO ANIMATION ENGINE (300vh TRACK)
-  // Phase 1 (0% -> 30%): Dragging & Expanding Figma Frame Container
-  // Phase 2 (30% -> 65%): Typing Text Character-by-Character
-  // Phase 3 (65% -> 85%): Revealing Hand-Drawn Underline, Stickers & CTAs
-  // Phase 4 (85% -> 100%): Settled Hero View before Unpin Exit
+  // AUTOMATIC & SCROLL-HYBRID ANIMATION ENGINE
+  // Auto-plays smoothly on load (0 -> 1 over 3.2s) & scrub-syncs on scroll
   // ─────────────────────────────────────────────────────────────
+  const heroProgress = useMotionValue(0);
+
+  const smoothProgress = useSpring(heroProgress, {
+    stiffness: 140,
+    damping: 22,
+    mass: 0.4,
+    restDelta: 0.001,
+  });
+
   const { scrollYProgress } = useScroll({
     target: scrollContainerRef,
     offset: ["start start", "end end"],
   });
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 24,
-    mass: 0.5,
-    restDelta: 0.001,
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+
+  // Auto-play construction timeline on mount / replay
+  const playAutoSequence = () => {
+    if (reducedMotion) {
+      heroProgress.set(1);
+      setIsAutoPlaying(false);
+      return;
+    }
+    setIsAutoPlaying(true);
+    heroProgress.set(0);
+    soundManager.playSnap();
+
+    const controls = animate(heroProgress, 1, {
+      duration: 3.2,
+      ease: [0.16, 1, 0.3, 1], // Ultra smooth cubic ease-out
+      onComplete: () => {
+        setIsAutoPlaying(false);
+      },
+    });
+
+    return () => controls.stop();
+  };
+
+  useEffect(() => {
+    const cleanup = playAutoSequence();
+    return () => cleanup?.();
+  }, [reducedMotion]);
+
+  // Sync manual scroll progress smoothly
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    if (latest > 0.02) {
+      if (latest > heroProgress.get() || !isAutoPlaying) {
+        heroProgress.set(latest);
+      }
+    }
   });
 
-  // Phase 1: Frame Bounding Box Dimensions starting from Top-Left (0.00 -> 0.30)
+  // Phase 1: Frame Bounding Box Dimensions (0.00 -> 0.30)
   const boxWidth = useTransform(smoothProgress, [0, 0.30], ["0%", "100%"]);
   const boxHeight = useTransform(smoothProgress, [0, 0.30], ["0%", "100%"]);
 
-  // Cursor Drag Coordinates starting at top-left (0%, 0%)
-  const cursorX = useTransform(smoothProgress, [0, 0.30, 0.35, 0.65], ["0%", "98%", "18%", "65%"]);
-  const cursorY = useTransform(smoothProgress, [0, 0.30, 0.35, 0.65], ["0%", "98%", "38%", "45%"]);
-  const cursorRotate = useTransform(smoothProgress, [0, 0.15, 0.30, 0.35, 0.65], [0, 12, 6, -6, 0]);
-
-  // Live Dimensions & Typewriter state driven strictly by scroll
+  // Live Dimensions & Typewriter state
   const [liveW, setLiveW] = useState(0);
   const [liveH, setLiveH] = useState(0);
   const [typedChars, setTypedChars] = useState(0);
@@ -64,22 +95,18 @@ export const Hero: React.FC<HeroProps> = ({
   const lastTypedCharsRef = useRef(0);
   const lastWRef = useRef(0);
 
-  // Top Status Badges opacity (hidden before scroll, reveals as frame finishes)
+  // Badges opacity (reveals as frame finishes 0.25 -> 0.35)
   const badgesOpacity = useTransform(smoothProgress, [0.25, 0.35], [0, 1]);
 
-  // Phase 3: Reveal opacity & translate transforms for Subtitle, Underline, Stickers & CTAs (0.65 -> 0.85)
+  // Phase 3: Subtitle, Underline, Stickers & CTAs (0.65 -> 0.85)
   const revealOpacity = useTransform(smoothProgress, [0.65, 0.85], [0, 1]);
   const revealY = useTransform(smoothProgress, [0.65, 0.85], [24, 0]);
-
-  // Overall Exit Parallax (0.92 -> 1.00)
-  const exitY = useTransform(smoothProgress, [0.92, 1], [0, -50]);
-  const exitScale = useTransform(smoothProgress, [0.92, 1], [1, 0.96]);
 
   useMotionValueEvent(smoothProgress, "change", (latest) => {
     setCurrentProgress(latest);
     if (reducedMotion) return;
 
-    // Dimensions calculation on scroll (only update state when changed by > 15px)
+    // Dimensions calculation
     if (latest <= 0.30) {
       const p = Math.min(1, Math.max(0, latest / 0.30));
       const w = Math.round(1440 * p);
@@ -95,13 +122,16 @@ export const Hero: React.FC<HeroProps> = ({
       setLiveH(900);
     }
 
-    // Typewriter calculation on scroll (only update state when character count changes)
+    // Typewriter calculation with audio tick feedback
     if (latest >= 0.30 && latest <= 0.65) {
       const p = (latest - 0.30) / 0.35;
       const count = Math.min(FULL_HEADLINE.length, Math.floor(p * FULL_HEADLINE.length));
       if (count !== lastTypedCharsRef.current) {
         lastTypedCharsRef.current = count;
         setTypedChars(count);
+        if (count > 0 && count % 3 === 0) {
+          soundManager.playHover();
+        }
       }
     } else if (latest > 0.65 && lastTypedCharsRef.current !== FULL_HEADLINE.length) {
       lastTypedCharsRef.current = FULL_HEADLINE.length;
@@ -130,28 +160,29 @@ export const Hero: React.FC<HeroProps> = ({
       ? PART3.slice(0, displayTypedChars - PART1.length - PART2.length)
       : "";
 
-  const cursorTagText = reducedMotion
-    ? "Yash (Me) ✨"
-    : currentProgress < 0.30
-    ? `Dragging #hero (${liveW} × ${liveH}) 📐`
-    : currentProgress < 0.65
-    ? "Text Tool [T] ✍️"
-    : "Yash (Me) ✨";
-
   return (
-    <div ref={scrollContainerRef} className="hero-scroll-section relative w-full h-[300vh] select-none">
+    <div ref={scrollContainerRef} className="hero-scroll-section relative w-full h-[260vh] select-none">
       {/* Sticky Viewport Anchor */}
-      <div className="hero-sticky sticky top-0 h-screen w-full flex flex-col justify-center items-center px-4 sm:px-6 pt-16 pb-8">
+      <div className="hero-sticky sticky top-0 h-screen w-full flex flex-col justify-center items-center px-4 sm:px-6 pt-16 pb-8 overflow-hidden">
+        
+        {/* Continuous Dynamic Ambient Glow Aura */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: [0.35, 0.65, 0.35], scale: [0.95, 1.05, 0.95] }}
+          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[340px] bg-gradient-to-tr from-blue-500/15 via-indigo-500/20 to-sky-400/15 blur-[110px] rounded-full pointer-events-none z-0"
+        />
+
         <motion.section
           id="hero"
-          className="relative flex flex-col justify-center items-center text-center max-w-4xl w-full mx-auto p-6 sm:p-10 min-h-[440px] sm:min-h-[480px] mt-10 sm:mt-14"
+          className="relative flex flex-col justify-center items-center text-center max-w-4xl w-full mx-auto p-6 sm:p-10 min-h-[440px] sm:min-h-[480px] mt-10 sm:mt-14 z-10"
         >
           {/* ─────────────────────────────────────────────────────────────
-              SCROLL-DRIVEN FIGMA BOUNDING BOX & SMART GUIDES (PERFECTLY IN VIEWPORT)
+              FIGMA BOUNDING BOX & SMART GUIDES (AUTO + SCROLL DRIVEN)
               ───────────────────────────────────────────────────────────── */}
-          {!reducedMotion && currentProgress < 0.95 && (
+          {!reducedMotion && currentProgress < 0.98 && (
             <div className="absolute inset-0 pointer-events-none z-[100] overflow-visible hidden md:block">
-              {/* Scroll-Driven Expanding Blue Bounding Box Starting from Top-Left */}
+              {/* Expanding Blue Bounding Box Starting from Top-Left */}
               <motion.div
                 style={{
                   width: boxWidth,
@@ -172,8 +203,8 @@ export const Hero: React.FC<HeroProps> = ({
                   </div>
                 )}
 
-                {/* Top Left Sharp Frame Tab */}
-                <div className="absolute -top-7 left-0 bg-[#2563EB] text-white px-3 py-1 rounded-none font-mono text-xs font-bold flex items-center gap-1.5 shadow-xs whitespace-nowrap">
+                {/* Top Left Sharp Frame Tab with Auto-Play & Replay Control */}
+                <div className="absolute -top-7 left-0 bg-[#2563EB] text-white px-3 py-1 rounded-none font-mono text-xs font-bold flex items-center gap-1.5 shadow-xs whitespace-nowrap pointer-events-auto">
                   <span>#</span>
                   <span>hero</span>
                   {currentProgress >= 0.35 && (
@@ -181,6 +212,18 @@ export const Hero: React.FC<HeroProps> = ({
                       · Auto Layout [Shift+A] ⊞
                     </span>
                   )}
+                  <button
+                    onClick={() => {
+                      soundManager.playClick();
+                      playAutoSequence();
+                    }}
+                    onMouseEnter={() => soundManager.playHover()}
+                    className="hover:bg-blue-600/80 text-blue-100 transition-all flex items-center gap-1 ml-2 font-mono text-[10px] bg-blue-700/80 px-2 py-0.5 rounded cursor-pointer active:scale-95"
+                    title="Replay Auto Hero Construction"
+                  >
+                    <RotateCcw size={10} className={isAutoPlaying ? "animate-spin text-blue-200" : ""} />
+                    <span>{isAutoPlaying ? "Building..." : "Replay ↺"}</span>
+                  </button>
                 </div>
 
                 {/* Live Dimensions Callout */}
@@ -206,7 +249,7 @@ export const Hero: React.FC<HeroProps> = ({
           )}
 
           {/* ─────────────────────────────────────────────────────────────
-              HEADER BADGES & AVAILABILITY PILL (REVEALED ON SCROLL)
+              HEADER BADGES & AVAILABILITY PILL
               ───────────────────────────────────────────────────────────── */}
           <motion.div
             style={{ opacity: badgesOpacity }}
@@ -214,8 +257,9 @@ export const Hero: React.FC<HeroProps> = ({
           >
             <motion.div
               whileHover={{ scale: 1.05, y: -1 }}
+              onMouseEnter={() => soundManager.playHover()}
               transition={{ type: "spring", stiffness: 400, damping: 25 }}
-              className="px-3.5 py-1 bg-white border border-slate-200/90 rounded-full shadow-2xs text-xs font-sans flex items-center gap-2 cursor-pointer select-none"
+              className="px-3.5 py-1 bg-white/90 backdrop-blur-md border border-slate-200/90 rounded-full shadow-2xs text-xs font-sans flex items-center gap-2 cursor-pointer select-none"
             >
               <span className="w-2 h-2 rounded-full bg-[#2563EB] animate-ping" />
               <span className="font-bold text-[#0F172A]">Yash Ramdas</span>
@@ -225,8 +269,9 @@ export const Hero: React.FC<HeroProps> = ({
 
             <motion.div
               whileHover={{ scale: 1.05, y: -1 }}
+              onMouseEnter={() => soundManager.playHover()}
               transition={{ type: "spring", stiffness: 400, damping: 25 }}
-              className="relative inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50/90 border border-emerald-200/90 rounded-full text-xs font-sans text-emerald-800 shadow-2xs cursor-pointer select-none"
+              className="relative inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50/90 backdrop-blur-md border border-emerald-200/90 rounded-full text-xs font-sans text-emerald-800 shadow-2xs cursor-pointer select-none"
             >
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <span className="font-bold tracking-tight">AVAILABLE IMMEDIATELY</span>
@@ -234,9 +279,9 @@ export const Hero: React.FC<HeroProps> = ({
           </motion.div>
 
           {/* ─────────────────────────────────────────────────────────────
-              MAIN HEADLINE (TYPED ON SCROLL)
+              MAIN HEADLINE (TYPED AUTOMATICALLY & ON SCROLL)
               ───────────────────────────────────────────────────────────── */}
-          <h1 className="hero-text-knockout font-sans font-black text-5xl sm:text-7xl lg:text-8xl tracking-tight text-[#0F172A] leading-[1.05] max-w-4xl mx-auto mb-5 min-h-[160px] sm:min-h-[220px] flex flex-col justify-center">
+          <h1 className="hero-text-knockout font-sans font-black text-5xl sm:text-7xl lg:text-8xl tracking-tight text-[#0F172A] leading-[1.05] max-w-4xl mx-auto mb-5 min-h-[160px] sm:min-h-[220px] flex flex-col justify-center relative">
             <span>
               <span>{text1}</span>
               {text2 && (
@@ -250,7 +295,7 @@ export const Hero: React.FC<HeroProps> = ({
               <span className="block mt-1">
                 <span className="font-handwriting font-bold text-5xl sm:text-7xl lg:text-8xl text-[#0F172A] tracking-normal inline-block transform -rotate-1 relative">
                   {text3}
-                  {/* Hand-drawn Underline Reveals on Phase 3 Scroll */}
+                  {/* Hand-drawn Underline */}
                   <motion.div
                     style={{ opacity: revealOpacity }}
                     className="absolute -bottom-3 sm:-bottom-4 left-0 w-full"
@@ -262,7 +307,7 @@ export const Hero: React.FC<HeroProps> = ({
             )}
           </h1>
 
-          {/* Subtitle Line (Revealed on Scroll) */}
+          {/* Subtitle Line */}
           <motion.p
             style={{ opacity: revealOpacity, y: revealY }}
             className="hero-text-knockout font-sans text-base sm:text-lg text-slate-600 max-w-2xl mx-auto mb-8 leading-relaxed font-normal"
@@ -272,7 +317,7 @@ export const Hero: React.FC<HeroProps> = ({
           </motion.p>
 
           {/* ─────────────────────────────────────────────────────────────
-              CTA BUTTONS & STICKIES (REVEALED ON SCROLL)
+              CTA BUTTONS
               ───────────────────────────────────────────────────────────── */}
           <motion.div
             style={{ opacity: revealOpacity, y: revealY }}
@@ -281,8 +326,12 @@ export const Hero: React.FC<HeroProps> = ({
             <motion.button
               whileHover={{ scale: 1.05, y: -2 }}
               whileTap={{ scale: 0.95 }}
+              onMouseEnter={() => soundManager.playHover()}
+              onClick={() => {
+                soundManager.playClick();
+                onExploreWork();
+              }}
               transition={{ type: "spring", stiffness: 400, damping: 25 }}
-              onClick={onExploreWork}
               className="w-full sm:w-auto px-7 py-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-full font-sans text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 shadow-md cursor-pointer"
             >
               <span>Explore Selected Work</span>
@@ -292,8 +341,12 @@ export const Hero: React.FC<HeroProps> = ({
             <motion.button
               whileHover={{ scale: 1.05, y: -2 }}
               whileTap={{ scale: 0.95 }}
+              onMouseEnter={() => soundManager.playHover()}
+              onClick={() => {
+                soundManager.playClick();
+                onOpenContact?.();
+              }}
               transition={{ type: "spring", stiffness: 400, damping: 25 }}
-              onClick={onOpenContact}
               className="w-full sm:w-auto px-7 py-3.5 bg-slate-900 hover:bg-[#2563EB] text-white rounded-full font-sans text-xs font-bold uppercase tracking-wider shadow-xs cursor-pointer inline-flex items-center justify-center gap-2"
             >
               <span>Get in Touch</span>
@@ -302,7 +355,7 @@ export const Hero: React.FC<HeroProps> = ({
           </motion.div>
 
           {/* ─────────────────────────────────────────────────────────────
-              PAPER STICKY NOTE CARDS (REVEALED ON SCROLL & INTERACTIVE HOVER)
+              PAPER STICKY NOTE CARDS (BUOYANT FLOAT & SFX)
               ───────────────────────────────────────────────────────────── */}
           <motion.div
             style={{ opacity: revealOpacity, y: revealY }}
@@ -310,8 +363,10 @@ export const Hero: React.FC<HeroProps> = ({
           >
             {/* Kerala / Hyd Dossier Sticky */}
             <motion.div
+              animate={{ y: [0, -6, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
               whileHover={{ scale: 1.08, rotate: 0, zIndex: 40 }}
-              transition={{ type: "spring", stiffness: 350, damping: 20 }}
+              onMouseEnter={() => soundManager.playHover()}
               className="absolute top-20 -left-12 z-30 cursor-grab active:cursor-grabbing"
             >
               <div className="absolute -top-3.5 -right-2 z-30 px-2.5 py-0.5 bg-[#EA580C] text-white font-black font-sans text-[11px] rounded-md shadow-md border border-white rotate-12 flex items-center gap-1">
@@ -332,8 +387,10 @@ export const Hero: React.FC<HeroProps> = ({
 
             {/* Design Systems ROI Sticky */}
             <motion.div
+              animate={{ y: [0, 6, 0] }}
+              transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
               whileHover={{ scale: 1.08, rotate: 0, zIndex: 40 }}
-              transition={{ type: "spring", stiffness: 350, damping: 20 }}
+              onMouseEnter={() => soundManager.playHover()}
               className="absolute top-24 -right-12 z-30 cursor-grab active:cursor-grabbing"
             >
               <div className="absolute -top-3.5 -left-2 z-30 px-2.5 py-0.5 bg-[#E62E9B] text-white font-black font-sans text-[11px] rounded-md shadow-md border border-white -rotate-12 flex items-center gap-1">
