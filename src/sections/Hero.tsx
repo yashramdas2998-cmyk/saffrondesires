@@ -43,11 +43,11 @@ export const Hero: React.FC<HeroProps> = ({
     setLiveWidth(100);
     setLiveHeight(60);
 
-    // Phase 1: Draw box over 750ms
+    // Phase 1: Draw box over 700ms
     const startTime = Date.now();
     const drawInterval = setInterval(() => {
       const elapsed = Date.now() - startTime;
-      const progress = Math.min(1, elapsed / 750);
+      const progress = Math.min(1, elapsed / 700);
       setLiveWidth(Math.round(1440 * progress));
       setLiveHeight(Math.round(900 * progress));
 
@@ -80,7 +80,7 @@ export const Hero: React.FC<HeroProps> = ({
         }
         return next;
       });
-    }, 26); // ~26ms per character
+    }, 24); // ~24ms per character
 
     return () => clearInterval(typeInterval);
   }, [phase]);
@@ -99,12 +99,18 @@ export const Hero: React.FC<HeroProps> = ({
 
   return (
     <div className="relative w-full min-h-[85vh] flex flex-col justify-center items-center px-4 sm:px-6 pt-20 pb-12 select-none overflow-hidden">
-      {/* Continuous Dynamic Ambient Glow Aura */}
+      
+      {/* ─────────────────────────────────────────────────────────────
+          1. CONTINUOUS MORPHING AMBIENT LIGHT AURA (ALWAYS ACTIVE)
+          ───────────────────────────────────────────────────────────── */}
       <motion.div
-        initial={{ opacity: 0.4 }}
-        animate={{ opacity: [0.35, 0.65, 0.35], scale: [0.95, 1.05, 0.95] }}
-        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[340px] bg-gradient-to-tr from-blue-500/15 via-indigo-500/20 to-sky-400/15 blur-[110px] rounded-full pointer-events-none z-0"
+        animate={{
+          opacity: [0.35, 0.7, 0.35],
+          scale: [0.9, 1.1, 0.9],
+          rotate: [0, 90, 180, 270, 360],
+        }}
+        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[360px] bg-gradient-to-tr from-blue-500/20 via-indigo-500/25 to-sky-400/20 blur-[120px] rounded-full pointer-events-none z-0"
       />
 
       <section
@@ -112,7 +118,7 @@ export const Hero: React.FC<HeroProps> = ({
         className="relative flex flex-col justify-center items-center text-center max-w-4xl w-full mx-auto p-6 sm:p-10 min-h-[440px] sm:min-h-[480px] z-10"
       >
         {/* ─────────────────────────────────────────────────────────────
-            FIGMA BOUNDING BOX & SMART GUIDES (VISIBLE ON ALL DEVICES)
+            2. FIGMA BOUNDING BOX & CONTINUOUS PULSING GUIDES
             ───────────────────────────────────────────────────────────── */}
         <div className="absolute inset-0 pointer-events-none z-[100] overflow-visible block">
           <motion.div
@@ -124,7 +130,7 @@ export const Hero: React.FC<HeroProps> = ({
             transition={{ duration: 0.05, ease: "linear" }}
             className="absolute border-2 border-[#2563EB] rounded-none shadow-[0_0_0_1px_rgba(255,255,255,0.6)] left-0 top-0 z-10"
           >
-            {/* Smart Guides during Drawing Phase */}
+            {/* Live Guides during Drawing Phase */}
             {phase === "drawing" && (
               <div className="absolute inset-0">
                 <div className="absolute top-1/2 left-0 right-0 border-t-2 border-dashed border-[#E62E9B] -translate-y-1/2 opacity-80" />
@@ -135,7 +141,7 @@ export const Hero: React.FC<HeroProps> = ({
               </div>
             )}
 
-            {/* Top Left Figma Frame Tab & Replay Button (ALWAYS VISIBLE) */}
+            {/* Top Left Figma Tab Bar & Replay Button */}
             <div className="absolute -top-7 left-0 bg-[#2563EB] text-white px-2 sm:px-3 py-1 rounded-none font-mono text-[11px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 shadow-xs whitespace-nowrap pointer-events-auto z-30">
               <span>#</span>
               <span>hero</span>
@@ -153,16 +159,6 @@ export const Hero: React.FC<HeroProps> = ({
               </button>
             </div>
 
-            {/* Live Dimensions Callout */}
-            {phase === "drawing" && (
-              <div className="absolute bottom-2.5 right-3 bg-slate-900 border border-slate-700 text-white px-2.5 py-1 rounded-none text-[11px] sm:text-xs font-mono font-bold shadow-xs flex items-center gap-1.5 z-20">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>
-                  {liveWidth} × {liveHeight}
-                </span>
-              </div>
-            )}
-
             {/* Figma Transform Handles */}
             <span className="w-2.5 h-2.5 bg-white border-2 border-[#2563EB] absolute -top-1.5 -left-1.5 shadow-xs" />
             <span className="w-2.5 h-2.5 bg-white border-2 border-[#2563EB] absolute -top-1.5 left-1/2 -translate-x-1/2 shadow-xs" />
@@ -175,41 +171,76 @@ export const Hero: React.FC<HeroProps> = ({
         </div>
 
         {/* ─────────────────────────────────────────────────────────────
-            ANIMATED DRAGGING CURSOR (VISIBLE ON ALL DEVICES)
+            3. DYNAMIC FLOATING FIGMA COLLABORATOR CURSOR
+            Constantly floats & inspects canvas when complete!
             ───────────────────────────────────────────────────────────── */}
-        <AnimatePresence>
-          {phase !== "complete" && !reducedMotion && (
-            <motion.div
-              initial={{ x: 0, y: 0, opacity: 0 }}
-              animate={{
-                x: phase === "drawing" ? (liveWidth / 1440) * Math.min(typeof window !== "undefined" ? window.innerWidth * 0.65 : 450, 450) : 160,
-                y: phase === "drawing" ? (liveHeight / 900) * 220 : 90,
-                opacity: 1,
-              }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.1, ease: "linear" }}
-              className="absolute top-4 left-4 pointer-events-none z-[120] block"
-            >
-              <svg width="22" height="26" viewBox="0 0 20 24" fill="none" className="drop-shadow-md">
-                <path
-                  d="M2.5 1.5L17.5 13.5H9.5L5.5 22.5L2.5 1.5Z"
-                  fill="#2563EB"
-                  stroke="white"
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <div className="bg-[#2563EB] text-white px-2 py-0.5 rounded-none font-mono text-[10px] font-bold whitespace-nowrap shadow-md ml-3 -mt-2">
-                {phase === "drawing"
-                  ? `Dragging #hero (${liveWidth} × ${liveHeight}) 📐`
-                  : "Text Tool [T] ✍️"}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {!reducedMotion && (
+          <AnimatePresence mode="wait">
+            {phase !== "complete" ? (
+              <motion.div
+                key="construction-cursor"
+                initial={{ x: 0, y: 0, opacity: 0 }}
+                animate={{
+                  x: phase === "drawing" ? (liveWidth / 1440) * Math.min(typeof window !== "undefined" ? window.innerWidth * 0.65 : 450, 450) : 160,
+                  y: phase === "drawing" ? (liveHeight / 900) * 220 : 90,
+                  opacity: 1,
+                }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.1, ease: "linear" }}
+                className="absolute top-4 left-4 pointer-events-none z-[120] block"
+              >
+                <svg width="22" height="26" viewBox="0 0 20 24" fill="none" className="drop-shadow-md">
+                  <path
+                    d="M2.5 1.5L17.5 13.5H9.5L5.5 22.5L2.5 1.5Z"
+                    fill="#2563EB"
+                    stroke="white"
+                    strokeWidth="1.5"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <div className="bg-[#2563EB] text-white px-2 py-0.5 rounded-none font-mono text-[10px] font-bold whitespace-nowrap shadow-md ml-3 -mt-2">
+                  {phase === "drawing"
+                    ? `Dragging #hero (${liveWidth} × ${liveHeight}) 📐`
+                    : "Text Tool [T] ✍️"}
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="idle-floating-cursor"
+                initial={{ opacity: 0, x: 200, y: 100 }}
+                animate={{
+                  opacity: [0, 1, 1, 1, 0.8, 1],
+                  x: [120, 380, 240, 490, 140, 120],
+                  y: [30, 140, 210, 70, 160, 30],
+                  rotate: [-4, 6, -2, 5, -3, -4],
+                }}
+                transition={{
+                  duration: 14,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+                className="absolute top-4 left-4 pointer-events-none z-[120] hidden sm:block"
+              >
+                <svg width="22" height="26" viewBox="0 0 20 24" fill="none" className="drop-shadow-md">
+                  <path
+                    d="M2.5 1.5L17.5 13.5H9.5L5.5 22.5L2.5 1.5Z"
+                    fill="#2563EB"
+                    stroke="white"
+                    strokeWidth="1.5"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <div className="bg-[#2563EB] text-white px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold whitespace-nowrap shadow-md ml-3 -mt-2 flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                  <span>Yash (Me) ✨</span>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        )}
 
         {/* ─────────────────────────────────────────────────────────────
-            HEADER BADGES & AVAILABILITY PILL
+            4. HEADER BADGES & AVAILABILITY PILL
             ───────────────────────────────────────────────────────────── */}
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -217,29 +248,44 @@ export const Hero: React.FC<HeroProps> = ({
           transition={{ duration: 0.4 }}
           className="flex flex-wrap items-center justify-center gap-2 mb-4"
         >
-          <div className="px-3.5 py-1 bg-white/90 backdrop-blur-md border border-slate-200/90 rounded-full shadow-2xs text-xs font-sans flex items-center gap-2 select-none">
+          <motion.div
+            whileHover={{ scale: 1.05, y: -1 }}
+            onMouseEnter={() => soundManager.playHover()}
+            className="px-3.5 py-1 bg-white/90 backdrop-blur-md border border-slate-200/90 rounded-full shadow-2xs text-xs font-sans flex items-center gap-2 select-none cursor-pointer"
+          >
             <span className="w-2 h-2 rounded-full bg-[#2563EB] animate-ping" />
             <span className="font-bold text-[#0F172A]">Yash Ramdas</span>
             <span className="text-slate-300">|</span>
             <span className="text-slate-500 font-mono text-[11px]">Product Designer</span>
-          </div>
+          </motion.div>
 
-          <div className="relative inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50/90 backdrop-blur-md border border-emerald-200/90 rounded-full text-xs font-sans text-emerald-800 shadow-2xs select-none">
+          <motion.div
+            whileHover={{ scale: 1.05, y: -1 }}
+            onMouseEnter={() => soundManager.playHover()}
+            className="relative inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50/90 backdrop-blur-md border border-emerald-200/90 rounded-full text-xs font-sans text-emerald-800 shadow-2xs select-none cursor-pointer"
+          >
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <span className="font-bold tracking-tight">AVAILABLE IMMEDIATELY</span>
-          </div>
+          </motion.div>
         </motion.div>
 
         {/* ─────────────────────────────────────────────────────────────
-            MAIN HEADLINE
+            5. DYNAMIC SHIMMER HEADLINE
             ───────────────────────────────────────────────────────────── */}
         <h1 className="hero-text-knockout font-sans font-black text-5xl sm:text-7xl lg:text-8xl tracking-tight text-[#0F172A] leading-[1.05] max-w-4xl mx-auto mb-5 min-h-[160px] sm:min-h-[220px] flex flex-col justify-center relative">
           <span>
             <span>{text1}</span>
             {text2 && (
-              <span className="font-handwriting font-bold text-5xl sm:text-7xl lg:text-8xl text-[#2563EB] tracking-normal inline-block transform -rotate-1 relative ml-2">
+              <motion.span
+                animate={{
+                  scale: [1, 1.02, 1],
+                  rotate: [-1, -2, -1],
+                }}
+                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                className="font-handwriting font-bold text-5xl sm:text-7xl lg:text-8xl text-[#2563EB] tracking-normal inline-block relative ml-2 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500 bg-clip-text text-transparent"
+              >
                 {text2}
-              </span>
+              </motion.span>
             )}
           </span>
 
@@ -273,7 +319,7 @@ export const Hero: React.FC<HeroProps> = ({
         </motion.p>
 
         {/* ─────────────────────────────────────────────────────────────
-            CTA BUTTONS
+            6. CTA BUTTONS
             ───────────────────────────────────────────────────────────── */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
@@ -313,7 +359,7 @@ export const Hero: React.FC<HeroProps> = ({
         </motion.div>
 
         {/* ─────────────────────────────────────────────────────────────
-            PAPER STICKY NOTE CARDS
+            7. BUOYANT PAPER STICKY NOTE CARDS (CONTINUOUS DYNAMIC FLOAT)
             ───────────────────────────────────────────────────────────── */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -323,16 +369,19 @@ export const Hero: React.FC<HeroProps> = ({
         >
           {/* Kerala / Hyd Dossier Sticky */}
           <motion.div
-            animate={{ y: [0, -6, 0] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            whileHover={{ scale: 1.08, rotate: 0, zIndex: 40 }}
+            animate={{
+              y: [0, -8, 0, 8, 0],
+              rotate: [-6, -3, -6, -8, -6],
+            }}
+            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+            whileHover={{ scale: 1.1, rotate: 0, zIndex: 40 }}
             onMouseEnter={() => soundManager.playHover()}
             className="absolute top-20 -left-12 z-30 cursor-grab active:cursor-grabbing"
           >
             <div className="absolute -top-3.5 -right-2 z-30 px-2.5 py-0.5 bg-[#EA580C] text-white font-black font-sans text-[11px] rounded-md shadow-md border border-white rotate-12 flex items-center gap-1">
               <span>📍 DOSSIER</span>
             </div>
-            <div className="w-48 p-4 bg-[#DCFCE7] text-[#14532D] rounded-[8px] shadow-md border border-[#86EFAC] -rotate-6 text-left">
+            <div className="w-48 p-4 bg-[#DCFCE7] text-[#14532D] rounded-[8px] shadow-md border border-[#86EFAC] text-left">
               <div className="font-sans text-[9px] font-bold uppercase tracking-wider text-emerald-800 mb-1">
                 HYDERABAD, INDIA
               </div>
@@ -347,16 +396,19 @@ export const Hero: React.FC<HeroProps> = ({
 
           {/* Design Systems ROI Sticky */}
           <motion.div
-            animate={{ y: [0, 6, 0] }}
-            transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-            whileHover={{ scale: 1.08, rotate: 0, zIndex: 40 }}
+            animate={{
+              y: [0, 8, 0, -8, 0],
+              rotate: [6, 8, 6, 3, 6],
+            }}
+            transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+            whileHover={{ scale: 1.1, rotate: 0, zIndex: 40 }}
             onMouseEnter={() => soundManager.playHover()}
             className="absolute top-24 -right-12 z-30 cursor-grab active:cursor-grabbing"
           >
             <div className="absolute -top-3.5 -left-2 z-30 px-2.5 py-0.5 bg-[#E62E9B] text-white font-black font-sans text-[11px] rounded-md shadow-md border border-white -rotate-12 flex items-center gap-1">
               <span>✨ CRAFT</span>
             </div>
-            <div className="w-48 p-4 bg-[#FEF08A] text-[#854D0E] rounded-[8px] shadow-md border border-[#FACC15] rotate-6 text-left">
+            <div className="w-48 p-4 bg-[#FEF08A] text-[#854D0E] rounded-[8px] shadow-md border border-[#FACC15] text-left">
               <div className="font-sans text-[9px] font-bold uppercase tracking-wider text-amber-800 mb-1">
                 DESIGN SYSTEMS // ROI
               </div>
