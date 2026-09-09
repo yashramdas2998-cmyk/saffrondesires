@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import { GridBackground } from "./components/canvas/GridBackground";
 import { CustomCursor } from "./components/canvas/CustomCursor";
 import { CanvasPlayground } from "./components/canvas/CanvasPlayground";
@@ -21,12 +21,10 @@ import { CmsDitaCaseStudy } from "./components/case-study/CmsDitaCaseStudy";
 import { FinovaCaseStudy } from "./components/case-study/FinovaCaseStudy";
 import { UniversalCaseStudy } from "./components/case-study/UniversalCaseStudy";
 import { InteractiveCanvasProvider } from "./components/canvas/InteractiveCanvasProvider";
-import { SplashScreen } from "./components/canvas/SplashScreen";
 import { AnalyticsDashboard } from "./components/dashboard/AnalyticsDashboard";
-import { trackEmailClick, trackCaseStudyOpen, trackPageView } from "./lib/analytics";
+import { trackCaseStudyOpen, trackPageView } from "./lib/analytics";
 
 export const App: React.FC = () => {
-  const [showSplash, setShowSplash] = useState<boolean>(true);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [activeCaseStudyId, setActiveCaseStudyId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -44,11 +42,10 @@ export const App: React.FC = () => {
     trackPageView(window.location.pathname + window.location.hash);
   }, []);
 
-  // Sync hash routing for all projects (e.g. #paisapop, #mobius-canvas, #unified-canvas, #lucio, #cms, #finova, #dashboard, etc.)
+  // Sync hash routing for all projects
   React.useEffect(() => {
     const handleHashChange = () => {
       trackPageView(window.location.pathname + window.location.hash);
-      // Check dashboard
       if (
         window.location.pathname.startsWith("/dashboard") ||
         window.location.hash.toLowerCase() === "#dashboard" ||
@@ -98,89 +95,56 @@ export const App: React.FC = () => {
         window.location.hash.toLowerCase() === "#finova" ||
         window.location.hash.toLowerCase() === "#finova-payments" ||
         window.location.hash.toLowerCase() === "#enterprise-payments" ||
-        window.location.hash.toLowerCase() === "#payments" ||
-        window.location.hash.toLowerCase() === "#approval"
+        window.location.hash.toLowerCase() === "#payments"
       ) {
         setActiveCaseStudyId("finova");
-        trackCaseStudyOpen("finova", "Finova Enterprise Payments");
+        trackCaseStudyOpen("finova", "FinovaERP Enterprise Payments");
+      } else {
+        setActiveCaseStudyId(null);
       }
     };
+
     handleHashChange();
     window.addEventListener("hashchange", handleHashChange);
-    window.addEventListener("popstate", handleHashChange);
-    return () => {
-      window.removeEventListener("hashchange", handleHashChange);
-      window.removeEventListener("popstate", handleHashChange);
-    };
+    return () => window.removeEventListener("hashchange", handleHashChange);
   }, []);
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText("Yash.ramdas2998@gmail.com");
-    trackEmailClick();
-    setToastMessage("Email copied to clipboard: Yash.ramdas2998@gmail.com");
-    setTimeout(() => setToastMessage(null), 3500);
-  };
-
-  const handleScrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const lastProjectRef = useRef<string | null>(null);
-
   const handleInspectProject = (project: Project) => {
-    lastProjectRef.current = project.id;
+    window.location.hash = `#${project.id}`;
     setActiveCaseStudyId(project.id);
     trackCaseStudyOpen(project.id, project.title);
-    window.location.hash = project.id;
   };
 
   const handleCloseCaseStudy = () => {
-    const targetId = activeCaseStudyId || lastProjectRef.current;
     setActiveCaseStudyId(null);
-    window.history.pushState(null, "", window.location.pathname);
-
-    // Instantly jump directly focused to THAT SPECIFIC PROJECT CARD (zero scroll sweep)
-    requestAnimationFrame(() => {
-      if (targetId) {
-        const cardEl =
-          document.getElementById(`project-${targetId}`) ||
-          document.getElementById(targetId) ||
-          (targetId === "paisapop" ? document.getElementById("project-paisapop") : null) ||
-          (targetId === "finova" ? document.getElementById("project-finova") : null) ||
-          (targetId === "lucio-legal" || targetId === "lucio" ? document.getElementById("project-lucio-legal") : null) ||
-          (targetId === "mobius-canvas" || targetId === "canvas" || targetId === "unified-canvas" ? document.getElementById("project-mobius-canvas") : null) ||
-          (targetId === "cms-dita" || targetId === "cms" ? document.getElementById("project-cms-dita") : null);
-
-        if (cardEl) {
-          cardEl.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "center" });
-          return;
-        }
-      }
-
-      const workEl = document.getElementById("work") || document.getElementById("projects");
-      if (workEl) {
-        workEl.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "start" });
-      } else {
-        window.scrollTo({ top: window.innerHeight * 2.2, behavior: "instant" as ScrollBehavior });
-      }
-    });
+    setSelectedProject(null);
+    window.history.pushState("", document.title, window.location.pathname);
   };
 
+  const handleCopyEmail = () => {
+    navigator.clipboard.writeText("Yash.ramdas2998@gmail.com");
+    setToastMessage("Copied email: Yash.ramdas2998@gmail.com 📋");
+  };
+
+  const handleScrollToSection = (sectionId: string) => {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  const currentProject = projects.find((p) => p.id === activeCaseStudyId);
+
+  // Render Analytics Dashboard View
   if (isDashboardView) {
     return (
-      <AnalyticsDashboard
-        onBackToPortfolio={() => {
-          setIsDashboardView(false);
-          window.history.pushState(null, "", "/");
-        }}
-      />
+      <InteractiveCanvasProvider>
+        <AnalyticsDashboard onBackToPortfolio={() => setIsDashboardView(false)} />
+      </InteractiveCanvasProvider>
     );
   }
 
-  // Find active project data
-  const currentProject = projects.find((p) => p.id === activeCaseStudyId) || projects[0];
-
+  // Render Full Dedicated Case Study Views
   if (activeCaseStudyId === "paisapop") {
     return (
       <InteractiveCanvasProvider>
@@ -189,12 +153,7 @@ export const App: React.FC = () => {
     );
   }
 
-  if (
-    activeCaseStudyId === "paisapop-v2" ||
-    activeCaseStudyId === "mobius-canvas" ||
-    activeCaseStudyId === "unified-canvas" ||
-    activeCaseStudyId === "canvas"
-  ) {
+  if (activeCaseStudyId === "mobius-canvas") {
     return (
       <InteractiveCanvasProvider>
         <UnifiedCanvasCaseStudy onBack={handleCloseCaseStudy} />
@@ -202,7 +161,7 @@ export const App: React.FC = () => {
     );
   }
 
-  if (activeCaseStudyId === "lucio-legal" || activeCaseStudyId === "lucio") {
+  if (activeCaseStudyId === "lucio-legal") {
     return (
       <InteractiveCanvasProvider>
         <LucioCaseStudy onBack={handleCloseCaseStudy} />
@@ -210,12 +169,7 @@ export const App: React.FC = () => {
     );
   }
 
-  if (
-    activeCaseStudyId === "cms-dita" ||
-    activeCaseStudyId === "cms" ||
-    activeCaseStudyId === "dita" ||
-    activeCaseStudyId === "ved"
-  ) {
+  if (activeCaseStudyId === "cms-dita") {
     return (
       <InteractiveCanvasProvider>
         <CmsDitaCaseStudy onBack={handleCloseCaseStudy} />
@@ -223,13 +177,7 @@ export const App: React.FC = () => {
     );
   }
 
-  if (
-    activeCaseStudyId === "finova" ||
-    activeCaseStudyId === "finova-payments" ||
-    activeCaseStudyId === "enterprise-payments" ||
-    activeCaseStudyId === "payments" ||
-    activeCaseStudyId === "approval"
-  ) {
+  if (activeCaseStudyId === "finova") {
     return (
       <InteractiveCanvasProvider>
         <FinovaCaseStudy onBack={handleCloseCaseStudy} />
@@ -247,7 +195,6 @@ export const App: React.FC = () => {
 
   return (
     <InteractiveCanvasProvider>
-      {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
       <div className="relative min-h-screen bg-white text-[#0F172A] font-sans">
         {/* 1. Dynamic Water-Touch Cursor-Flow High-Density Figma Dot Grid (14px Spacing) */}
         <GridBackground gridSize={14} />
@@ -255,13 +202,13 @@ export const App: React.FC = () => {
         {/* 2. Precision Section-Aware Custom Cursor & Collaborator Squad */}
         <CustomCursor />
 
-        {/* 3. FigJam Canvas Tools (Select, Doodle, Shapes, Palette Remixer, Hide Option) */}
+        {/* 3. FigJam Canvas Tools */}
         <CanvasPlayground />
 
-        {/* 4. Minimal Single-Font Header with Smooth Scroll-Collapse Animation */}
+        {/* 4. Minimal Single-Font Header */}
         <Header />
 
-        {/* 5. Main Canvas Content (Hero In-Situ Figma Frame Intro) */}
+        {/* 5. Main Canvas Content */}
         <main className="relative z-10 bg-transparent">
           <Hero
             onExploreWork={() => handleScrollToSection("work")}
