@@ -107,11 +107,11 @@ export const ProcessSection: React.FC = () => {
       tools: ["Claude 3.5 Sonnet", "Figma MCP", "Cursor IDE", "React Prototype"],
       visualContent: (
         <div className="relative w-80 h-36 flex items-center justify-center gap-6">
-          <div className="w-24 h-24 rounded-3xl bg-[#EA580C] shadow-xl flex flex-col items-center justify-center text-white -rotate-6">
+          <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-rose-500 to-red-500 shadow-xl flex flex-col items-center justify-center text-white -rotate-6">
             <div className="font-pixel text-2xl font-bold">YR</div>
             <span className="font-mono text-[9px] mt-1 opacity-90">Design Engine</span>
           </div>
-          <div className="w-24 h-24 rounded-3xl bg-[#2563EB] shadow-xl flex flex-col items-center justify-center text-white rotate-6">
+          <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-purple-600 to-indigo-700 shadow-xl flex flex-col items-center justify-center text-white rotate-6">
             <Sparkles size={32} />
             <span className="font-mono text-[9px] mt-1 opacity-90">Claude AI MCP</span>
           </div>
@@ -133,13 +133,13 @@ export const ProcessSection: React.FC = () => {
       tools: ["Figma Variables", "React / TS Tokens", "Storybook", "Linear"],
       visualContent: (
         <div className="relative w-80 h-36 flex items-center justify-center gap-4">
-          <div className="w-18 h-18 p-4 rounded-2xl bg-[#0284C7] shadow-md flex items-center justify-center text-white">
+          <div className="w-18 h-18 p-4 rounded-2xl bg-gradient-to-br from-purple-600 via-pink-500 to-rose-400 shadow-md flex items-center justify-center text-white">
             <Wand2 size={28} />
           </div>
-          <div className="w-18 h-18 p-4 rounded-2xl bg-[#EA580C] shadow-md flex items-center justify-center text-white">
+          <div className="w-18 h-18 p-4 rounded-2xl bg-gradient-to-br from-rose-500 via-orange-500 to-amber-400 shadow-md flex items-center justify-center text-white">
             <span className="font-pixel font-bold text-lg">YR</span>
           </div>
-          <div className="w-18 h-18 p-4 rounded-2xl bg-slate-900 shadow-md flex items-center justify-center text-white">
+          <div className="w-18 h-18 p-4 rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-500 to-cyan-400 shadow-md flex items-center justify-center text-white">
             <Asterisk size={30} />
           </div>
         </div>

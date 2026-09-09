@@ -282,7 +282,7 @@ export const Hero: React.FC<HeroProps> = ({
                   rotate: [-1, -2, -1],
                 }}
                 transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                className="font-handwriting font-bold text-5xl sm:text-7xl lg:text-8xl text-[#2563EB] tracking-normal inline-block relative ml-2"
+                className="font-handwriting font-bold text-5xl sm:text-7xl lg:text-8xl text-[#2563EB] tracking-normal inline-block relative ml-2 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500 bg-clip-text text-transparent"
               >
                 {text2}
               </motion.span>

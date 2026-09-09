@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, Sparkles, Menu, X, Layers, User, Briefcase, MessageSquare, Download, Volume2, VolumeX } from "lucide-react";
+import { ArrowUpRight, Menu, X, Layers, User, Briefcase, MessageSquare, Download, Volume2, VolumeX } from "lucide-react";
 import { trackResumeDownload, trackContactClick } from "../../lib/analytics";
 import { soundManager } from "../../utils/sound";
 
@@ -8,6 +8,7 @@ export const Header: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMuted, setIsMuted] = useState(soundManager.getMuted());
+  const [activeSection, setActiveSection] = useState<string>("");
 
   useEffect(() => {
     const handleScroll = () => {
@@ -18,11 +19,29 @@ export const Header: React.FC = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+
+    const sections = document.querySelectorAll("section[id]");
+    sections.forEach((section) => observer.observe(section));
+
+    return () => observer.disconnect();
+  }, []);
+
   const navLinks = [
-    { label: "Work", href: "#work", icon: Layers, desc: "Selected 0➔1 Case Studies" },
-    { label: "About", href: "#about", icon: User, desc: "Dossier & Craft Philosophy" },
-    { label: "Experience", href: "#experience", icon: Briefcase, desc: "4+ Years Enterprise SaaS" },
-    { label: "Reviews", href: "#testimonials", icon: MessageSquare, desc: "Teammate Testimonials" },
+    { id: "work", label: "Work", href: "#work", icon: Layers, desc: "Selected 0➔1 Case Studies" },
+    { id: "about", label: "About", href: "#about", icon: User, desc: "Dossier & Craft Philosophy" },
+    { id: "experience", label: "Experience", href: "#experience", icon: Briefcase, desc: "4+ Years Enterprise SaaS" },
+    { id: "testimonials", label: "Reviews", href: "#testimonials", icon: MessageSquare, desc: "Teammate Testimonials" },
   ];
 
   const handleNavClick = () => {
@@ -72,42 +91,26 @@ export const Header: React.FC = () => {
 
         {/* Desktop Center Navigation Links */}
         <nav className="hidden md:flex items-center justify-center gap-1 sm:gap-2 font-sans text-xs md:text-sm font-semibold text-slate-600">
-          <a
-            href="#work"
-            onClick={() => soundManager.playClick()}
-            onMouseEnter={() => soundManager.playHover()}
-            className="px-3 py-1.5 rounded-full hover:bg-slate-100/80 hover:text-[#0F172A] transition-all duration-150"
-            data-cursor="link"
-          >
-            Work
-          </a>
-          <a
-            href="#about"
-            onClick={() => soundManager.playClick()}
-            onMouseEnter={() => soundManager.playHover()}
-            className="px-3 py-1.5 rounded-full hover:bg-slate-100/80 hover:text-[#0F172A] transition-all duration-150"
-            data-cursor="link"
-          >
-            About
-          </a>
-          <a
-            href="#experience"
-            onClick={() => soundManager.playClick()}
-            onMouseEnter={() => soundManager.playHover()}
-            className="px-3 py-1.5 rounded-full hover:bg-slate-100/80 hover:text-[#0F172A] transition-all duration-150"
-            data-cursor="link"
-          >
-            Experience
-          </a>
-          <a
-            href="#testimonials"
-            onClick={() => soundManager.playClick()}
-            onMouseEnter={() => soundManager.playHover()}
-            className="px-3 py-1.5 rounded-full hover:bg-slate-100/80 hover:text-[#0F172A] transition-all duration-150"
-            data-cursor="link"
-          >
-            Reviews
-          </a>
+          {navLinks.map((link) => {
+            const isActive = activeSection === link.id;
+            return (
+              <a
+                key={link.id}
+                href={link.href}
+                onClick={() => soundManager.playClick()}
+                onMouseEnter={() => soundManager.playHover()}
+                className={`px-3 py-1.5 rounded-full transition-all duration-150 flex items-center gap-1.5 ${
+                  isActive
+                    ? "bg-slate-100/90 text-[#0F172A] font-bold shadow-2xs"
+                    : "hover:bg-slate-100/80 hover:text-[#0F172A]"
+                }`}
+                data-cursor="link"
+              >
+                {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]" />}
+                <span>{link.label}</span>
+              </a>
+            );
+          })}
         </nav>
 
         {/* Right Anchor: Sound SFX Toggle, Contact & Mobile Hamburger */}
@@ -178,7 +181,7 @@ export const Header: React.FC = () => {
                     className="flex items-center justify-between p-2.5 rounded-2xl hover:bg-slate-50 transition-colors text-left group"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200/70 flex items-center justify-center text-slate-700 group-hover:bg-blue-50 group-hover:text-[#1E40AF] group-hover:border-blue-200 transition-colors">
+                      <div className="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200/70 flex items-center justify-center text-slate-700 group-hover:bg-blue-50 group-hover:text-[#2563EB] group-hover:border-blue-200 transition-colors">
                         <Icon size={14} />
                       </div>
                       <div>

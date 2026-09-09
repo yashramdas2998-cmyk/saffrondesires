@@ -55,7 +55,7 @@ export const StampBadge: React.FC<StampBadgeProps> = ({
         onClick={onClick}
         data-cursor="inspect"
         className={[
-          "px-5 py-2 rounded-[6px] font-sans font-bold text-sm shadow-sm transition-all duration-200 border hover:-translate-y-0.5 hover:shadow-md relative overflow-hidden",
+          "px-5 py-2 rounded-[6px] font-sans font-bold text-sm shadow-sm transition-all duration-200 border-b-2 hover:-translate-y-0.5 hover:shadow-md relative overflow-hidden",
           badgeColors[color],
           selected ? "ring-2 ring-[#121316] ring-offset-2 ring-offset-[#FAF8F5] -translate-y-0.5 shadow-md" : ""
         ].filter(Boolean).join(" ")}
@@ -65,7 +65,7 @@ export const StampBadge: React.FC<StampBadgeProps> = ({
 
       <div
         className={[
-          "w-8 h-8 rounded-[5px] flex items-center justify-center shadow-sm border transition-transform hover:scale-110",
+          "w-8 h-8 rounded-[5px] flex items-center justify-center shadow-sm border-b-2 transition-transform hover:scale-110",
           miniStampColors[color]
         ].filter(Boolean).join(" ")}
       >

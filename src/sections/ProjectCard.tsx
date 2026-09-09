@@ -20,8 +20,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onInsp
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
-  const cardRotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [6, -6]), { stiffness: 300, damping: 25 });
-  const cardRotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-6, 6]), { stiffness: 300, damping: 25 });
+  const cardRotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [3, -3]), { stiffness: 300, damping: 25 });
+  const cardRotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-3, 3]), { stiffness: 300, damping: 25 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     if (!cardRef.current) return;

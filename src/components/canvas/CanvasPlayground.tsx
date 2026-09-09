@@ -461,7 +461,7 @@ export const CanvasPlayground: React.FC = () => {
                   className="absolute -top-12 bg-[#0F172A] text-white px-3.5 py-1.5 rounded-full text-[11px] font-sans font-semibold shadow-2xl border border-slate-700/80 flex items-center gap-2 whitespace-nowrap z-50 pointer-events-auto"
                 >
                   <span className="flex items-center gap-1.5">
-                    <span className="animate-pulse">🎨</span>
+                    <span className="animate-bounce">🎨</span>
                     <span>{FUNNY_DOODLE_QUOTES[doodleQuoteIndex]}</span>
                   </span>
                   <button
@@ -686,7 +686,7 @@ export const CanvasPlayground: React.FC = () => {
                   onMouseLeave={() => setHoveredTool(null)}
                   data-cursor="link"
                   aria-label="Clear Canvas Scribbles"
-                  className="p-2 text-slate-500 hover:text-rose-700 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+                  className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
                 >
                   <Trash2 size={13} />
                 </button>
