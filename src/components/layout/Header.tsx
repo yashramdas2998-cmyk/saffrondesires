@@ -178,7 +178,7 @@ export const Header: React.FC = () => {
                     className="flex items-center justify-between p-2.5 rounded-2xl hover:bg-slate-50 transition-colors text-left group"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200/70 flex items-center justify-center text-slate-700 group-hover:bg-blue-50 group-hover:text-[#2563EB] group-hover:border-blue-200 transition-colors">
+                      <div className="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200/70 flex items-center justify-center text-slate-700 group-hover:bg-blue-50 group-hover:text-[#1E40AF] group-hover:border-blue-200 transition-colors">
                         <Icon size={14} />
                       </div>
                       <div>
