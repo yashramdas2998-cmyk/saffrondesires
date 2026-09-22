@@ -99,8 +99,12 @@ export const App: React.FC = () => {
       ) {
         setActiveCaseStudyId("finova");
         trackCaseStudyOpen("finova", "FinovaERP Enterprise Payments");
+      } else if (window.location.hash.toLowerCase() === "#portfolio" || window.location.hash.toLowerCase() === "#home") {
+        setActiveCaseStudyId("portfolio-home");
       } else {
-        setActiveCaseStudyId(null);
+        // Default to Unified Canvas case study as the primary landing page
+        setActiveCaseStudyId("mobius-canvas");
+        trackCaseStudyOpen("mobius-canvas", "Mobius Unified Canvas");
       }
     };
 
