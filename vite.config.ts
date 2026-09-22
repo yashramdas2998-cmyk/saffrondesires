@@ -18,13 +18,13 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true,
-    allowedHosts: true,
+    allowedHosts: "all",
     cors: true,
   },
   preview: {
     port: 5173,
     host: true,
-    allowedHosts: true,
+    allowedHosts: "all",
     cors: true,
   },
 });
