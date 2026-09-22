@@ -210,13 +210,13 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
 
   // 9-Week Timeline Data
   const timelineWeeks = [
-    { week: "W1–W2", phase: "Shadowing", title: "Live Execution Shadowing", desc: "Sat behind 5 engineers while they ran pipelines live. Observed the reflexive alt-tab to CloudWatch and 400-line terminal scrolls." },
-    { week: "W3", phase: "Interviews", title: "7 User Interviews", desc: "Structured 1-hour interviews asking: 'When do you stop trusting what the canvas is telling you?' Every answer pointed to the second they hit run." },
-    { week: "W4", phase: "Teardown", title: "Competitive Analysis", desc: "Tore down 4 tools (DAG orchestration, notebooks, managed ML services, workflow tools). Identified that none kept users on one surface." },
-    { week: "W5", phase: "Synthesis", title: "Principles & Thesis", desc: "Formulated the 5 grounded constraints and the Zero Alt-Tab thesis: collapsing 4 fragmented tools into one pinned surface." },
-    { week: "W6–W7", phase: "Ideation", title: "The Cockpit Architecture", desc: "Prototyped the pinned 7-tab bottom inspector with automatic brick-selection filtering and pre-run schema validation." },
-    { week: "W8", phase: "Hi-Fi Prototype", title: "12-Screen Interactive Prototype", desc: "Built clickable 12-screen flow with graph-anchored errors, node-level run inspector, and single-brick re-runs." },
-    { week: "W9", phase: "Testing", title: "Deliberate Failure Testing", desc: "Tested with 7 users given deliberate pipeline errors. Achieved 0 external alt-tabs and 28% faster diagnosis." },
+    { week: "W1–W2", phase: "Observation", title: "Workflow Observation", desc: "Mapped the existing pipeline lifecycle across node creation, Elyra, execution and debugging." },
+    { week: "W3", phase: "Walkthroughs", title: "Developer Walkthroughs", desc: "Worked with developers to understand how node YAML, Python logic, ports and execution metadata were structured." },
+    { week: "W4", phase: "Teardown", title: "Tool Teardown", desc: "Compared how the existing tooling handled authoring, execution, logs, artifacts and iteration." },
+    { week: "W5", phase: "Synthesis", title: "Synthesis", desc: "Separated problems into three groups: Create → Iterate → Run" },
+    { week: "W6–W7", phase: "Design", title: "Interaction Design", desc: "Explored structured node creation, code editing, versioning, validation and runtime inspection." },
+    { week: "W8", phase: "Prototype", title: "Hi-Fi Prototype", desc: "Connected node creation, canvas configuration and execution into one end-to-end experience." },
+    { week: "W9", phase: "Testing", title: "Testing", desc: "Tested whether users could build, run and diagnose a pipeline without reconstructing context across separate tools." },
   ];
 
   // 14 Comprehensive Production Screens Data
@@ -407,20 +407,20 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
 
   // 14 UX States Data
   const uxStates = [
-    { id: "empty-canvas", cat: "config", title: "EMPTY_CANVAS", dot: "bg-slate-400", desc: "No bricks. Prompt to open library or use a template. Cockpit hidden." },
-    { id: "no-bricks-found", cat: "config", title: "NO_BRICKS_FOUND", dot: "bg-slate-400", desc: "Library search empty. Soft filter suggestion, not a dead end." },
-    { id: "config-incomplete", cat: "config", title: "CONFIG_INCOMPLETE", dot: "bg-amber-500", desc: "Missing ports or config. Warning on brick. Side panel highlights gaps." },
-    { id: "pipeline-ready", cat: "config", title: "PIPELINE_READY", dot: "bg-emerald-500", desc: "All bricks configured, connections valid. Run button becomes primary." },
-    { id: "running", cat: "runtime", title: "RUNNING_STREAM", dot: "bg-blue-500", desc: "Live brick status. Cockpit streaming. Bricks locked from editing." },
-    { id: "partial-success", cat: "runtime", title: "PARTIAL_SUCCESS", dot: "bg-amber-500", desc: "Some done, some failed. Downstream marked skipped. Errors auto-selects first failure." },
-    { id: "failed-run", cat: "error", title: "FAILED_RUN_ANCHOR", dot: "bg-red-500", desc: "Failed brick red, auto-selected. Cockpit opens to Errors. Re-run brick is primary." },
-    { id: "no-files-gen", cat: "runtime", title: "NO_FILES_GENERATED", dot: "bg-slate-400", desc: "Brick completed, no output. Explanatory empty state — may be expected." },
-    { id: "logs-loading", cat: "runtime", title: "LOGS_STREAM_CONNECTING", dot: "bg-blue-400", desc: "Stream connecting. Skeleton lines, tab structure visible. No spinner-as-content." },
-    { id: "permission-restricted", cat: "error", title: "PERMISSION_RESTRICTED", dot: "bg-purple-500", desc: "No access to code/artifacts. Permission notice with request-access action." },
-    { id: "version-conflict", cat: "config", title: "VERSION_CONFLICT", dot: "bg-amber-500", desc: "Brick updated since last edit. Update or pin to current version." },
-    { id: "run-cancelled", cat: "runtime", title: "RUN_CANCELLED", dot: "bg-slate-500", desc: "Last completed state preserved. Resume from last success." },
-    { id: "run-completed", cat: "runtime", title: "RUN_COMPLETED_SUCCESS", dot: "bg-emerald-500", desc: "All green. Overview tab with summary. Run History for comparison." },
-    { id: "compare-previous", cat: "runtime", title: "COMPARE_PREVIOUS_RUN", dot: "bg-blue-500", desc: "Node inspector action. Opens a side-by-side diff of metrics, inputs, and outputs across two runs." },
+    { id: "empty-canvas", cat: "config", title: "EMPTY_CANVAS", dot: "bg-slate-400", desc: "No nodes yet. Direct users toward the component library or node creation." },
+    { id: "node-draft", cat: "config", title: "NODE_DRAFT", dot: "bg-amber-400", desc: "Metadata exists but logic or required inputs are incomplete." },
+    { id: "config-incomplete", cat: "config", title: "CONFIG_INCOMPLETE", dot: "bg-amber-500", desc: "Required configuration is missing. Highlight the exact field or port." },
+    { id: "version-available", cat: "config", title: "VERSION_AVAILABLE", dot: "bg-blue-400", desc: "A newer or previous node version exists. Make the active version explicit." },
+    { id: "version-conflict", cat: "config", title: "VERSION_CONFLICT", dot: "bg-amber-500", desc: "The pipeline references a different version than the one currently being edited." },
+    { id: "pipeline-ready", cat: "config", title: "PIPELINE_READY", dot: "bg-emerald-500", desc: "Connections and required configuration pass validation." },
+    { id: "running", cat: "runtime", title: "RUNNING_STREAM", dot: "bg-blue-500", desc: "Node-level status updates while editing is locked." },
+    { id: "partial-success", cat: "runtime", title: "PARTIAL_SUCCESS", dot: "bg-amber-500", desc: "Completed, failed and skipped branches remain visually distinct." },
+    { id: "failed-run", cat: "error", title: "FAILED_RUN_ANCHOR", dot: "bg-red-500", desc: "The failed node is selected and its error context is immediately available." },
+    { id: "logs-loading", cat: "runtime", title: "LOGS_STREAM_CONNECTING", dot: "bg-blue-400", desc: "Preserve layout while runtime telemetry connects." },
+    { id: "permission-restricted", cat: "error", title: "PERMISSION_RESTRICTED", dot: "bg-purple-500", desc: "Explain why protected code, artifacts or actions are unavailable." },
+    { id: "run-cancelled", cat: "runtime", title: "RUN_CANCELLED", dot: "bg-slate-500", desc: "Preserve the last valid execution state." },
+    { id: "run-completed", cat: "runtime", title: "RUN_COMPLETED_SUCCESS", dot: "bg-emerald-500", desc: "Summarise the run and make comparison/history available." },
+    { id: "compare-previous", cat: "runtime", title: "COMPARE_PREVIOUS_RUN", dot: "bg-blue-500", desc: "Inspect differences between versions or previous executions." },
   ];
 
   const filteredUXStates = uxStates.filter((s) =>
@@ -755,7 +755,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
           onScroll={handleRightPaneScroll}
           className="flex-1 h-full overflow-y-auto px-6 sm:px-12 lg:px-16 py-10 space-y-32 scroll-smooth"
         >
-          {/* ─── 01. COVER & RIGHT-SIDE HERO THUMBNAIL ─── */}
+          {/* ─── 01. COVER & HERO ─── */}
           <motion.section
             id="cover"
             variants={fadeUpVariant}
@@ -771,42 +771,39 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                   <Sparkles size={12} className="text-[#2563EB]" />
                   <span>ML TOOLING // 9-WEEK SPRINT</span>
                 </span>
-                <span className="text-slate-400">· SENIOR PRODUCT DESIGNER · UNIFIED CANVAS</span>
+                <span className="text-slate-400">· PRODUCT DESIGNER · UNIFIED CANVAS</span>
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.06]">
-                ML Pipeline Execution &amp; Inspection
+                Building, Versioning &amp; Debugging ML Pipelines in One Workspace
               </h1>
 
+              <p className="text-sm font-medium text-slate-600 font-sans leading-relaxed">
+                From manually defining nodes in YAML, building workflows in Elyra and monitoring runs in Kubeflow — to one continuous ML pipeline workflow.
+              </p>
+
               <p className="text-xs font-mono text-slate-400">
-                Collaborators: PM · ML Eng · Frontend Eng · Backend Eng · Cover Hero: CoverHero.jpg
+                Collaborators: PM · ML Eng · Frontend Eng · Backend Eng · Product Designer
               </p>
             </div>
 
-            {/* ─── HERO ORIGINAL PRODUCTION SCREEN (CLEAN OPEN EDITORIAL PRESENTATION) ─── */}
+            {/* ─── HERO ORIGINAL PRODUCTION SCREEN ─── */}
             <div className="relative pt-2 space-y-2">
               <div className="relative overflow-hidden rounded-2xl shadow-xl">
                 <img
                   src="/images/case-study/unified-canvas/hero_thumbnail.jpg"
-                  alt="Original Unified Canvas Production Screen with Browser UI"
+                  alt="Unified Canvas ML Pipeline Workspace"
                   className="w-full h-auto object-cover"
                 />
               </div>
 
               <div className="flex items-center justify-between font-mono text-[11px] text-slate-500 pt-1 border-b border-slate-100 pb-2">
                 <span className="font-bold text-slate-900">PRODUCTION CANVAS // AROUND v2.10</span>
-                <span className="text-blue-600 font-bold">0 ALT-TABS · 18m ➔ 2m DIAGNOSIS</span>
+                <span className="text-blue-600 font-bold">ONE CONTINUOUS ML PIPELINE WORKFLOW</span>
               </div>
             </div>
 
-            {/* Editorial Opening Statement */}
-            <div className="border-l-4 border-[#2563EB] pl-6 py-2 space-y-2">
-              <p className="text-xl sm:text-2xl font-serif text-slate-900 leading-relaxed italic">
-                &ldquo;What happens the second someone hits run — and everything that used to send them scrambling across four tools.&rdquo;
-              </p>
-            </div>
-
-            {/* ─── FIGMA PROTOTYPE & FIGJAM DUAL CTA BAR ─── */}
+            {/* Figma Prototype Buttons */}
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <a
                 href="https://www.figma.com"
@@ -851,33 +848,39 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
             </div>
 
             <p className="text-slate-600 font-sans leading-relaxed text-sm sm:text-base">
-              Unified Canvas is a visual workspace where AI/ML teams build automation workflows. It hides several different engines behind one interface — business processes, data pipelines, ML pipelines, and LLM agent flows all live on the same canvas.
+              Mobius was building a common workspace for creating and running enterprise workflows across multiple orchestration engines. Unified Canvas gave builders one visual environment instead of requiring a different interaction model for every underlying engine.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-2">
               <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-2">
-                <span className="font-mono text-xs font-bold text-slate-400 uppercase">Unified Canvas Scope</span>
+                <span className="font-mono text-xs font-bold text-slate-400 uppercase">Supported Engines</span>
                 <div className="space-y-1.5 font-mono text-xs">
-                  <div className="text-slate-500">▪ BPMN (Business Process Model &amp; Notation)</div>
-                  <div className="text-slate-500">▪ ETL (Extract, Transform, Load Jobs)</div>
+                  <div className="text-slate-500">▪ BPMN business workflows</div>
+                  <div className="text-slate-500">▪ ETL pipelines</div>
                   <div className="text-[#2563EB] font-bold flex items-center justify-between">
-                    <span>▪ ML Pipelines</span>
+                    <span>▪ ML pipelines</span>
                     <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px]">THIS CASE STUDY</span>
                   </div>
-                  <div className="text-slate-500">▪ LLM &amp; Autonomous Agents</div>
+                  <div className="text-slate-500">▪ LLM and agent workflows</div>
                 </div>
               </div>
 
               <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-2">
                 <span className="font-mono text-xs font-bold text-slate-400 uppercase">Core Focus</span>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  This case study follows just one of those engines. It covers the <strong>ML pipeline execution and inspection</strong> workflow — building a pipeline out of ML components, running it, and figuring out what happened when things went wrong. Everything else stays out of frame.
+                <p className="text-xs text-slate-600 leading-relaxed font-sans">
+                  This case study follows the <strong>ML pipeline lifecycle</strong>. My focus was on how an ML engineer:
+                </p>
+                <div className="p-2.5 rounded-lg bg-slate-50 font-mono text-[11px] text-blue-700 font-bold border border-slate-200/60 leading-normal">
+                  creates a reusable node → configures inputs/outputs → writes logic → versions it → builds a pipeline → runs it → understands what happened
+                </div>
+                <p className="text-xs text-slate-500 leading-relaxed font-sans italic">
+                  The biggest problem wasn't one bad screen. It was that this lifecycle was fragmented across different tools and different representations of the same system.
                 </p>
               </div>
             </div>
           </motion.section>
 
-          {/* ─── 03. HOW I FOUND THE PROBLEM — WATCHING THEM PANIC ─── */}
+          {/* ─── 03. USER DISCOVERY ─── */}
           <motion.section
             id="current-journey"
             variants={fadeUpVariant}
@@ -891,53 +894,90 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 03 // USER DISCOVERY
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                I Watched Them Build Calmly, Then Panic
+                I Followed the Pipeline, Not Just the Canvas
               </h2>
             </div>
 
-            <div className="border-l-4 border-slate-900 pl-6 py-2 space-y-2">
-              <p className="text-lg font-serif text-slate-800 italic">
-                &ldquo;I sat behind five engineers and data scientists while they ran pipelines live. My only rule for them: don't change anything, just talk out loud. Same thing every time. They'd build on the canvas, totally locked in — dragging bricks, wiring ports, naming things carefully. Then they'd hit run, and the calm broke.&rdquo;
-              </p>
+            <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-sans">
+              I started by understanding how ML engineers were actually creating and running pipelines. The workflow looked roughly like this:
+            </p>
+
+            {/* Workflow step sequence */}
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 font-mono text-xs space-y-2 text-slate-800">
+              <div className="flex items-center gap-2">
+                <span className="px-2 py-0.5 bg-slate-900 text-white rounded font-bold">1</span>
+                <span>Define the node in YAML + Python</span>
+              </div>
+              <div className="text-slate-400 pl-4">↓</div>
+              <div className="flex items-center gap-2">
+                <span className="px-2 py-0.5 bg-slate-900 text-white rounded font-bold">2</span>
+                <span>Add it to a visual workflow in Elyra</span>
+              </div>
+              <div className="text-slate-400 pl-4">↓</div>
+              <div className="flex items-center gap-2">
+                <span className="px-2 py-0.5 bg-slate-900 text-white rounded font-bold">3</span>
+                <span>Run the pipeline</span>
+              </div>
+              <div className="text-slate-400 pl-4">↓</div>
+              <div className="flex items-center gap-2">
+                <span className="px-2 py-0.5 bg-slate-900 text-white rounded font-bold">4</span>
+                <span>Move to Kubeflow to inspect execution</span>
+              </div>
+              <div className="text-slate-400 pl-4">↓</div>
+              <div className="flex items-center gap-2">
+                <span className="px-2 py-0.5 bg-slate-900 text-white rounded font-bold">5</span>
+                <span>Open logs or other tools when something failed</span>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-2">
-              <div className="border-l-2 border-slate-300 pl-4 py-1 space-y-2">
-                <span className="font-mono text-xs font-bold text-slate-900 uppercase">What I Saw</span>
-                <ul className="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
-                  <li>The alt-tab came <strong>before they even thought about it</strong></li>
-                  <li>CloudWatch bookmarked: <em>&ldquo;I end up here every time&rdquo;</em></li>
-                  <li>400 lines of terminal — couldn't tell which step she was reading</li>
-                  <li>Errors orphaned in a terminal, no link back to the brick</li>
-                </ul>
+            <p className="text-xs font-mono text-slate-500 uppercase font-bold tracking-wider pt-2">
+              The more I followed the workflow, the more I noticed three different problems:
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-2">
+                <span className="font-mono text-xs font-bold text-slate-900 block border-b border-slate-100 pb-1">
+                  01 — Node creation was unnecessarily repetitive
+                </span>
+                <p className="text-xs text-slate-600 leading-relaxed font-sans">
+                  Every node contained YAML metadata (name, category, description, inputs/outputs, config, version) and Python logic. Both were being treated as code even though only one actually required programming.
+                </p>
               </div>
 
-              <div className="border-l-2 border-[#2563EB] pl-4 py-1 space-y-2">
-                <span className="font-mono text-xs font-bold text-[#2563EB] uppercase">What It Meant</span>
-                <ul className="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
-                  <li>Building wasn't broken — <strong>execution</strong> was broken</li>
-                  <li>The canvas went quiet the second they needed it most</li>
-                  <li>Trust wasn't lost during design — it was lost at <em>run</em></li>
-                  <li>Sent me into 7 structured interviews + teardown</li>
-                </ul>
+              <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-2">
+                <span className="font-mono text-xs font-bold text-slate-900 block border-b border-slate-100 pb-1">
+                  02 — Experimentation created duplicate nodes
+                </span>
+                <p className="text-xs text-slate-600 leading-relaxed font-sans">
+                  ML work is iterative. Engineers constantly modify components while testing different approaches. But editing an existing component effectively created another node instead of another version of the same object.
+                </p>
+              </div>
+
+              <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-2">
+                <span className="font-mono text-xs font-bold text-slate-900 block border-b border-slate-100 pb-1">
+                  03 — The canvas stopped being useful at Run
+                </span>
+                <p className="text-xs text-slate-600 leading-relaxed font-sans">
+                  Building happened visually. Execution didn't. Once users ran the pipeline, they moved into Kubeflow, logs and other tooling. The spatial context they had while building disappeared.
+                </p>
               </div>
             </div>
 
-            {/* The Golden Interview Question */}
-            <div className="border-l-4 border-[#2563EB] pl-6 py-3 space-y-1.5">
-              <span className="font-mono text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
-                THE QUESTION ASKED IN EVERY INTERVIEW
+            {/* Shift framing callout */}
+            <div className="border-l-4 border-[#2563EB] pl-6 py-3 space-y-1 bg-blue-50/50 rounded-r-2xl">
+              <span className="font-mono text-[10px] text-blue-700 font-bold uppercase tracking-wider block">
+                THE SHIFT IN QUESTION
               </span>
-              <p className="text-base sm:text-lg font-serif italic text-slate-900">
-                &ldquo;When do you stop trusting what the canvas is telling you?&rdquo;
+              <p className="text-sm font-mono text-slate-500 line-through">
+                It wasn't: "How do I design a better canvas?"
               </p>
-              <p className="text-xs text-slate-500 font-mono">
-                Asked in every interview after the third shadowing session. Every single answer pointed to the exact same moment: the second they hit run.
+              <p className="text-base sm:text-lg font-serif italic font-bold text-slate-900">
+                It became: "How do I preserve the engineer's context through the entire pipeline lifecycle?"
               </p>
             </div>
           </motion.section>
 
-          {/* ─── 04. THE THESIS & 6 STATS (VISUAL DATA VIZ) ─── */}
+          {/* ─── 04. THE EVIDENCE & DATA VIZ ─── */}
           <motion.section
             id="the-numbers"
             variants={fadeUpVariant}
@@ -951,71 +991,56 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 04 // THE EVIDENCE &amp; DATA VIZ
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Quantified Incident Bottlenecks &amp; Diagnostic Time
+                Three Breaks in One Workflow
               </h2>
             </div>
 
-            {/* Editorial Thesis Statement - Clean & Open */}
-            <div className="border-l-2 border-[#2563EB] pl-5 py-1 space-y-1">
+            <div className="border-l-2 border-[#2563EB] pl-5 py-1">
               <p className="text-sm sm:text-base text-slate-800 leading-relaxed font-medium">
-                Users could build ML pipelines visually without friction. But the instant they ran one, the experience shattered across four or more tools. Errors were orphaned from the bricks that caused them.
+                The research pointed to three points where the system was making engineers do work the product could handle for them.
               </p>
             </div>
 
-            {/* ─── VISUAL DATA VIZ COMPARISON BARS ─── */}
-            <div className="space-y-6 pt-2">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="font-bold text-slate-700">First-Failure Diagnosis Latency</span>
-                  <span className="text-emerald-600 font-bold">89% Latency Reduction</span>
-                </div>
-
-                {/* Comparative Visual Bars */}
-                <div className="space-y-2">
-                  <div className="space-y-1">
-                    <div className="flex justify-between text-[11px] font-mono text-slate-500">
-                      <span>Before (4 Tools: Terminal + CloudWatch + S3 + MLflow)</span>
-                      <span className="font-bold text-red-600">18.0 min</span>
-                    </div>
-                    <div className="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
-                      <div className="bg-red-500 h-full rounded-full w-full animate-pulse" />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <div className="flex justify-between text-[11px] font-mono text-slate-500">
-                      <span>After (Unified Spatial Cockpit)</span>
-                      <span className="font-bold text-[#2563EB]">2.1 min (0 Alt-Tabs)</span>
-                    </div>
-                    <div className="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
-                      <div className="bg-[#2563EB] h-full rounded-full w-[12%]" />
-                    </div>
-                  </div>
-                </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+              <div className="border-l-2 border-slate-300 pl-4 py-1 space-y-1">
+                <span className="font-mono text-xs font-bold text-slate-900 block uppercase">YAML + Python</span>
+                <p className="text-xs text-slate-800 font-bold">Two different responsibilities treated as one coding task</p>
+                <p className="text-xs text-slate-500">Predictable metadata and actual program logic were authored the same way.</p>
               </div>
 
-              {/* 6 Stats Open Metric Columns */}
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-6 pt-4 border-t border-slate-100">
-                {[
-                  { stat: "68%", label: "Switched Tools 4+ Times", sub: "During a single pipeline execution run" },
-                  { stat: "42%", label: "Time Spent Locating", sub: "Searching for info — not reading or diagnosing it" },
-                  { stat: "5/7", label: "Failed Brick ID", sub: "Couldn't tell which brick caused a failure" },
-                  { stat: "18 min", label: "Average Diagnosis Time", sub: "Time spent to diagnose a failed first run" },
-                  { stat: "61%", label: "Prioritized Visibility", sub: "Valued visibility more than new brick types" },
-                  { stat: "0", label: "Alt-Tabs in Testing", sub: "Zero external tools required in prototype testing" },
-                ].map((s, i) => (
-                  <div key={i} className="space-y-1 border-l-2 border-slate-200 pl-3 py-1">
-                    <div className="text-3xl font-black font-mono tracking-tight text-slate-900">{s.stat}</div>
-                    <div className="text-xs font-bold text-slate-800">{s.label}</div>
-                    <div className="text-[11px] text-slate-500 leading-tight">{s.sub}</div>
-                  </div>
-                ))}
+              <div className="border-l-2 border-slate-300 pl-4 py-1 space-y-1">
+                <span className="font-mono text-xs font-bold text-slate-900 block uppercase">Repeated Node Creation</span>
+                <p className="text-xs text-slate-800 font-bold">Iteration had no clear version model</p>
+                <p className="text-xs text-slate-500">Changing a component produced another node instead of preserving evolution.</p>
+              </div>
+
+              <div className="border-l-2 border-[#2563EB] pl-4 py-1 space-y-1">
+                <span className="font-mono text-xs font-bold text-[#2563EB] block uppercase">4+ Tool Context</span>
+                <p className="text-xs text-slate-800 font-bold">Execution broke away from authoring</p>
+                <p className="text-xs text-slate-500">Built visually but required separate environments to understand runtime.</p>
               </div>
             </div>
 
-            <p className="text-xs font-serif text-slate-600 italic border-l-2 border-slate-200 pl-4 py-1">
-              &ldquo;The 61% stuck with me. More than half would have traded new features for simply being able to see what their pipeline was doing. That told me I wasn't solving a feature gap — I was solving a trust gap.&rdquo;
-            </p>
+            {/* Metrics display */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 border-t border-slate-100">
+              <div className="border-l-2 border-slate-200 pl-3 py-1 space-y-1">
+                <div className="text-3xl font-black font-mono tracking-tight text-slate-900">5 / 7</div>
+                <div className="text-xs font-bold text-slate-800">Could Not Identify Failing Brick</div>
+                <div className="text-[11px] text-slate-500 leading-tight">Execution errors were disconnected from the visual component responsible.</div>
+              </div>
+
+              <div className="border-l-2 border-slate-200 pl-3 py-1 space-y-1">
+                <div className="text-3xl font-black font-mono tracking-tight text-emerald-600">0</div>
+                <div className="text-xs font-bold text-slate-800">External Log Switches</div>
+                <div className="text-[11px] text-slate-500 leading-tight">Participants inspected tested failure scenario without leaving workspace.</div>
+              </div>
+
+              <div className="border-l-2 border-blue-500 pl-3 py-1 space-y-1">
+                <div className="text-lg font-black font-mono tracking-tight text-blue-600">Continuous Model</div>
+                <div className="text-xs font-bold text-slate-800">One Continuous Mental Model</div>
+                <div className="text-[11px] text-slate-500 leading-tight">Make config, logic, versioning and runtime feel like states of the same system.</div>
+              </div>
+            </div>
           </motion.section>
 
           {/* ─── 05. 9-WEEK TIMELINE TRACK ─── */}
@@ -1032,7 +1057,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 05 // 9-WEEK TIMELINE TRACK
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                An Iterative Research &amp; Prototyping Loop
+                From Code Anatomy to Runtime Testing
               </h2>
             </div>
 
@@ -1078,34 +1103,30 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 06 // COMPETITIVE TEARDOWNS
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                The 4-Tool Competitive Breakdown
+                What Each Tool Did Well — and Where the Workflow Broke
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
               {[
-                { name: "Tool A — Orchestration UI", borrowed: "DAG graph clarity", avoided: "Graph/logs split (logs completely separate)", desc: "Great pipeline graph. But logs live completely separate with no link back to the node." },
-                { name: "Tool B — Notebook Platform", borrowed: "Output near source", avoided: "Linear cell metaphor", desc: "Output under cells works for linear flows. Breaks completely on branching pipelines." },
-                { name: "Tool C — Managed Pipeline Service", borrowed: "Run-history depth", avoided: "No live error-to-node link", desc: "Strong run history, diffable. But no live link between a failed node and its runtime error." },
-                { name: "Tool D — General Workflow Tool", borrowed: "Ambient status badges", avoided: "Too shallow for ML artifacts", desc: "Elegant status dots. Could tell you a node succeeded, but not what it produced or cost." },
+                { name: "Elyra", desc: "Strong visual pipeline authoring. But node creation still depended heavily on manually defined components, and execution moved users away from the authoring experience.", kept: "visual DAG mental model", changed: "authoring and execution no longer behave like separate products" },
+                { name: "Kubeflow", desc: "Strong pipeline execution and runtime visibility. But users had to relocate the same pipeline inside another system after building it.", kept: "execution depth", changed: "runtime information is connected back to the canvas" },
+                { name: "MLflow / Artifact Tools", desc: "Useful run, artifact and experiment information. But that information was organised around runs and artifacts rather than the node the user was currently working with.", kept: "history and artifact inspection", changed: "selected-node context follows the user" },
+                { name: "Logs / Terminal", desc: "Maximum technical detail. Minimum spatial context. A stack trace could explain what failed without making it obvious where that failure lived in the pipeline.", kept: "technical depth", changed: "errors remain attached to their source node" },
               ].map((t, idx) => (
-                <div key={idx} className="border-l-2 border-slate-200 pl-4 py-1 space-y-2">
+                <div key={idx} className="border-l-2 border-slate-200 pl-4 py-1 space-y-2 bg-slate-50/50 p-3 rounded-r-xl">
                   <span className="font-mono text-xs font-bold text-slate-900 uppercase block">{t.name}</span>
                   <p className="text-xs text-slate-600 leading-relaxed font-sans">{t.desc}</p>
                   <div className="space-y-1 font-mono text-[11px] pt-1">
-                    <div className="text-slate-700">✓ <strong>Borrowed:</strong> {t.borrowed}</div>
-                    <div className="text-slate-500">✗ <strong>Avoided:</strong> {t.avoided}</div>
+                    <div className="text-slate-800 font-bold">✓ <strong>Kept:</strong> {t.kept}</div>
+                    <div className="text-blue-600 font-bold">⚡ <strong>Changed:</strong> {t.changed}</div>
                   </div>
                 </div>
               ))}
             </div>
-
-            <div className="border-l-4 border-slate-900 pl-6 py-2 text-slate-800 font-serif italic text-sm">
-              &ldquo;Nobody had made execution feel like a natural extension of the same canvas you build in. That gap became the brief.&rdquo;
-            </div>
           </motion.section>
 
-          {/* ─── 08. THE INSIGHT ─── */}
+          {/* ─── 07. THE CORE INSIGHT ─── */}
           <motion.section
             id="insights"
             variants={fadeUpVariant}
@@ -1119,17 +1140,25 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 07 // THE CORE INSIGHT
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                The Core Insight
+                Engineers Thought in Components and Pipelines. The Tooling Made Them Think in Files, Copies and Run IDs.
               </h2>
             </div>
 
             <div className="p-6 sm:p-8 rounded-3xl bg-slate-900 text-white space-y-4 shadow-lg">
-              <p className="text-xl sm:text-2xl font-serif italic text-slate-100 leading-relaxed">
-                &ldquo;Users weren't only trying to build pipelines. They were trying to <span className="text-blue-400 font-bold underline">trust what happened after they ran one.</span>&rdquo;
+              <p className="text-base sm:text-lg font-sans text-slate-300 leading-relaxed">
+                The pipeline already had a clear conceptual model: <strong className="text-white">Node → connection → pipeline → run → result</strong>. But the tooling kept breaking that model:
               </p>
-              <p className="text-xs text-slate-400 font-mono leading-relaxed">
-                Shadowing showed context lost at run. The competitive read showed every tool fragmenting logs, files, metrics, and errors. This single realization collapsed both into one clear design direction.
-              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs text-slate-300 pt-2 border-t border-slate-800">
+                <div className="p-2 rounded bg-slate-800/80">▪ A node became YAML and Python</div>
+                <div className="p-2 rounded bg-slate-800/80">▪ An iteration became another node</div>
+                <div className="p-2 rounded bg-slate-800/80">▪ A run became another tool</div>
+                <div className="p-2 rounded bg-slate-800/80">▪ A failure became a log entry</div>
+              </div>
+              <div className="pt-3 border-t border-slate-800">
+                <p className="text-lg font-serif italic text-blue-400">
+                  &ldquo;Keep the node and pipeline as the user's source of truth, and let configuration, code, versions and runtime information attach to that model.&rdquo;
+                </p>
+              </div>
             </div>
           </motion.section>
 
@@ -1147,35 +1176,30 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 08 // FIVE GROUNDED RULES
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Five Grounded Rules
+                Five Rules That Shaped the System
               </h2>
             </div>
 
-            <p className="text-xs text-slate-500 font-mono">
-              Each one traces back to something specific I saw or heard. Not abstract maxims — observations turned into constraints.
-            </p>
-
             <div className="space-y-4 pt-2">
               {[
-                { id: "P01", title: "The canvas stays the source of truth through execution.", desc: "The canvas shouldn't go quiet at run. It's the one surface where users still have spatial context. Execution feedback belongs here, not behind an alt-tab.", trace: "Traces to: the alt-tab reflex; the CloudWatch bookmark." },
-                { id: "P02", title: "An error is never orphaned from its brick.", desc: "A stack trace in a terminal with no link back to the node is the core failure I watched. Every error must carry a visual anchor to the brick that caused it.", trace: "Traces to: 5/7 couldn't identify the failing brick; the 400-line scroll." },
-                { id: "P03", title: "Instrumentation lives in a panel, not a destination.", desc: "A panel stays pinned. A page is somewhere you navigate away to. Instrumentation belongs beside the graph, not on a separate screen that costs you your place.", trace: "Traces to: 68% switched tools 4+ times; 42% spent time locating, not reading." },
-                { id: "P04", title: "Validate before the run, not after the failure.", desc: "Port mismatches, missing configs, schema drift — all knowable before compute. Surface them before, not as a post-mortem.", trace: "Traces to: 18-minute average diagnosis; 61% prioritized visibility." },
-                { id: "P05", title: "Re-run what failed, not everything.", desc: "Re-run a single brick with preserved inputs — don't force a full pipeline re-run for a late-stage failure.", trace: "Traces to: users avoided re-running because of cost." },
+                { id: "P01", title: "Predictable configuration should not require hand-written code.", desc: "Names, categories, descriptions and other structured metadata follow known patterns. If the system already understands the schema, the user shouldn't have to reconstruct it manually." },
+                { id: "P02", title: "Keep code where code provides real control.", desc: "Python remained available for node logic. The goal wasn't to remove coding. It was to remove coding from tasks that were actually configuration." },
+                { id: "P03", title: "An iteration is a version, not a new identity.", desc: "R&D requires experimentation. Changing a node shouldn't force users to treat every iteration as an unrelated component. The node keeps its identity while its implementation evolves through versions." },
+                { id: "P04", title: "The canvas stays the source of truth through execution.", desc: "The user shouldn't build in one mental model and debug in another. Runtime status belongs on the same graph where the pipeline was created." },
+                { id: "P05", title: "Runtime information stays attached to the node that produced it.", desc: "Errors, logs, outputs and artifacts are more useful when the user doesn't have to manually map them back to the pipeline." },
               ].map((rule) => (
-                <div key={rule.id} className="border-l-2 border-slate-200 pl-4 py-1.5 space-y-1">
+                <div key={rule.id} className="border-l-2 border-slate-200 pl-4 py-2 space-y-1 bg-slate-50/30 rounded-r-xl">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-slate-400">{rule.id}</span>
+                    <span className="font-mono text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">{rule.id}</span>
                     <strong className="text-sm text-slate-900">{rule.title}</strong>
                   </div>
-                  <p className="text-xs text-slate-600 font-sans leading-relaxed">{rule.desc}</p>
-                  <span className="text-[11px] font-mono text-slate-400 italic block">{rule.trace}</span>
+                  <p className="text-xs text-slate-600 font-sans leading-relaxed pt-1">{rule.desc}</p>
                 </div>
               ))}
             </div>
           </motion.section>
 
-          {/* ─── 09. BEFORE & AFTER THE SEAM ─── */}
+          {/* ─── 09. ARCHITECTURAL COMPARISON ─── */}
           <motion.section
             id="before-after"
             variants={fadeUpVariant}
@@ -1189,39 +1213,54 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 09 // ARCHITECTURAL COMPARISON
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Before &amp; After: The Seam is Gone
+                Before &amp; After: One Pipeline, Fewer Context Breaks
               </h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-2">
-              <div className="border-l-2 border-slate-300 pl-5 py-1 space-y-2">
-                <span className="font-mono text-xs font-bold text-slate-900 uppercase">Before — The Seam</span>
-                <ul className="text-xs text-slate-600 space-y-2 list-disc list-inside">
-                  <li>Build on canvas → hit run → <strong>canvas goes quiet</strong></li>
-                  <li>Execution in ML Flow's UI</li>
-                  <li>Logs in a terminal or CloudWatch</li>
-                  <li>Files in a storage browser</li>
-                  <li>Metrics on a dashboard</li>
-                  <li>Errors orphaned — stack trace with no visual anchor</li>
-                  <li>Fix something → re-run the entire pipeline</li>
-                </ul>
+              <div className="border-l-2 border-red-300 pl-5 py-2 space-y-2 bg-red-50/20 rounded-r-2xl">
+                <span className="font-mono text-xs font-bold text-red-600 uppercase flex items-center gap-1">
+                  <span>Before</span>
+                  <span className="text-[10px] font-normal text-slate-500">(13 Disconnected Steps)</span>
+                </span>
+                <div className="space-y-1 font-mono text-xs text-slate-600">
+                  <div>Create component</div>
+                  <div className="text-slate-400 pl-2">↓ Write YAML metadata manually</div>
+                  <div className="text-slate-400 pl-2">↓ Write Python logic</div>
+                  <div className="text-slate-400 pl-2">↓ Edit component</div>
+                  <div className="text-slate-400 pl-2">↓ Create another node</div>
+                  <div className="text-slate-400 pl-2">↓ Build workflow in Elyra</div>
+                  <div className="text-slate-400 pl-2">↓ Run pipeline</div>
+                  <div className="text-slate-400 pl-2">↓ Move to Kubeflow</div>
+                  <div className="text-slate-400 pl-2">↓ Find corresponding run</div>
+                  <div className="text-slate-400 pl-2">↓ Open logs / artifacts</div>
+                  <div className="text-slate-400 pl-2">↓ Work out which node failed</div>
+                  <div className="text-slate-400 pl-2">↓ Return to workflow</div>
+                </div>
               </div>
 
-              <div className="border-l-2 border-[#2563EB] pl-5 py-1 space-y-2">
-                <span className="font-mono text-xs font-bold text-[#2563EB] uppercase">After — The Seam is Gone</span>
-                <ul className="text-xs text-slate-600 space-y-2 list-disc list-inside">
-                  <li>Build on canvas → <strong>validate before run</strong></li>
-                  <li>Run → canvas stays live, brick-level status</li>
-                  <li>The Cockpit: logs, files, metrics, artifacts, errors — pinned</li>
-                  <li>Every tab filters to the selected brick</li>
-                  <li>Failed brick marked red, error one click away</li>
-                  <li>Fix → re-run just that brick, not the whole thing</li>
-                </ul>
+              <div className="border-l-2 border-[#2563EB] pl-5 py-2 space-y-2 bg-blue-50/20 rounded-r-2xl">
+                <span className="font-mono text-xs font-bold text-[#2563EB] uppercase flex items-center gap-1">
+                  <span>After</span>
+                  <span className="text-[10px] font-normal text-blue-600 font-bold">(One Unified Workflow)</span>
+                </span>
+                <div className="space-y-1 font-mono text-xs text-slate-800 font-medium">
+                  <div>Create node</div>
+                  <div className="text-blue-600 pl-2">↓ Configure metadata through structured fields</div>
+                  <div className="text-blue-600 pl-2">↓ Write Python only for node logic</div>
+                  <div className="text-blue-600 pl-2">↓ Save iterations as versions of same node</div>
+                  <div className="text-blue-600 pl-2">↓ Build pipeline visually</div>
+                  <div className="text-blue-600 pl-2">↓ Validate connections before execution</div>
+                  <div className="text-blue-600 pl-2">↓ Run from same workspace</div>
+                  <div className="text-blue-600 pl-2">↓ See brick-level runtime status</div>
+                  <div className="text-blue-600 pl-2">↓ Select a node &amp; inspect logs, errors, artifacts in context</div>
+                  <div className="text-blue-600 pl-2">↓ Fix, version and run again</div>
+                </div>
               </div>
             </div>
           </motion.section>
 
-          {/* ─── 10. BUILDING THE COCKPIT ─── */}
+          {/* ─── 10. THE CORE INNOVATION ─── */}
           <motion.section
             id="the-cockpit"
             variants={fadeUpVariant}
@@ -1235,50 +1274,52 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 10 // THE CORE INNOVATION
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Building The Cockpit
+                Building the Cockpit
               </h2>
             </div>
 
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
+              Structured node creation reduced friction before the pipeline existed. The second half of the problem was what happened after the user pressed <strong>Run</strong>.
+            </p>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs space-y-1.5">
-                <span className="font-mono text-xs font-bold text-slate-900 uppercase">Why "The Cockpit"</span>
+                <span className="font-mono text-xs font-bold text-slate-900 uppercase">Preserving Spatial Context</span>
                 <p className="text-xs text-slate-600 leading-relaxed font-sans">
-                  A cockpit is the control surface a pilot stays at during flight — instruments within reach, view preserved. I rejected "panel," "drawer," "console" — they described the component, not the intent.
+                  The canvas already contained topology, dependencies, upstream/downstream nodes, and inputs/outputs. Execution shouldn't replace that context.
                 </p>
               </div>
 
               <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs space-y-1.5">
                 <span className="font-mono text-xs font-bold text-slate-900 uppercase">Why a Panel, Not a Page</span>
                 <p className="text-xs text-slate-600 leading-relaxed font-sans">
-                  A page is a destination you navigate away to. A panel stays pinned. The entire problem was users being forced away from the canvas. A page would reproduce that failure.
+                  A separate execution page reproduces the Kubeflow context switch. Instead, runtime information lives in a persistent panel while the graph remains visible. Canvas answers <em>Where is this happening?</em> Cockpit answers <em>What is happening?</em>
                 </p>
               </div>
             </div>
 
-            {/* The 7 Tabs Replacement Table */}
+            {/* 7 Tabs Table */}
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
               <table className="w-full text-xs text-left font-sans">
                 <thead className="bg-slate-50 font-mono text-[11px] text-slate-500 uppercase border-b border-slate-200">
                   <tr>
                     <th className="p-3">Tab</th>
                     <th className="p-3">Question It Answers</th>
-                    <th className="p-3">What It Replaces</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {[
-                    { tab: "Logs", question: "What did this brick output?", replaced: "Terminal / CloudWatch" },
-                    { tab: "Files", question: "What did it produce?", replaced: "Storage browser" },
-                    { tab: "Metrics", question: "How did it perform?", replaced: "Metrics dashboard" },
-                    { tab: "Artifacts", question: "What models/configs persisted?", replaced: "ML Flow artifact browser" },
-                    { tab: "Errors", question: "Why did it fail, where?", replaced: "Stack trace in terminal" },
-                    { tab: "Run History", question: "What happened last time?", replaced: "ML Flow run list" },
-                    { tab: "Overview", question: "Where is the whole pipeline?", replaced: "ML Flow execution view" },
+                    { tab: "Logs", question: "What did this node output?" },
+                    { tab: "Files", question: "What did it produce?" },
+                    { tab: "Metrics", question: "How did it perform?" },
+                    { tab: "Artifacts", question: "What persisted from the run?" },
+                    { tab: "Errors", question: "Why did it fail?" },
+                    { tab: "Run History", question: "What happened in previous runs?" },
+                    { tab: "Overview", question: "What is happening across the full pipeline?" },
                   ].map((row, i) => (
                     <tr key={i} className="hover:bg-slate-50">
                       <td className="p-3 font-mono font-bold text-[#2563EB]">{row.tab}</td>
                       <td className="p-3 text-slate-800">&ldquo;{row.question}&rdquo;</td>
-                      <td className="p-3 text-slate-500 font-mono">{row.replaced}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1286,26 +1327,24 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
             </div>
 
             <div className="p-4 rounded-xl bg-blue-50 text-[#1E40AF] text-xs font-mono">
-              <strong>BRICK-SELECTION FILTERING:</strong> Select a brick → every tab filters to it automatically. The brick you're looking at is the brick the Cockpit tells you about.
+              <strong>BRICK-SELECTION FILTERING:</strong> Selecting a node automatically scopes the Cockpit to that node. The user doesn't need to search for the equivalent step somewhere else. The node they are looking at is also the node they are inspecting.
             </div>
 
-            {/* ─── AUTHENTIC PRODUCTION COCKPIT SHOWCASE (OPEN NON-BOXY EDITORIAL PRESENTATION) ─── */}
+            {/* Production Cockpit Showcase */}
             <div className="space-y-4 pt-2">
-              {/* Cockpit Original Screens Sub-Tab Bar */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2 font-mono text-xs">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
                   <span className="text-slate-900 font-bold">COCKPIT LIVE RUNTIME ARCHITECTURE</span>
-                  <span className="text-slate-400">· AROUND v2.10 PROD</span>
                 </div>
 
                 <div className="flex items-center gap-1.5 overflow-x-auto font-mono text-xs">
                   {[
-                    { id: "run-activity", label: "● Live Runtime", file: "/images/case-study/unified-canvas/10_cockpit_live_runtime.png" },
-                    { id: "issues", label: "✖ Issues & Failures", file: "/images/case-study/unified-canvas/14_cockpit_issues_failures_view.png" },
-                    { id: "logs", label: "📋 Logs & Severity", file: "/images/case-study/unified-canvas/12_cockpit_logs_view.png" },
-                    { id: "artifacts", label: "📦 Artifacts & History", file: "/images/case-study/unified-canvas/13_cockpit_artifacts_view.png" },
-                    { id: "clone-run", label: "⎘ Clone Run Modal", file: "/images/case-study/unified-canvas/11_clone_run_modal.png" },
+                    { id: "run-activity", label: "● Live Runtime" },
+                    { id: "issues", label: "✖ Issues & Failures" },
+                    { id: "logs", label: "📋 Logs & Severity" },
+                    { id: "artifacts", label: "📦 Artifacts & History" },
+                    { id: "clone-run", label: "⎘ Clone Run Modal" },
                   ].map((t) => (
                     <button
                       key={t.id}
@@ -1322,7 +1361,6 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 </div>
               </div>
 
-              {/* High-Resolution Original Production Image */}
               <div className="relative rounded-2xl overflow-hidden shadow-sm border border-slate-200/60">
                 <img
                   src={
@@ -1336,36 +1374,14 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                       ? "/images/case-study/unified-canvas/11_clone_run_modal.png"
                       : "/images/case-study/unified-canvas/10_cockpit_live_runtime.png"
                   }
-                  alt="Original Cockpit Production Screenshot"
+                  alt="Cockpit View"
                   className="w-full h-auto object-cover"
                 />
-              </div>
-
-              {/* Editorial Architecture Callouts (Open Non-Boxy Layout) */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-3 font-sans text-xs border-b border-slate-100 pb-4">
-                <div className="border-l-2 border-slate-300 pl-4 py-1 space-y-1">
-                  <span className="font-mono text-[10px] text-slate-400 uppercase font-bold block">Spatial Continuity</span>
-                  <p className="text-slate-700 leading-relaxed">
-                    Graph stays visible above while the Cockpit bottom drawer provides live telemetry, error logs, and artifact sizes without switching tools.
-                  </p>
-                </div>
-                <div className="border-l-2 border-emerald-500 pl-4 py-1 space-y-1">
-                  <span className="font-mono text-[10px] text-emerald-700 uppercase font-bold block">Brick-Anchored Telemetry</span>
-                  <p className="text-slate-800 leading-relaxed">
-                    Clicking any node instantly filters logs, metrics, and failures directly to that step (<code className="font-mono text-emerald-800 font-bold">Enrichment Step ✖ Failed · 4 err</code>).
-                  </p>
-                </div>
-                <div className="border-l-2 border-[#2563EB] pl-4 py-1 space-y-1">
-                  <span className="font-mono text-[10px] text-[#2563EB] uppercase font-bold block">1-Click Clone Run</span>
-                  <p className="text-slate-800 leading-relaxed">
-                    Failed runs can be cloned into isolated runs with preserved parameters, allowing data scientists to test schema fixes in seconds.
-                  </p>
-                </div>
               </div>
             </div>
           </motion.section>
 
-          {/* ─── 11. INFORMATION ARCHITECTURE (VISUAL DAG FLOWCHART) ─── */}
+          {/* ─── 11. INFORMATION ARCHITECTURE ─── */}
           <motion.section
             id="final-experience"
             variants={fadeUpVariant}
@@ -1379,82 +1395,83 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 11 // INFORMATION ARCHITECTURE &amp; VISUAL FLOWCHART
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Polymorphic DAG Execution Graph &amp; Port Wiring
+                One Node, Multiple States of the Same Object
               </h2>
             </div>
 
-            {/* Visual Interactive DAG Flowchart Container */}
+            <p className="text-xs sm:text-sm text-slate-600 font-sans leading-relaxed">
+              A node is no longer just a rectangle on the canvas. It has a consistent identity across:
+            </p>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 font-mono text-xs">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span className="text-blue-600 font-bold block">Configuration</span>
+                <span className="text-[11px] text-slate-500">Name, category, description</span>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span className="text-blue-600 font-bold block">Contract</span>
+                <span className="text-[11px] text-slate-500">Inputs, outputs, types, ports</span>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span className="text-blue-600 font-bold block">Logic</span>
+                <span className="text-[11px] text-slate-500">Python implementation</span>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span className="text-blue-600 font-bold block">Version</span>
+                <span className="text-[11px] text-slate-500">Current &amp; previous iterations</span>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span className="text-blue-600 font-bold block">Runtime</span>
+                <span className="text-[11px] text-slate-500">Queued, running, completed, failed</span>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span className="text-blue-600 font-bold block">Evidence</span>
+                <span className="text-[11px] text-slate-500">Logs, metrics, errors, artifacts</span>
+              </div>
+            </div>
+
+            {/* Visual Flowchart */}
             <div className="p-6 rounded-3xl bg-[#090D16] border border-slate-800 text-white space-y-6 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3 text-xs font-mono text-slate-400">
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
                   <span className="text-white font-bold">LIVE DAG TOPOLOGY</span>
                 </div>
-                <span>4 STAGES · 2 CONDITIONAL BRANCHES · ZERO-ALT-TAB PINNING</span>
+                <span>Selecting any node moves into detail without losing graph</span>
               </div>
 
-              {/* Visual SVG Flowchart Pipeline */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4 relative">
-                {/* Node 1: Ingestion */}
-                <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 space-y-2 relative group hover:border-blue-500 transition-all">
+                <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 space-y-2">
                   <div className="flex items-center justify-between text-[11px] font-mono">
                     <span className="text-blue-400 font-bold">01 // INGEST</span>
                     <span className="text-emerald-400">✓ Done</span>
                   </div>
                   <strong className="text-sm text-white block">S3 Parquet Reader</strong>
-                  <div className="text-[11px] font-mono text-slate-400">Output: Tensor[256, 512]</div>
-                  <div className="flex items-center gap-1.5 pt-1">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                    <span className="text-[10px] font-mono text-slate-400">Latency: 28ms</span>
-                  </div>
                 </div>
 
-                {/* Node 2: Tokenization & Linting */}
-                <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 space-y-2 relative group hover:border-blue-500 transition-all">
+                <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 space-y-2">
                   <div className="flex items-center justify-between text-[11px] font-mono">
                     <span className="text-blue-400 font-bold">02 // NORMALIZE</span>
                     <span className="text-emerald-400">✓ Done</span>
                   </div>
                   <strong className="text-sm text-white block">Tokenizer &amp; Scale</strong>
-                  <div className="text-[11px] font-mono text-slate-400">Pre-flight Verified</div>
-                  <div className="flex items-center gap-1.5 pt-1">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                    <span className="text-[10px] font-mono text-slate-400">Latency: 44ms</span>
-                  </div>
                 </div>
 
-                {/* Node 3: Model Training (Active/Inspect) */}
-                <div className="p-4 rounded-2xl bg-blue-950/40 border-2 border-blue-500 space-y-2 relative shadow-sm">
+                <div className="p-4 rounded-2xl bg-blue-950/40 border-2 border-blue-500 space-y-2">
                   <div className="flex items-center justify-between text-[11px] font-mono">
                     <span className="text-blue-300 font-bold">03 // TRAIN</span>
                     <span className="text-blue-400 animate-pulse">● Running</span>
                   </div>
                   <strong className="text-sm text-white block">Transformer A100</strong>
-                  <div className="text-[11px] font-mono text-blue-200">Port: Tensor[256, 1024]</div>
-                  <div className="flex items-center gap-1.5 pt-1">
-                    <span className="w-2 h-2 rounded-full bg-blue-400" />
-                    <span className="text-[10px] font-mono text-blue-300">VRAM: 18.4GB · Ep 1/10</span>
-                  </div>
                 </div>
 
-                {/* Node 4: Evaluation & Registry */}
                 <div className="p-4 rounded-2xl bg-slate-900/40 border border-slate-800 space-y-2 opacity-60">
                   <div className="flex items-center justify-between text-[11px] font-mono">
                     <span className="text-slate-400 font-bold">04 // REGISTER</span>
                     <span className="text-slate-500">Queued</span>
                   </div>
                   <strong className="text-sm text-white block">ML Flow Registry</strong>
-                  <div className="text-[11px] font-mono text-slate-500">Contract: safetensors</div>
-                  <div className="flex items-center gap-1.5 pt-1">
-                    <span className="w-2 h-2 rounded-full bg-slate-600" />
-                    <span className="text-[10px] font-mono text-slate-500">Awaiting Node 03</span>
-                  </div>
                 </div>
-              </div>
-
-              <div className="p-3 rounded-xl bg-slate-900 text-xs font-mono text-slate-300 flex items-center justify-between">
-                <span>⚡ Click any DAG node to auto-focus the Cockpit telemetry and view isolated logs.</span>
-                <span className="text-emerald-400 font-bold">● Live Flow Active</span>
               </div>
             </div>
           </motion.section>
@@ -3034,10 +3051,10 @@ outputs:
           >
             <div className="space-y-1">
               <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
-                14 // 14 UX STATES MATRIX
+                14 // UX STATES MATRIX
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                All 14 UX States
+                Designing Beyond the Happy Path
               </h2>
             </div>
 
@@ -3054,7 +3071,7 @@ outputs:
             </div>
           </motion.section>
 
-          {/* ─── 15. INTERFACE MICROCOPY ─── */}
+          {/* ─── 15. MICROCOPY & SYSTEM MESSAGES ─── */}
           <motion.section
             id="microcopy"
             variants={fadeUpVariant}
@@ -3068,7 +3085,7 @@ outputs:
                 15 // MICROCOPY &amp; SYSTEM MESSAGES
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                What The Interface Says
+                The Interface Explains What the System Knows
               </h2>
             </div>
 
@@ -3076,24 +3093,26 @@ outputs:
               <table className="w-full text-xs text-left font-sans">
                 <thead className="bg-slate-50 font-mono text-[11px] text-slate-500 uppercase border-b border-slate-200">
                   <tr>
-                    <th className="p-3">Context</th>
-                    <th className="p-3">Interface Copy</th>
+                    <th className="p-3">Category</th>
+                    <th className="p-3 font-bold">Action / Message</th>
+                    <th className="p-3">System Context</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {[
-                    { ctx: "Run — pipeline ready", copy: "Run pipeline" },
-                    { ctx: "Run — brick selected", copy: "Re-run this brick only" },
-                    { ctx: "Validation — schema drift", copy: "train_model expects Tensor[1024] but normalizer outputs Tensor[512]. Fix the port or the upstream brick." },
-                    { ctx: "Validation — all clear", copy: "Everything checks out. Ready to run." },
-                    { ctx: "Failed brick", copy: "This brick failed during execution. The error is shown below with the line and port that caused it." },
-                    { ctx: "Editor — inline error", copy: "ShapeError on line 47: input (256, 512) but layer expects (256, 1024). Port declares Tensor[1024]." },
-                    { ctx: "Run completed", copy: "Pipeline completed. All 4 bricks succeeded. Compare with previous runs in Run History." },
-                    { ctx: "Tooltip — Cockpit filter", copy: "This tab shows information for the selected brick. Click a brick on the canvas to switch." },
+                    { cat: "Node metadata", action: "Create node", copy: "Configure the reusable information for this component. You'll add its Python logic next." },
+                    { cat: "Versioning", action: "Save as new version", copy: "Keep the current version available and save these changes as the next iteration." },
+                    { cat: "Pipeline validation", action: "Connection mismatch", copy: "train_model expects Tensor[1024], but normalizer outputs Tensor[512]. Update the port or upstream node before running." },
+                    { cat: "Ready", action: "Pipeline ready", copy: "Everything checks out. Ready to run." },
+                    { cat: "Runtime", action: "Training is running", copy: "3 of 4 nodes have completed." },
+                    { cat: "Failure", action: "Node failed", copy: "This node failed during execution. The related error and runtime logs are shown below." },
+                    { cat: "Cockpit filtering", action: "Filtered view", copy: "Showing runtime information for Training. Select another node to inspect its logs, artifacts and history." },
+                    { cat: "Completed", action: "Pipeline completed", copy: "Pipeline completed successfully. Review this run or compare it with a previous version." },
                   ].map((m, i) => (
                     <tr key={i} className="hover:bg-slate-50">
-                      <td className="p-3 font-mono font-bold text-slate-800">{m.ctx}</td>
-                      <td className="p-3 font-mono text-blue-700 bg-blue-50/40 rounded">{m.copy}</td>
+                      <td className="p-3 font-mono font-bold text-slate-800">{m.cat}</td>
+                      <td className="p-3 font-mono font-bold text-[#2563EB]">{m.action}</td>
+                      <td className="p-3 font-mono text-slate-700 bg-slate-50/60 rounded">{m.copy}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -3101,7 +3120,7 @@ outputs:
             </div>
           </motion.section>
 
-          {/* ─── 16. VISUAL DESIGN NOTES & TOKENS ─── */}
+          {/* ─── 16. VISUAL DESIGN NOTES ─── */}
           <motion.section
             id="design-system"
             variants={fadeUpVariant}
@@ -3115,16 +3134,21 @@ outputs:
                 16 // VISUAL DESIGN NOTES
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Visual Tokens &amp; Density
+                Visual Density Followed the Task
               </h2>
             </div>
 
+            <p className="text-xs sm:text-sm text-slate-600 font-sans leading-relaxed">
+              This was an engineering workspace, so the goal wasn't to make every surface visually minimal. It was to control where density appeared.
+            </p>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {[
-                { title: "Canvas Background (#0A0A0A)", desc: "Neutral, slightly warm work surface. Dark canvas keeps status colors high-contrast without eye strain." },
-                { title: "Status Colors", desc: "Running (#4A9EFF), Success (#4ADE80), Failure (#F87171), Warning (#FBBF24). Used exclusively for execution feedback." },
-                { title: "Cockpit Density", desc: "Compact layout sharing screen with canvas. Monospace logs, tight padding, collapsible to ambient tab bar." },
-                { title: "Accessibility", desc: "Status never color-only (text label + icon shape). Keyboard-navigable with ARIA tabs and live regions." },
+                { title: "Canvas", desc: "The graph prioritises topology, state and relationships. Configuration detail stays outside the nodes until it is needed." },
+                { title: "Node Configuration", desc: "Structured fields reduce the amount of syntax users have to parse while preserving the underlying technical model." },
+                { title: "Code", desc: "Monospace formatting and editor behaviours remain familiar because this is the part of the workflow where code is appropriate." },
+                { title: "Runtime Status", desc: "Colour is reserved primarily for execution state: Running, Success, Failure, Warning. Status is never communicated by colour alone." },
+                { title: "Cockpit", desc: "The layout is intentionally denser because users open it when they are actively inspecting technical information. The graph remains visible so density does not cost spatial context." },
               ].map((v, i) => (
                 <div key={i} className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs space-y-1">
                   <span className="font-mono text-xs font-bold text-slate-900">{v.title}</span>
@@ -3148,42 +3172,64 @@ outputs:
                 17 // IMPACT &amp; HONEST REFLECTION
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Prototype Test Results &amp; Reflection
+                What Changed
               </h2>
             </div>
 
-            {/* Test Results Open Metric Columns */}
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-6 pt-2 border-t border-slate-100">
-              {[
-                { stat: "34%", label: "Reduction in Tool Switching", sub: "Operators stayed focused on one surface" },
-                { stat: "28%", label: "Faster Diagnosis", sub: "Versus 18-minute baseline" },
-                { stat: "22%", label: "First-Run Success Improvement", sub: "Caught by pre-run schema linting" },
-                { stat: "41%", label: "Unprompted Cockpit Use", sub: "Used as primary debug surface immediately" },
-                { stat: "6/7", label: "Failed Brick Identified", sub: "Found failing brick without any hints" },
-                { stat: "0", label: "Alt-Tabs to External Logs", sub: "The reflex didn't fire a single time!" },
-              ].map((res, i) => (
-                <div key={i} className="border-l-2 border-slate-200 pl-3 py-1 space-y-1">
-                  <div className="text-3xl font-black text-slate-900 font-mono">{res.stat}</div>
-                  <div className="text-xs font-bold text-slate-800">{res.label}</div>
-                  <div className="text-[11px] text-slate-500">{res.sub}</div>
-                </div>
-              ))}
+            <p className="text-sm text-slate-700 font-sans leading-relaxed">
+              The most meaningful change wasn't that we put more features inside a canvas. It was that the same conceptual objects survived across the workflow. A node remained the same node when it was: configured → coded → versioned → connected → executed → inspected. Users no longer had to mentally reconstruct that relationship every time the tool changed.
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 font-mono text-xs text-emerald-900">
+                <strong>6 / 7 participants</strong> identified the failed node without assistance.
+              </div>
+              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 font-mono text-xs text-emerald-900">
+                <strong>0 participants</strong> needed to leave the tested workflow to open an external log surface.
+              </div>
             </div>
 
-            {/* Honest Reflection Editorial */}
+            <p className="text-xs text-slate-600 font-sans leading-relaxed">
+              The node-creation direction also removed the need to manually author predictable metadata as code, while preserving Python where users still needed full implementation control.
+            </p>
+
+            {/* What I Would Improve Next */}
+            <div className="space-y-3 pt-2">
+              <span className="font-mono text-xs font-bold text-slate-900 uppercase tracking-wider block border-b border-slate-200 pb-1">
+                What I Would Improve Next
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1">
+                  <span className="font-mono text-xs font-bold text-slate-900">Version Comparison</span>
+                  <p className="text-xs text-slate-600 leading-relaxed font-sans">
+                    Versioning solves node identity, but an R&amp;D-heavy workflow also needs a better way to compare what changed between versions: configuration, code, inputs and runtime results.
+                  </p>
+                </div>
+                <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1">
+                  <span className="font-mono text-xs font-bold text-slate-900">Parallel Failure Handling</span>
+                  <p className="text-xs text-slate-600 leading-relaxed font-sans">
+                    The Cockpit works well when there is a clear failed node. Parallel branches introduce a harder problem: several failures may be consequences of the same upstream issue. I would add a pipeline-level failure summary before asking users to investigate individual nodes.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* What I Learned */}
             <div className="p-6 rounded-3xl bg-slate-900 text-white space-y-4 shadow-lg">
               <span className="font-mono text-xs font-bold text-blue-400 uppercase tracking-wider">
-                CLOSING HONESTLY
+                WHAT I LEARNED
               </span>
-              <p className="text-sm text-slate-300 leading-relaxed">
-                The Cockpit as a pinned panel was the call I was most nervous about. Every existing tool had made execution a separate page, and there was pressure to follow that convention. Testing confirmed the panel was the right instinct — users didn't leave the canvas, and the ones who used it unprompted treated it like it had always been there. Once they learned that selecting a brick filtered every tab, they started navigating the pipeline by clicking bricks to inspect them. That was exactly the behavior I'd hoped for.
+              <p className="text-sm text-slate-300 leading-relaxed font-sans">
+                My first instinct was to think of this as a canvas problem. It wasn't. It was a <strong>continuity problem</strong>.
               </p>
-              <p className="text-sm text-slate-300 leading-relaxed">
-                If I'm honest, there are things I deliberately left out: parallel-branch failure handling and collaborative execution. In a next version, I'd address the parallel-failure case first with a failure-summary mode in Overview. But the core was the alt-tab, the orphaned error, the canvas going quiet. That's what I fixed.
+              <p className="text-sm text-slate-300 leading-relaxed font-sans">
+                The engineers already had a good mental model of nodes, pipelines and runs. The tooling kept breaking that model into YAML files, Python files, duplicate components, execution systems and logs.
               </p>
-              <div className="pt-2 border-t border-white/10 flex items-center justify-between font-mono text-xs text-slate-400">
-                <span>— Senior Product Designer, Unified Canvas</span>
-                <span className="text-blue-400">9 weeks · ML Pipeline Execution &amp; Inspection</span>
+              <p className="text-sm text-slate-300 leading-relaxed font-sans">
+                The strongest design decisions came from deciding what the product should handle automatically and where the engineer still needed direct control.
+              </p>
+              <div className="pt-3 border-t border-white/10 font-mono text-xs text-blue-300 font-bold">
+                Structure the repetitive work. Preserve the technical work. Keep context attached to the object the user already understands.
               </div>
             </div>
           </motion.section>
