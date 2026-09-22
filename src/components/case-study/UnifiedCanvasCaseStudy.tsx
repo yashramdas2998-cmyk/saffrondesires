@@ -765,9 +765,9 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
             className="space-y-8 pt-2"
           >
             {/* Header Metadata */}
-            <div className="space-y-4">
+            <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
-                <span className="px-3 py-1 bg-blue-50 border border-blue-200 text-[#1E40AF] rounded-full font-mono text-[11px] font-bold flex items-center gap-1.5 shadow-2xs">
+                <span className="px-3 py-0.5 bg-white border border-slate-200 text-[#1E40AF] rounded-full font-mono text-[11px] font-bold flex items-center gap-1.5 shadow-2xs">
                   <Sparkles size={12} className="text-[#2563EB]" />
                   <span>ML TOOLING // 9-WEEK SPRINT</span>
                 </span>
@@ -778,60 +778,17 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 Building, Versioning &amp; Debugging ML Pipelines in One Workspace
               </h1>
 
-              <div className="p-4 rounded-2xl bg-slate-900 text-white space-y-2 shadow-sm border border-slate-800">
-                <div className="flex items-center gap-2 font-mono text-xs text-blue-400 font-bold uppercase">
-                  <Workflow size={14} />
-                  <span>THE CORE SHIFT</span>
-                </div>
-                <p className="text-sm sm:text-base font-sans text-slate-200 leading-relaxed">
-                  From manually defining nodes in YAML, building workflows in Elyra and monitoring runs in Kubeflow — to <strong className="text-white underline decoration-blue-500 decoration-2">one continuous ML pipeline workflow</strong>.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-slate-500 pt-1">
-                <span className="px-2.5 py-1 bg-slate-100 rounded-lg text-slate-700 font-bold">PM</span>
-                <span className="px-2.5 py-1 bg-slate-100 rounded-lg text-slate-700 font-bold">ML Eng</span>
-                <span className="px-2.5 py-1 bg-slate-100 rounded-lg text-slate-700 font-bold">Frontend Eng</span>
-                <span className="px-2.5 py-1 bg-slate-100 rounded-lg text-slate-700 font-bold">Backend Eng</span>
-                <span className="text-slate-400">· Product Designer</span>
-              </div>
-            </div>
-
-            {/* Visual Workflow Transformation Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-5 rounded-2xl bg-red-50/50 border border-red-200 space-y-2">
-                <span className="font-mono text-xs font-bold text-red-600 uppercase flex items-center gap-1.5">
-                  <X size={14} className="text-red-500" />
-                  <span>Before: Fragmented Tooling</span>
-                </span>
-                <div className="grid grid-cols-2 gap-2 font-mono text-xs text-slate-700">
-                  <div className="p-2 bg-white rounded-lg border border-red-100 shadow-2xs">YAML Files</div>
-                  <div className="p-2 bg-white rounded-lg border border-red-100 shadow-2xs">Elyra Canvas</div>
-                  <div className="p-2 bg-white rounded-lg border border-red-100 shadow-2xs">Kubeflow Runs</div>
-                  <div className="p-2 bg-white rounded-lg border border-red-100 shadow-2xs">Orphaned Logs</div>
-                </div>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-blue-50/50 border border-blue-200 space-y-2">
-                <span className="font-mono text-xs font-bold text-[#2563EB] uppercase flex items-center gap-1.5">
-                  <CheckCircle2 size={14} className="text-blue-600" />
-                  <span>After: Unified Canvas</span>
-                </span>
-                <div className="grid grid-cols-2 gap-2 font-mono text-xs text-slate-800 font-bold">
-                  <div className="p-2 bg-white rounded-lg border border-blue-100 shadow-2xs text-[#2563EB]">Structured Node I/O</div>
-                  <div className="p-2 bg-white rounded-lg border border-blue-100 shadow-2xs text-[#2563EB]">Pre-flight Linting</div>
-                  <div className="p-2 bg-white rounded-lg border border-blue-100 shadow-2xs text-[#2563EB]">Pinned Cockpit Panel</div>
-                  <div className="p-2 bg-white rounded-lg border border-blue-100 shadow-2xs text-[#2563EB]">Node-Anchored Errors</div>
-                </div>
-              </div>
+              <p className="text-xs font-mono text-slate-400">
+                Collaborators: PM · ML Eng · Frontend Eng · Backend Eng · Senior Product Designer
+              </p>
             </div>
 
             {/* Hero Original Screenshot */}
             <div className="relative pt-2 space-y-2">
-              <div className="relative overflow-hidden rounded-2xl shadow-xl border border-slate-200">
+              <div className="relative overflow-hidden rounded-2xl shadow-xl border border-slate-200/80">
                 <img
                   src="/images/case-study/unified-canvas/hero_thumbnail.jpg"
-                  alt="Unified Canvas Workspace"
+                  alt="Unified Canvas ML Pipeline Workspace"
                   className="w-full h-auto object-cover"
                 />
               </div>
@@ -840,6 +797,13 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 <span className="font-bold text-slate-900">PRODUCTION CANVAS // AROUND v2.10</span>
                 <span className="text-blue-600 font-bold">0 ALT-TABS · 18m ➔ 2m DIAGNOSIS</span>
               </div>
+            </div>
+
+            {/* Editorial Pull Statement */}
+            <div className="border-l-4 border-[#2563EB] pl-6 py-2 space-y-2">
+              <p className="text-xl sm:text-2xl font-serif text-slate-900 leading-relaxed italic">
+                &ldquo;From manually defining nodes in YAML, building workflows in Elyra and monitoring runs in Kubeflow — to one continuous ML pipeline workflow.&rdquo;
+              </p>
             </div>
 
             {/* CTAs */}
@@ -890,43 +854,31 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
               Mobius was building a common workspace for creating and running enterprise workflows across multiple orchestration engines. Unified Canvas gave builders one visual environment instead of requiring a different interaction model for every underlying engine.
             </p>
 
-            {/* 4 Engine Cards Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-1">
-              <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-2">
-                <Workflow className="w-5 h-5 text-slate-400" />
-                <span className="font-mono text-xs font-bold text-slate-700 block">BPMN Workflows</span>
-                <span className="text-[10px] font-mono text-slate-400">Business Processes</span>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-2">
+              <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-2">
+                <span className="font-mono text-xs font-bold text-slate-400 uppercase">Unified Canvas Scope</span>
+                <div className="space-y-1.5 font-mono text-xs">
+                  <div className="text-slate-500">▪ BPMN business workflows</div>
+                  <div className="text-slate-500">▪ ETL pipelines</div>
+                  <div className="text-[#2563EB] font-bold flex items-center justify-between">
+                    <span>▪ ML pipelines</span>
+                    <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px]">THIS CASE STUDY</span>
+                  </div>
+                  <div className="text-slate-500">▪ LLM &amp; agent workflows</div>
+                </div>
               </div>
-              <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-2">
-                <Database className="w-5 h-5 text-slate-400" />
-                <span className="font-mono text-xs font-bold text-slate-700 block">ETL Pipelines</span>
-                <span className="text-[10px] font-mono text-slate-400">Data Engineering</span>
-              </div>
-              <div className="p-4 rounded-xl bg-blue-50/80 border-2 border-[#2563EB] shadow-xs space-y-2">
-                <Sparkles className="w-5 h-5 text-[#2563EB]" />
-                <span className="font-mono text-xs font-bold text-[#2563EB] block">ML Pipelines</span>
-                <span className="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[9px] font-bold inline-block">THIS CASE STUDY</span>
-              </div>
-              <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-2">
-                <Network className="w-5 h-5 text-slate-400" />
-                <span className="font-mono text-xs font-bold text-slate-700 block">LLM &amp; Agents</span>
-                <span className="text-[10px] font-mono text-slate-400">Autonomous Flows</span>
-              </div>
-            </div>
 
-            {/* Core Focus Horizontal Pipeline Flow */}
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-3">
-              <span className="font-mono text-xs font-bold text-slate-900 uppercase block border-b border-slate-100 pb-2">
-                Core Focus: The ML Pipeline Lifecycle
-              </span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 font-mono text-[11px] text-center">
-                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-bold">1. Create Node</div>
-                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-bold">2. Configure I/O</div>
-                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-bold">3. Write Logic</div>
-                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-bold">4. Version Node</div>
-                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 font-bold">5. Build DAG</div>
-                <div className="p-2 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 font-bold">6. Run Cockpit</div>
-                <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">7. Understand</div>
+              <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-2">
+                <span className="font-mono text-xs font-bold text-slate-400 uppercase">Core Focus</span>
+                <p className="text-xs text-slate-600 leading-relaxed font-sans">
+                  This case study follows the <strong>ML pipeline lifecycle</strong>. My focus was on how an ML engineer:
+                </p>
+                <div className="font-mono text-xs text-slate-900 font-bold pt-1">
+                  creates a reusable node → configures inputs &amp; outputs → writes logic → versions it → builds a pipeline → runs it → understands what happened
+                </div>
+                <p className="text-xs text-slate-500 leading-relaxed font-sans pt-1">
+                  The biggest problem wasn't one bad screen. It was that this lifecycle was fragmented across different tools and different representations of the same system.
+                </p>
               </div>
             </div>
           </motion.section>
@@ -949,84 +901,61 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
               </h2>
             </div>
 
-            {/* 5-Step Fragmented Workflow Visual Diagram */}
-            <div className="p-5 rounded-2xl bg-slate-900 text-white space-y-4 shadow-lg border border-slate-800">
-              <span className="font-mono text-xs font-bold text-red-400 uppercase tracking-wider block border-b border-slate-800 pb-2 flex items-center gap-2">
-                <AlertTriangle size={14} />
-                <span>Observed Fragmented User Workflow (5 Context Jumps)</span>
-              </span>
-              <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 font-mono text-xs text-center">
-                <div className="p-3 rounded-xl bg-slate-800/80 border border-slate-700">
-                  <span className="text-red-400 font-bold block text-[10px]">STEP 01</span>
-                  <span>YAML + Python</span>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-800/80 border border-slate-700">
-                  <span className="text-red-400 font-bold block text-[10px]">STEP 02</span>
-                  <span>Elyra DAG</span>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-800/80 border border-slate-700">
-                  <span className="text-amber-400 font-bold block text-[10px]">STEP 03</span>
-                  <span>Run Pipeline</span>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-800/80 border border-slate-700">
-                  <span className="text-red-400 font-bold block text-[10px]">STEP 04</span>
-                  <span>Kubeflow</span>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-800/80 border border-slate-700">
-                  <span className="text-red-400 font-bold block text-[10px]">STEP 05</span>
-                  <span>Terminal Logs</span>
-                </div>
-              </div>
+            <p className="text-slate-600 font-sans leading-relaxed text-sm sm:text-base">
+              I started by understanding how ML engineers were actually creating and running pipelines. The workflow looked roughly like this:
+            </p>
+
+            {/* 5-Step Open Workflow Sequence */}
+            <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-2 font-mono text-xs text-slate-800">
+              <div><strong className="text-slate-900">01.</strong> Define the node in YAML + Python</div>
+              <div><strong className="text-slate-900">02.</strong> Add it to a visual workflow in Elyra</div>
+              <div><strong className="text-slate-900">03.</strong> Run the pipeline</div>
+              <div><strong className="text-slate-900">04.</strong> Move to Kubeflow to inspect execution</div>
+              <div><strong className="text-slate-900">05.</strong> Open logs or other tools when something failed</div>
             </div>
 
-            {/* 3 Visual Problem Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
-              <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <span className="font-mono text-xs font-bold text-slate-900 uppercase">01 · Repetitive</span>
-                  <Code2 className="w-4 h-4 text-slate-400" />
-                </div>
-                <h3 className="text-sm font-bold text-slate-900">Node creation was repetitive</h3>
+            <p className="text-xs font-mono text-slate-400 uppercase font-bold tracking-wider pt-2">
+              The more I followed the workflow, the more I noticed three different problems:
+            </p>
+
+            {/* 3 Open Problem Columns */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-1">
+              <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-1">
+                <span className="font-mono text-xs font-bold text-slate-900 block uppercase">01 · Repetitive</span>
+                <strong className="text-xs text-slate-900 block font-sans">Node creation was unnecessarily repetitive</strong>
                 <p className="text-xs text-slate-600 leading-relaxed font-sans">
-                  YAML held predictable metadata (name, inputs, outputs, version) while Python held logic. Both were treated as code even though only one required programming.
+                  Every node contained YAML metadata and Python logic. Both were being treated as code even though only one actually required programming.
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <span className="font-mono text-xs font-bold text-slate-900 uppercase">02 · Duplication</span>
-                  <Copy className="w-4 h-4 text-slate-400" />
-                </div>
-                <h3 className="text-sm font-bold text-slate-900">Experimentation created duplicates</h3>
+              <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-1">
+                <span className="font-mono text-xs font-bold text-slate-900 block uppercase">02 · Duplication</span>
+                <strong className="text-xs text-slate-900 block font-sans">Experimentation created duplicate nodes</strong>
                 <p className="text-xs text-slate-600 leading-relaxed font-sans">
-                  Editing an existing component created another node instead of preserving identity. The system treated an iteration as a new object instead of a version.
+                  Editing an existing component created another node. The system treated an iteration as a new object instead of another version of the same object.
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <span className="font-mono text-xs font-bold text-slate-900 uppercase">03 · Canvas Silent</span>
-                  <AlertTriangle className="w-4 h-4 text-amber-500" />
-                </div>
-                <h3 className="text-sm font-bold text-slate-900">Canvas stopped being useful at Run</h3>
+              <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-1">
+                <span className="font-mono text-xs font-bold text-slate-900 block uppercase">03 · Canvas Silent</span>
+                <strong className="text-xs text-slate-900 block font-sans">The canvas stopped being useful at Run</strong>
                 <p className="text-xs text-slate-600 leading-relaxed font-sans">
-                  Building happened visually, but execution moved users into Kubeflow and logs. The spatial context they had while building disappeared.
+                  Building happened visually, execution didn't. Moving to Kubeflow destroyed the spatial context users built.
                 </p>
               </div>
             </div>
 
-            {/* Framing Shift Banner */}
-            <div className="p-5 rounded-2xl bg-blue-50/70 border-2 border-[#2563EB] space-y-2">
-              <span className="font-mono text-[11px] text-blue-700 font-bold uppercase tracking-wider block">
-                THE CORE QUESTION SHIFT
+            {/* Framing Shift Callout */}
+            <div className="border-l-4 border-[#2563EB] pl-6 py-3 space-y-1">
+              <span className="font-mono text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
+                THE SHIFT IN QUESTION
               </span>
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 pt-1">
-                <span className="text-xs font-mono text-slate-400 line-through">How do I design a better canvas?</span>
-                <span className="text-blue-600 font-bold hidden sm:inline">➔</span>
-                <span className="text-base sm:text-lg font-serif italic font-bold text-slate-900">
-                  &ldquo;How do I preserve the engineer's context through the entire pipeline lifecycle?&rdquo;
-                </span>
-              </div>
+              <p className="text-xs font-mono text-slate-400 line-through">
+                It wasn't: "How do I design a better canvas?"
+              </p>
+              <p className="text-base sm:text-lg font-serif italic font-bold text-slate-900">
+                It became: "How do I preserve the engineer's context through the entire pipeline lifecycle?"
+              </p>
             </div>
           </motion.section>
 
@@ -1048,43 +977,51 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
               </h2>
             </div>
 
-            {/* 3 Bottleneck Spec Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1">
-                <span className="font-mono text-xs font-bold text-slate-900 uppercase block">YAML + Python</span>
-                <span className="text-xs font-bold text-slate-800 block">Two responsibilities treated as one coding task</span>
+            <div className="border-l-2 border-[#2563EB] pl-5 py-1">
+              <p className="text-sm sm:text-base text-slate-800 leading-relaxed font-medium font-sans">
+                The research pointed to three points where the system was making engineers do work the product could handle for them.
+              </p>
+            </div>
+
+            {/* 3 Bottleneck Columns */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+              <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-1">
+                <span className="font-mono text-xs font-bold text-slate-900 block uppercase">YAML + Python</span>
+                <p className="text-xs text-slate-800 font-bold font-sans">Two different responsibilities treated as one coding task</p>
                 <p className="text-xs text-slate-500 font-sans">Predictable metadata and actual program logic were authored the same way.</p>
               </div>
-              <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1">
-                <span className="font-mono text-xs font-bold text-slate-900 uppercase block">Repeated Node Creation</span>
-                <span className="text-xs font-bold text-slate-800 block">Iteration had no clear version model</span>
+
+              <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-1">
+                <span className="font-mono text-xs font-bold text-slate-900 block uppercase">Repeated Node Creation</span>
+                <p className="text-xs text-slate-800 font-bold font-sans">Iteration had no clear version model</p>
                 <p className="text-xs text-slate-500 font-sans">Changing a component produced another node instead of preserving evolution.</p>
               </div>
-              <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1">
-                <span className="font-mono text-xs font-bold text-[#2563EB] uppercase block">4+ Tool Context</span>
-                <span className="text-xs font-bold text-slate-800 block">Execution broke away from authoring</span>
+
+              <div className="border-l-2 border-[#2563EB] pl-4 py-1 space-y-1">
+                <span className="font-mono text-xs font-bold text-[#2563EB] block uppercase">4+ Tool Context</span>
+                <p className="text-xs text-slate-800 font-bold font-sans">Execution broke away from authoring</p>
                 <p className="text-xs text-slate-500 font-sans">Built visually but required separate environments to understand runtime.</p>
               </div>
             </div>
 
-            {/* Visual Metric Callout Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-5 rounded-2xl bg-red-50/60 border border-red-200 space-y-1">
-                <div className="text-4xl font-black font-mono tracking-tight text-red-600">5 / 7</div>
-                <div className="text-xs font-bold text-slate-900">Could Not Identify Failing Brick</div>
-                <div className="text-[11px] text-slate-600 leading-tight">Execution errors were disconnected from the visual component responsible.</div>
+            {/* Metrics display */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 border-t border-slate-100">
+              <div className="border-l-2 border-slate-200 pl-3 py-1 space-y-1">
+                <div className="text-3xl font-black font-mono tracking-tight text-slate-900">5 / 7</div>
+                <div className="text-xs font-bold text-slate-800">Could Not Identify Failing Brick</div>
+                <div className="text-[11px] text-slate-500 leading-tight">Execution errors were disconnected from the visual component responsible.</div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-1">
-                <div className="text-4xl font-black font-mono tracking-tight text-emerald-600">0</div>
-                <div className="text-xs font-bold text-slate-900">External Log Switches</div>
-                <div className="text-[11px] text-slate-600 leading-tight">Participants inspected tested failure scenario without leaving workspace.</div>
+              <div className="border-l-2 border-slate-200 pl-3 py-1 space-y-1">
+                <div className="text-3xl font-black font-mono tracking-tight text-emerald-600">0</div>
+                <div className="text-xs font-bold text-slate-800">External Log Switches</div>
+                <div className="text-[11px] text-slate-500 leading-tight">Participants inspected tested failure scenario without leaving workspace.</div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-blue-50/60 border border-blue-200 space-y-1">
-                <div className="text-lg font-black font-mono tracking-tight text-[#2563EB]">Continuous Model</div>
-                <div className="text-xs font-bold text-slate-900">One Continuous Mental Model</div>
-                <div className="text-[11px] text-slate-600 leading-tight">Make config, logic, versioning and runtime feel like states of the same system.</div>
+              <div className="border-l-2 border-blue-500 pl-3 py-1 space-y-1">
+                <div className="text-lg font-black font-mono tracking-tight text-blue-600">Continuous Model</div>
+                <div className="text-xs font-bold text-slate-800">One Continuous Mental Model</div>
+                <div className="text-[11px] text-slate-500 leading-tight">Make config, logic, versioning and runtime feel like states of the same system.</div>
               </div>
             </div>
           </motion.section>
@@ -1153,23 +1090,19 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-2">
               {[
-                { name: "Elyra", desc: "Strong visual pipeline authoring. But node creation still depended heavily on manually defined components, and execution moved users away.", kept: "visual DAG mental model", changed: "authoring & execution no longer separate products" },
-                { name: "Kubeflow", desc: "Strong pipeline execution and runtime visibility. But users had to relocate the same pipeline inside another system after building it.", kept: "execution depth", changed: "runtime information connected back to canvas" },
-                { name: "MLflow / Artifact Tools", desc: "Useful run, artifact and experiment information. But organised around runs/artifacts rather than the active node.", kept: "history & artifact inspection", changed: "selected-node context follows the user" },
-                { name: "Logs / Terminal", desc: "Maximum technical detail, minimum spatial context. Explains failure without making location obvious in pipeline.", kept: "technical depth", changed: "errors remain attached to source node" },
+                { name: "Elyra", desc: "Strong visual pipeline authoring. But node creation still depended heavily on manually defined components, and execution moved users away from the authoring experience.", kept: "visual DAG mental model", changed: "authoring and execution no longer behave like separate products" },
+                { name: "Kubeflow", desc: "Strong pipeline execution and runtime visibility. But users had to relocate the same pipeline inside another system after building it.", kept: "execution depth", changed: "runtime information is connected back to the canvas" },
+                { name: "MLflow / Artifact Tools", desc: "Useful run, artifact and experiment information. But that information was organised around runs and artifacts rather than the node the user was currently working with.", kept: "history and artifact inspection", changed: "selected-node context follows the user" },
+                { name: "Logs / Terminal", desc: "Maximum technical detail. Minimum spatial context. A stack trace could explain what failed without making it obvious where that failure lived in the pipeline.", kept: "technical depth", changed: "errors remain attached to their source node" },
               ].map((t, idx) => (
-                <div key={idx} className="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-3">
-                  <span className="font-mono text-xs font-bold text-slate-900 uppercase block border-b border-slate-100 pb-1">{t.name}</span>
+                <div key={idx} className="border-l-2 border-slate-200 pl-4 py-1 space-y-2">
+                  <span className="font-mono text-xs font-bold text-slate-900 uppercase block">{t.name}</span>
                   <p className="text-xs text-slate-600 leading-relaxed font-sans">{t.desc}</p>
                   <div className="space-y-1 font-mono text-[11px] pt-1">
-                    <div className="px-2.5 py-1 rounded bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">
-                      ✓ Kept: {t.kept}
-                    </div>
-                    <div className="px-2.5 py-1 rounded bg-blue-50 text-[#1E40AF] font-bold border border-blue-200">
-                      ⚡ Changed: {t.changed}
-                    </div>
+                    <div className="text-slate-700">✓ <strong>Kept:</strong> {t.kept}</div>
+                    <div className="text-blue-600 font-bold">⚡ <strong>Changed:</strong> {t.changed}</div>
                   </div>
                 </div>
               ))}
@@ -1190,37 +1123,19 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 07 // THE CORE INSIGHT
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Engineers Thought in Components &amp; Pipelines — Tooling Forced Files &amp; Run IDs
+                Engineers Thought in Components and Pipelines — Tooling Forced Files &amp; Run IDs
               </h2>
             </div>
 
-            {/* Model Transformation Diagram */}
-            <div className="p-6 rounded-3xl bg-slate-900 text-white space-y-5 shadow-lg border border-slate-800">
-              <span className="font-mono text-xs font-bold text-blue-400 uppercase tracking-wider block border-b border-slate-800 pb-2">
-                Visual Model Mapping: Tooling vs Real Mental Model
-              </span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
-                <div className="p-3 rounded-xl bg-slate-800 border border-slate-700 space-y-1">
-                  <span className="text-slate-400 block text-[10px]">TOOLING BROKE TO</span>
-                  <span className="text-red-400">YAML + Python</span>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-800 border border-slate-700 space-y-1">
-                  <span className="text-slate-400 block text-[10px]">TOOLING BROKE TO</span>
-                  <span className="text-red-400">Duplicate Node</span>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-800 border border-slate-700 space-y-1">
-                  <span className="text-slate-400 block text-[10px]">TOOLING BROKE TO</span>
-                  <span className="text-red-400">Kubeflow App</span>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-800 border border-slate-700 space-y-1">
-                  <span className="text-slate-400 block text-[10px]">TOOLING BROKE TO</span>
-                  <span className="text-red-400">Orphan Log</span>
-                </div>
-              </div>
-              <div className="p-4 rounded-2xl bg-blue-950/60 border border-blue-500/60">
-                <p className="text-base sm:text-lg font-serif italic text-blue-300">
-                  &ldquo;Keep the node and pipeline as the user's source of truth, and let configuration, code, versions and runtime information attach to that model.&rdquo;
-                </p>
+            <div className="p-6 sm:p-8 rounded-3xl bg-slate-900 text-white space-y-4 shadow-lg">
+              <p className="text-xl sm:text-2xl font-serif italic text-slate-100 leading-relaxed">
+                &ldquo;Keep the node and pipeline as the user's source of truth, and let configuration, code, versions and runtime information attach to that model.&rdquo;
+              </p>
+              <div className="space-y-1.5 font-mono text-xs text-slate-400 border-t border-slate-800 pt-3">
+                <div>▪ A node became YAML and Python</div>
+                <div>▪ An iteration became another node</div>
+                <div>▪ A run became another tool</div>
+                <div>▪ A failure became a log entry</div>
               </div>
             </div>
           </motion.section>
@@ -1243,18 +1158,20 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+            <div className="space-y-4 pt-2">
               {[
-                { id: "P01", title: "Form Metadata", desc: "Predictable config doesn't require hand-written code." },
-                { id: "P02", title: "Code for Logic", desc: "Keep code where code provides real control." },
-                { id: "P03", title: "Node Versioning", desc: "An iteration is a version, not a new identity." },
-                { id: "P04", title: "Live Graph", desc: "Canvas stays source of truth through execution." },
-                { id: "P05", title: "Node Context", desc: "Runtime info stays attached to source node." },
+                { id: "P01", title: "Predictable configuration should not require hand-written code.", desc: "Names, categories, descriptions and other structured metadata follow known patterns. If the system already understands the schema, the user shouldn't have to reconstruct it manually." },
+                { id: "P02", title: "Keep code where code provides real control.", desc: "Python remained available for node logic. The goal wasn't to remove coding. It was to remove coding from tasks that were actually configuration." },
+                { id: "P03", title: "An iteration is a version, not a new identity.", desc: "R&D requires experimentation. Changing a node shouldn't force users to treat every iteration as an unrelated component. The node keeps its identity while its implementation evolves through versions." },
+                { id: "P04", title: "The canvas stays the source of truth through execution.", desc: "The user shouldn't build in one mental model and debug in another. Runtime status belongs on the same graph where the pipeline was created." },
+                { id: "P05", title: "Runtime information stays attached to the node that produced it.", desc: "Errors, logs, outputs and artifacts are more useful when the user doesn't have to manually map them back to the pipeline." },
               ].map((rule) => (
-                <div key={rule.id} className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-2">
-                  <span className="font-mono text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 inline-block">{rule.id}</span>
-                  <strong className="text-xs font-bold text-slate-900 block">{rule.title}</strong>
-                  <p className="text-[11px] text-slate-600 font-sans leading-normal">{rule.desc}</p>
+                <div key={rule.id} className="border-l-2 border-slate-200 pl-4 py-1.5 space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-bold text-slate-400">{rule.id}</span>
+                    <strong className="text-sm text-slate-900">{rule.title}</strong>
+                  </div>
+                  <p className="text-xs text-slate-600 font-sans leading-relaxed">{rule.desc}</p>
                 </div>
               ))}
             </div>
@@ -1278,33 +1195,26 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
               </h2>
             </div>
 
-            {/* Visual Side-by-Side Flowcharts */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="p-5 rounded-2xl bg-red-50/40 border border-red-200 space-y-3">
-                <span className="font-mono text-xs font-bold text-red-600 uppercase flex items-center gap-1.5 border-b border-red-200 pb-2">
-                  <X size={14} />
-                  <span>Before: 13 Fragmented Steps</span>
-                </span>
-                <div className="space-y-1.5 font-mono text-xs text-slate-700">
-                  <div className="p-2 bg-white rounded border border-red-100">Create component ➔ Write YAML manually</div>
-                  <div className="p-2 bg-white rounded border border-red-100">Write Python logic ➔ Edit component</div>
-                  <div className="p-2 bg-white rounded border border-red-100">Create duplicate node ➔ Build Elyra DAG</div>
-                  <div className="p-2 bg-white rounded border border-red-100">Run pipeline ➔ Move to Kubeflow</div>
-                  <div className="p-2 bg-white rounded border border-red-100">Find run ➔ Open logs ➔ Debug failure</div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-2">
+              <div className="border-l-2 border-slate-300 pl-5 py-1 space-y-2">
+                <span className="font-mono text-xs font-bold text-slate-900 uppercase">Before — Fragmented</span>
+                <div className="space-y-1.5 font-mono text-xs text-slate-600">
+                  <div>Create component ➔ Write YAML manually</div>
+                  <div>Write Python logic ➔ Edit component</div>
+                  <div>Create duplicate node ➔ Build Elyra DAG</div>
+                  <div>Run pipeline ➔ Move to Kubeflow</div>
+                  <div>Find run ➔ Open logs ➔ Debug failure</div>
                 </div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-blue-50/40 border border-blue-200 space-y-3">
-                <span className="font-mono text-xs font-bold text-[#2563EB] uppercase flex items-center gap-1.5 border-b border-blue-200 pb-2">
-                  <CheckCircle2 size={14} />
-                  <span>After: One Continuous Workflow</span>
-                </span>
+              <div className="border-l-2 border-[#2563EB] pl-5 py-1 space-y-2">
+                <span className="font-mono text-xs font-bold text-[#2563EB] uppercase">After — Continuous</span>
                 <div className="space-y-1.5 font-mono text-xs text-slate-800 font-bold">
-                  <div className="p-2 bg-white rounded border border-blue-200 text-[#2563EB]">Create node ➔ Form metadata ➔ Python logic</div>
-                  <div className="p-2 bg-white rounded border border-blue-200 text-[#2563EB]">Save version ➔ Build visual DAG</div>
-                  <div className="p-2 bg-white rounded border border-blue-200 text-[#2563EB]">Pre-run validation ➔ Execute in workspace</div>
-                  <div className="p-2 bg-white rounded border border-blue-200 text-[#2563EB]">Brick status ➔ Pinned Cockpit telemetry</div>
-                  <div className="p-2 bg-white rounded border border-blue-200 text-[#2563EB]">Click node ➔ Inspect logs ➔ Fix &amp; re-run</div>
+                  <div>Create node ➔ Configure metadata ➔ Python logic</div>
+                  <div>Save version ➔ Build visual DAG</div>
+                  <div>Validate connections ➔ Run in workspace</div>
+                  <div>See brick status ➔ Pinned Cockpit telemetry</div>
+                  <div>Select node ➔ Inspect logs ➔ Fix &amp; re-run</div>
                 </div>
               </div>
             </div>
@@ -1328,45 +1238,52 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
               </h2>
             </div>
 
-            {/* Panel vs Page Rationale */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1">
-                <span className="font-mono text-xs font-bold text-slate-900 uppercase">Canvas = Where</span>
-                <p className="text-xs text-slate-600 font-sans leading-relaxed">
-                  Preserves spatial orientation, pipeline topology, and upstream/downstream connections.
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-1">
+                <span className="font-mono text-xs font-bold text-slate-900 uppercase block">Canvas = Where</span>
+                <p className="text-xs text-slate-600 leading-relaxed font-sans">
+                  Answers where things are happening. Preserves spatial orientation, pipeline topology, and upstream/downstream connections.
                 </p>
               </div>
-              <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1">
-                <span className="font-mono text-xs font-bold text-[#2563EB] uppercase">Cockpit = What</span>
-                <p className="text-xs text-slate-600 font-sans leading-relaxed">
-                  Pinned bottom drawer answers what is happening without destroying graph context.
+
+              <div className="border-l-2 border-[#2563EB] pl-4 py-1 space-y-1">
+                <span className="font-mono text-xs font-bold text-[#2563EB] uppercase block">Cockpit = What</span>
+                <p className="text-xs text-slate-600 leading-relaxed font-sans">
+                  Answers what is happening. Persistent panel lives beside the graph without replacing spatial context.
                 </p>
               </div>
             </div>
 
-            {/* 7 Visual Tab Cards Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-              {[
-                { tab: "Logs", desc: "Terminal stdout", icon: "📋" },
-                { tab: "Files", desc: "Generated outputs", icon: "📁" },
-                { tab: "Metrics", desc: "SLA performance", icon: "📊" },
-                { tab: "Artifacts", desc: "Persisted models", icon: "📦" },
-                { tab: "Errors", desc: "Root cause & line", icon: "✖" },
-                { tab: "History", desc: "Previous runs", icon: "🕒" },
-                { tab: "Overview", desc: "Full pipeline", icon: "🌐" },
-              ].map((t, idx) => (
-                <div key={idx} className="p-3 rounded-xl bg-white border border-slate-200 font-mono text-xs space-y-1 shadow-2xs">
-                  <div className="flex items-center gap-1">
-                    <span>{t.icon}</span>
-                    <strong className="text-slate-900">{t.tab}</strong>
-                  </div>
-                  <span className="text-[10px] text-slate-400 block">{t.desc}</span>
-                </div>
-              ))}
+            {/* 7 Tabs Table */}
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table className="w-full text-xs text-left font-sans">
+                <thead className="bg-slate-50 font-mono text-[11px] text-slate-500 uppercase border-b border-slate-200">
+                  <tr>
+                    <th className="p-3">Tab</th>
+                    <th className="p-3">Question It Answers</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {[
+                    { tab: "Logs", question: "What did this node output?" },
+                    { tab: "Files", question: "What did it produce?" },
+                    { tab: "Metrics", question: "How did it perform?" },
+                    { tab: "Artifacts", question: "What persisted from the run?" },
+                    { tab: "Errors", question: "Why did it fail?" },
+                    { tab: "Run History", question: "What happened in previous runs?" },
+                    { tab: "Overview", question: "What is happening across the full pipeline?" },
+                  ].map((row, i) => (
+                    <tr key={i} className="hover:bg-slate-50">
+                      <td className="p-3 font-mono font-bold text-[#2563EB]">{row.tab}</td>
+                      <td className="p-3 text-slate-800">&ldquo;{row.question}&rdquo;</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
 
-            <div className="p-4 rounded-xl bg-blue-50/80 text-[#1E40AF] text-xs font-mono border border-blue-200">
-              <strong>BRICK-SELECTION FILTERING:</strong> Selecting a node automatically scopes the Cockpit to that node. The node you're looking at is the node the Cockpit tells you about.
+            <div className="p-4 rounded-xl bg-blue-50 text-[#1E40AF] text-xs font-mono">
+              <strong>BRICK-SELECTION FILTERING:</strong> Selecting a node automatically scopes the Cockpit to that node. The node you are looking at is the node the Cockpit tells you about.
             </div>
 
             {/* Production Cockpit Screenshot Showcase */}
@@ -1438,33 +1355,9 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
               </h2>
             </div>
 
-            {/* 6-Facet Node Identity Spec Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 font-mono text-xs">
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="text-[#2563EB] font-bold block">1. Config</span>
-                <span className="text-[10px] text-slate-500 block">Name &amp; Category</span>
-              </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="text-[#2563EB] font-bold block">2. Contract</span>
-                <span className="text-[10px] text-slate-500 block">Inputs &amp; Outputs</span>
-              </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="text-[#2563EB] font-bold block">3. Logic</span>
-                <span className="text-[10px] text-slate-500 block">Python Code</span>
-              </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="text-[#2563EB] font-bold block">4. Version</span>
-                <span className="text-[10px] text-slate-500 block">Iteration State</span>
-              </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="text-[#2563EB] font-bold block">5. Runtime</span>
-                <span className="text-[10px] text-slate-500 block">Execution Status</span>
-              </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="text-[#2563EB] font-bold block">6. Evidence</span>
-                <span className="text-[10px] text-slate-500 block">Logs &amp; Artifacts</span>
-              </div>
-            </div>
+            <p className="text-xs sm:text-sm text-slate-600 font-sans leading-relaxed">
+              A node has a consistent identity across: <strong>Configuration</strong> → <strong>Contract</strong> → <strong>Logic</strong> → <strong>Version</strong> → <strong>Runtime</strong> → <strong>Evidence</strong>.
+            </p>
 
             {/* SVG Live DAG Topology */}
             <div className="p-6 rounded-3xl bg-[#090D16] border border-slate-800 text-white space-y-6 shadow-sm">
@@ -3042,27 +2935,36 @@ outputs:
               </h2>
             </div>
 
-            {/* 8 Visual Decision Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {[
-                { dec: "Form-based metadata, not full YAML authoring", why: "Much of YAML followed a predictable schema.", alt: "Asking engineers to manually recreate known structure.", res: "System handles repetitive configuration while user focuses on decisions." },
-                { dec: "Python stays editable", why: "Node logic genuinely requires engineering control.", alt: "Abstracting all code behind visual builder.", res: "Simplification without removing technical flexibility." },
-                { dec: "Version the node, don't duplicate it", why: "Experimentation is an evolution of same component.", alt: "Every edit becoming another independent node.", res: "Clearer R&D history and reuse." },
-                { dec: "Side panel, not modal", why: "Configuration makes sense when pipeline remains visible.", alt: "Full-screen node editing.", res: "Users retain upstream and downstream context." },
-                { dec: "Validate before Run", why: "Port and schema mismatches knowable before compute spent.", alt: "Run first, discover problem later.", res: "Preventable failures are moved earlier in workflow." },
-                { dec: "Brick-level runtime state", why: "“Pipeline running” doesn't explain what is happening.", alt: "One global execution status.", res: "Users can see progress spatially." },
-                { dec: "Cockpit panel, not runtime page", why: "Leaving canvas destroys context users built.", alt: "Separate execution destination.", res: "Runtime information remains beside graph." },
-                { dec: "Node-level recovery", why: "Late-stage failure shouldn't force full re-run.", alt: "Pipeline-level restart as only recovery option.", res: "Iteration happens closer to actual failure." },
-              ].map((d, i) => (
-                <div key={i} className="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
-                  <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-1">{d.dec}</h3>
-                  <div className="space-y-1 font-mono text-[11px]">
-                    <div className="text-slate-600">💡 <strong>Why:</strong> {d.why}</div>
-                    <div className="text-red-500">❌ <strong>Rejected:</strong> {d.alt}</div>
-                    <div className="text-emerald-700 font-bold">✅ <strong>Result:</strong> {d.res}</div>
-                  </div>
-                </div>
-              ))}
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table className="w-full text-xs text-left font-sans">
+                <thead className="bg-slate-50 font-mono text-[11px] text-slate-500 uppercase border-b border-slate-200">
+                  <tr>
+                    <th className="p-3">Decision</th>
+                    <th className="p-3">Why</th>
+                    <th className="p-3">Rejected Alternative</th>
+                    <th className="p-3">Result</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {[
+                    { dec: "Form-based metadata, not full YAML authoring", why: "Much of YAML followed a predictable schema.", alt: "Asking engineers to manually recreate known structure.", res: "System handles repetitive configuration while user focuses on decisions." },
+                    { dec: "Python stays editable", why: "Node logic genuinely requires engineering control.", alt: "Abstracting all code behind visual builder.", res: "Simplification without removing technical flexibility." },
+                    { dec: "Version the node, don't duplicate it", why: "Experimentation is an evolution of same component.", alt: "Every edit becoming another independent node.", res: "Clearer R&D history and reuse." },
+                    { dec: "Side panel, not modal", why: "Configuration makes sense when pipeline remains visible.", alt: "Full-screen node editing.", res: "Users retain upstream and downstream context." },
+                    { dec: "Validate before Run", why: "Port and schema mismatches knowable before compute spent.", alt: "Run first, discover problem later.", res: "Preventable failures are moved earlier in workflow." },
+                    { dec: "Brick-level runtime state", why: "“Pipeline running” doesn't explain what is happening.", alt: "One global execution status.", res: "Users can see progress spatially." },
+                    { dec: "Cockpit panel, not runtime page", why: "Leaving canvas destroys context users built.", alt: "Separate execution destination.", res: "Runtime information remains beside graph." },
+                    { dec: "Node-level recovery", why: "Late-stage failure shouldn't force full re-run.", alt: "Pipeline-level restart as only recovery option.", res: "Iteration happens closer to actual failure." },
+                  ].map((row, idx) => (
+                    <tr key={idx} className="hover:bg-slate-50">
+                      <td className="p-3 font-mono font-bold text-slate-900">{row.dec}</td>
+                      <td className="p-3 text-slate-700">{row.why}</td>
+                      <td className="p-3 text-red-600 font-mono">{row.alt}</td>
+                      <td className="p-3 text-emerald-700 font-medium">{row.res}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </motion.section>
 
@@ -3084,15 +2986,14 @@ outputs:
               </h2>
             </div>
 
-            {/* 14 Visual UX State Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {uxStates.map((st) => (
-                <div key={st.id} className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className={`w-2.5 h-2.5 rounded-full ${st.dot}`} />
-                    <span className="font-mono text-xs font-bold text-slate-900">{st.title}</span>
+                <div key={st.id} className="p-3 rounded-lg border-b border-slate-100 flex items-start gap-3">
+                  <span className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${st.dot}`} />
+                  <div>
+                    <span className="font-mono text-xs font-bold text-slate-900 block">{st.title}</span>
+                    <p className="text-xs text-slate-600 font-sans leading-relaxed">{st.desc}</p>
                   </div>
-                  <p className="text-xs text-slate-600 font-sans leading-snug">{st.desc}</p>
                 </div>
               ))}
             </div>
@@ -3116,28 +3017,34 @@ outputs:
               </h2>
             </div>
 
-            {/* Visual Microcopy Message Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {[
-                { cat: "Node metadata", action: "Create node", copy: "Configure the reusable information for this component. You'll add its Python logic next." },
-                { cat: "Versioning", action: "Save as new version", copy: "Keep the current version available and save these changes as the next iteration." },
-                { cat: "Pipeline validation", action: "Connection mismatch", copy: "train_model expects Tensor[1024], but normalizer outputs Tensor[512]. Update port or upstream node." },
-                { cat: "Ready", action: "Pipeline ready", copy: "Everything checks out. Ready to run." },
-                { cat: "Runtime", action: "Training is running", copy: "3 of 4 nodes have completed." },
-                { cat: "Failure", action: "Node failed", copy: "This node failed during execution. The related error and runtime logs are shown below." },
-                { cat: "Cockpit filtering", action: "Filtered view", copy: "Showing runtime information for Training. Select another node to inspect its logs, artifacts and history." },
-                { cat: "Completed", action: "Pipeline completed", copy: "Pipeline completed successfully. Review this run or compare it with a previous version." },
-              ].map((m, i) => (
-                <div key={i} className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-2">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-1 font-mono text-xs">
-                    <span className="font-bold text-slate-500 uppercase">{m.cat}</span>
-                    <span className="text-[#2563EB] font-bold">{m.action}</span>
-                  </div>
-                  <div className="p-2.5 rounded bg-blue-50/60 font-mono text-xs text-blue-900 border border-blue-100">
-                    &ldquo;{m.copy}&rdquo;
-                  </div>
-                </div>
-              ))}
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table className="w-full text-xs text-left font-sans">
+                <thead className="bg-slate-50 font-mono text-[11px] text-slate-500 uppercase border-b border-slate-200">
+                  <tr>
+                    <th className="p-3">Category</th>
+                    <th className="p-3 font-bold">Action / Context</th>
+                    <th className="p-3">Interface Copy</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {[
+                    { cat: "Node metadata", action: "Create node", copy: "Configure the reusable information for this component. You'll add its Python logic next." },
+                    { cat: "Versioning", action: "Save as new version", copy: "Keep the current version available and save these changes as the next iteration." },
+                    { cat: "Pipeline validation", action: "Connection mismatch", copy: "train_model expects Tensor[1024], but normalizer outputs Tensor[512]. Update port or upstream node." },
+                    { cat: "Ready", action: "Pipeline ready", copy: "Everything checks out. Ready to run." },
+                    { cat: "Runtime", action: "Training is running", copy: "3 of 4 nodes have completed." },
+                    { cat: "Failure", action: "Node failed", copy: "This node failed during execution. The related error and runtime logs are shown below." },
+                    { cat: "Cockpit filtering", action: "Filtered view", copy: "Showing runtime information for Training. Select another node to inspect its logs, artifacts and history." },
+                    { cat: "Completed", action: "Pipeline completed", copy: "Pipeline completed successfully. Review this run or compare it with a previous version." },
+                  ].map((m, i) => (
+                    <tr key={i} className="hover:bg-slate-50">
+                      <td className="p-3 font-mono font-bold text-slate-800">{m.cat}</td>
+                      <td className="p-3 font-mono text-slate-600">{m.action}</td>
+                      <td className="p-3 font-mono text-blue-700 bg-blue-50/40 rounded">{m.copy}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </motion.section>
 
@@ -3159,17 +3066,17 @@ outputs:
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {[
-                { title: "Canvas", desc: "Prioritises topology, state & relationships." },
-                { title: "Node Config", desc: "Structured fields reduce syntax parsing." },
-                { title: "Code", desc: "Monospace & standard editor behavior." },
-                { title: "Runtime Status", desc: "Colour reserved for execution state." },
-                { title: "Cockpit", desc: "Intentionally denser for technical debugging." },
+                { title: "Canvas", desc: "Prioritises topology, state and relationships. Configuration detail stays outside nodes until needed." },
+                { title: "Node Configuration", desc: "Structured fields reduce the amount of syntax users parse while preserving the technical model." },
+                { title: "Code", desc: "Monospace formatting and editor behaviours remain familiar for code editing." },
+                { title: "Runtime Status", desc: "Colour reserved primarily for execution state (Running, Success, Failure, Warning)." },
+                { title: "Cockpit", desc: "Intentionally denser because users open it when inspecting technical details. Graph stays visible." },
               ].map((v, i) => (
-                <div key={i} className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1">
+                <div key={i} className="border-l-2 border-slate-200 pl-4 py-1 space-y-1">
                   <span className="font-mono text-xs font-bold text-slate-900 block">{v.title}</span>
-                  <p className="text-xs text-slate-600 font-sans leading-snug">{v.desc}</p>
+                  <p className="text-xs text-slate-600 font-sans leading-relaxed">{v.desc}</p>
                 </div>
               ))}
             </div>
@@ -3193,18 +3100,23 @@ outputs:
               </h2>
             </div>
 
-            {/* Dark Metric Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-6 rounded-2xl bg-slate-900 text-white space-y-1 shadow-lg border border-slate-800">
-                <div className="text-4xl font-black font-mono text-emerald-400">6 / 7</div>
-                <div className="text-sm font-bold text-slate-200">Identified Failed Node</div>
-                <p className="text-xs text-slate-400 font-sans">Participants identified the failed node without assistance.</p>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-6 pt-2 border-t border-slate-100">
+              <div className="border-l-2 border-slate-200 pl-3 py-1 space-y-1">
+                <div className="text-3xl font-black font-mono text-slate-900">6 / 7</div>
+                <div className="text-xs font-bold text-slate-800">Identified Failed Node</div>
+                <div className="text-[11px] text-slate-500">Participants identified failed node without assistance.</div>
               </div>
 
-              <div className="p-6 rounded-2xl bg-slate-900 text-white space-y-1 shadow-lg border border-slate-800">
-                <div className="text-4xl font-black font-mono text-blue-400">0</div>
-                <div className="text-sm font-bold text-slate-200">External Log Switches</div>
-                <p className="text-xs text-slate-400 font-sans">No participant needed to leave tested workflow to open external logs.</p>
+              <div className="border-l-2 border-slate-200 pl-3 py-1 space-y-1">
+                <div className="text-3xl font-black font-mono text-emerald-600">0</div>
+                <div className="text-xs font-bold text-slate-800">External Log Switches</div>
+                <div className="text-[11px] text-slate-500">No participant needed to open external logs.</div>
+              </div>
+
+              <div className="border-l-2 border-blue-500 pl-3 py-1 space-y-1">
+                <div className="text-lg font-black font-mono text-blue-600">Preserved Python</div>
+                <div className="text-xs font-bold text-slate-800">Preserved Implementation Control</div>
+                <div className="text-[11px] text-slate-500">Removed repetitive metadata code while preserving Python logic.</div>
               </div>
             </div>
 
@@ -3213,14 +3125,14 @@ outputs:
               <span className="font-mono text-xs font-bold text-slate-900 uppercase tracking-wider block border-b border-slate-200 pb-1">
                 What I Would Improve Next
               </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-1">
                   <span className="font-mono text-xs font-bold text-slate-900">Version Comparison</span>
                   <p className="text-xs text-slate-600 leading-relaxed font-sans">
                     Better way to compare what changed between versions: config, code, inputs and runtime results.
                   </p>
                 </div>
-                <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1">
+                <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-1">
                   <span className="font-mono text-xs font-bold text-slate-900">Parallel Failure Handling</span>
                   <p className="text-xs text-slate-600 leading-relaxed font-sans">
                     Add a pipeline-level failure summary before asking users to investigate individual nodes in parallel branches.
@@ -3229,15 +3141,18 @@ outputs:
               </div>
             </div>
 
-            {/* Key Takeaways */}
-            <div className="p-6 rounded-3xl bg-slate-900 text-white space-y-4 shadow-lg border border-slate-800">
+            {/* What I Learned */}
+            <div className="p-6 rounded-3xl bg-slate-900 text-white space-y-4 shadow-lg">
               <span className="font-mono text-xs font-bold text-blue-400 uppercase tracking-wider block">
                 WHAT I LEARNED
               </span>
-              <p className="text-sm sm:text-base text-slate-200 leading-relaxed font-sans">
-                My first instinct was to think of this as a canvas problem. It wasn't. It was a <strong className="text-white underline decoration-blue-500">continuity problem</strong>.
+              <p className="text-sm text-slate-300 leading-relaxed font-sans">
+                My first instinct was to think of this as a canvas problem. It wasn't. It was a <strong>continuity problem</strong>.
               </p>
-              <div className="p-4 rounded-2xl bg-blue-950/80 border border-blue-500/60 font-mono text-xs text-blue-200 font-bold">
+              <p className="text-sm text-slate-300 leading-relaxed font-sans">
+                The engineers already had a good mental model of nodes, pipelines and runs. The tooling kept breaking that model into YAML files, Python files, duplicate components, execution systems and logs.
+              </p>
+              <div className="pt-3 border-t border-white/10 font-mono text-xs text-blue-300 font-bold">
                 Structure the repetitive work. Preserve the technical work. Keep context attached to the object the user already understands.
               </div>
             </div>
