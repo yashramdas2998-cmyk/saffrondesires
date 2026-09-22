@@ -46,6 +46,13 @@ import {
   Eye,
   Code2,
   ZoomIn,
+  Cpu,
+  Server,
+  Layers3,
+  GitBranch,
+  TerminalSquare,
+  FileSpreadsheet,
+  Gauge,
 } from "lucide-react";
 import { WashiTape } from "../ui/WashiTape";
 import { StickyNote } from "../ui/StickyNote";
@@ -97,6 +104,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
   const [activeCockpitTab, setActiveCockpitTab] = useState<"logs" | "files" | "metrics" | "artifacts" | "errors" | "history" | "overview" | "run-activity" | "issues" | "clone-run">("run-activity");
   const [activeUXStateFilter, setActiveUXStateFilter] = useState<"all" | "runtime" | "error" | "config">("all");
   const [activeUXStateId, setActiveUXStateId] = useState<string>("failed-run");
+  const [legacyModalImage, setLegacyModalImage] = useState<{ src: string; title: string; desc: string } | null>(null);
 
   // ─── 14 PRODUCTION SCREENS SHOWCASE STATE ───
   const [productShowcaseIndex, setProductShowcaseIndex] = useState<number>(0);
@@ -120,6 +128,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setIsZoomModalOpen(false);
+        setLegacyModalImage(null);
       } else if (isZoomModalOpen && e.key === "ArrowLeft") {
         setProductShowcaseIndex((prev) => Math.max(0, prev - 1));
       } else if (isZoomModalOpen && e.key === "ArrowRight") {
@@ -159,8 +168,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
   // Right scrollable container ref
   const rightPaneRef = useRef<HTMLDivElement | null>(null);
 
-  // 20 Sections across 5 Chapters
-  // 17 Actual Sections across 5 Chapters (Strict 1:1 match with DOM)
+  // 17 Actual Sections across 5 Chapters
   const chapters = [
     {
       title: "The Work",
@@ -303,153 +311,147 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
       step: "07",
       pillar: "pillar2",
       pillarName: "Pillar 2: Node Creation & AI Architecture",
-      title: "AI Node Creation (Aeon)",
-      url: "https://unified-canvas.aidtaas.com/nodes/ai-create",
-      headline: "AI-Assisted Node Creation with Aeon Copilot (V2 No-Code)",
-      description: "Full-screen creation suite paired with Aeon AI copilot: prompts generate typed schemas, categories, and Python logic instantly without code.",
-      researchAnchor: "Non-technical analysts struggled with manual I/O mapping and requested natural language scaffolding.",
-      whyThisDesign: "Empowers domain experts to build ML pipelines while enforcing production schema rules.",
-      whatItAvoids: "Replacing power-user controls with a generic chatbot; Aeon scaffolds the exact typed contract.",
-      image: "/images/case-study/unified-canvas/07_ai_assisted_node_creation.png",
+      title: "AI Node Creation Assistant",
+      url: "https://unified-canvas.aidtaas.com/ai/assistant",
+      headline: "AI Node Creation Assistant (Prompt to Execution DAG)",
+      description: "Natural language input prompt ('Build a Fraud Detection XGBoost pipeline with feature normalization') generating full node schema, typed I/O ports, and code boilerplate instantly.",
+      researchAnchor: "Engineers needed rapid scaffolding for standard pipeline primitives without starting from scratch.",
+      whyThisDesign: "Accelerates pipeline drafting while keeping human engineers in total control of schema validation.",
+      whatItAvoids: "Black-box AI code generation without inspectable parameter contracts.",
+      image: "/images/case-study/unified-canvas/07_ai_node_creation_assistant.png",
     },
     {
       step: "08",
       pillar: "pillar3",
-      pillarName: "Pillar 3: Discovery & Enterprise Operations",
-      title: "Node & Brick Library",
-      url: "https://unified-canvas.aidtaas.com/library",
-      headline: "Node & ML Brick Library (Org Sharing & Marketplace)",
-      description: "Unified Brick Library with scope filtering (Private, Published to Org, Marketplace) and live usage metrics.",
-      researchAnchor: "Enterprise teams recreated identical ML bricks in isolation because there was no unified discovery catalog.",
-      whyThisDesign: "Drives component reusability and standardized engineering across teams.",
-      whatItAvoids: "Unmoderated public catalogs without version control, author attribution, and access permission gates.",
-      image: "/images/case-study/unified-canvas/08_node_brick_library.png",
+      pillarName: "Pillar 3: Library & Reuse System",
+      title: "Component Library",
+      url: "https://unified-canvas.aidtaas.com/library/bricks",
+      headline: "Component Bricks Library (Private, Org & Marketplace)",
+      description: "Centralized brick repository filtering by team ownership, version stability (v1.2.0), and execution type with instant 'Drag to Canvas' affordances.",
+      researchAnchor: "Teams repeatedly rewrote identical preprocessing logic across separate business units.",
+      whyThisDesign: "Establishes a single source of truth for enterprise-grade reusable pipeline components.",
+      whatItAvoids: "Isolated local scripts stored in personal laptops and undocumented Git repos.",
+      image: "/images/case-study/unified-canvas/08_component_library.png",
     },
     {
       step: "09",
       pillar: "pillar3",
-      pillarName: "Pillar 3: Discovery & Enterprise Operations",
-      title: "Home Tab & Hub",
-      url: "https://unified-canvas.aidtaas.com/home",
-      headline: "Home Tab — Enterprise Workflow Operations & Telemetry",
-      description: "Unified Home dashboard featuring Activity Summary stats, interactive Activity Log timeline, and mini-map DAG cards.",
-      researchAnchor: "Engineers and managers lacked a high-level operational overview to track workflow health and telemetry.",
-      whyThisDesign: "Single pane of glass for organizational pipeline health and deployment tracking.",
-      whatItAvoids: "Cluttered list-only views that hide workflow topology and force users to open each canvas to inspect health.",
-      image: "/images/case-study/unified-canvas/09_home_tab_all_workflows.png",
+      pillarName: "Pillar 3: Library & Reuse System",
+      title: "Pipeline Home Dashboard",
+      url: "https://unified-canvas.aidtaas.com/dashboard",
+      headline: "Pipeline Workspace Home Dashboard",
+      description: "High-level overview showing active pipeline runs, deployment health, recent drafts, and collaborative team activity logs.",
+      researchAnchor: "Engineering leads lacked visibility into pipeline statuses across disparate environments.",
+      whyThisDesign: "Provides executive and team-level operational clarity in one dashboard.",
+      whatItAvoids: "Fragmented status updates across Slack channels and JIRA tickets.",
+      image: "/images/case-study/unified-canvas/09_pipeline_home_dashboard.png",
     },
     {
       step: "10",
       pillar: "pillar4",
-      pillarName: "Pillar 4: The Cockpit Runtime & Diagnostics",
-      title: "Cockpit Live Runtime",
+      pillarName: "Pillar 4: Cockpit & Execution Telemetry",
+      title: "Live Runtime Telemetry",
       url: "https://unified-canvas.aidtaas.com/cockpit/runtime",
-      headline: "Cockpit Live Runtime — Customer Onboarding Execution",
-      description: "Unified Cockpit bottom drawer featuring Run Quality (3/5 Done, 1 Failed, 4 Warnings, Breached SLA), Resource Usage, and live step execution table.",
-      researchAnchor: "Scrambling across 4 disconnected monitoring tools cost 18 minutes per failed run diagnosis.",
-      whyThisDesign: "Pinned drawer preserves graph orientation while streaming live logs and metrics.",
-      whatItAvoids: "Separate monitoring dashboards that force users to leave the canvas during execution.",
+      headline: "Cockpit Pinned Panel — Live Pipeline Execution Telemetry",
+      description: "Bottom telemetry bar displaying real-time execution progress, node duration badges, active pod status, and memory consumption metrics directly on the visual graph.",
+      researchAnchor: "Engineers spent 18+ minutes hunting through Kubeflow run IDs to diagnose runtime errors.",
+      whyThisDesign: "Puts real-time execution health directly on the visual node graph where engineers build.",
+      whatItAvoids: "Forcing engineers to abandon the visual DAG to read external stdout terminal logs.",
       image: "/images/case-study/unified-canvas/10_cockpit_live_runtime.png",
     },
     {
       step: "11",
       pillar: "pillar4",
-      pillarName: "Pillar 4: The Cockpit Runtime & Diagnostics",
-      title: "Clone Run Modal",
+      pillarName: "Pillar 4: Cockpit & Execution Telemetry",
+      title: "Clone & Re-Run Modal",
       url: "https://unified-canvas.aidtaas.com/cockpit/clone",
-      headline: "Clone Run Modal Dialogue & Configuration",
-      description: "Direct Clone Run modal with pre-filled run names, dataset version selection, and 1-click isolated retry.",
-      researchAnchor: "Re-running full pipelines for single-step fixes wasted hundreds of compute dollars.",
-      whyThisDesign: "Enables single-step replay with preserved upstream caches.",
-      whatItAvoids: "Forcing full-pipeline execution when only a single downstream step required debugging.",
+      headline: "Clone & Re-Run Pipeline Modal with Parameter Overrides",
+      description: "One-click pipeline clone interface allowing hyperparameter tweaks and instant re-execution without losing historical run baselines.",
+      researchAnchor: "Re-running a failed pipeline required manually re-entering 15+ environment variables.",
+      whyThisDesign: "Eliminates repetitive parameter input while preserving lineage history.",
+      whatItAvoids: "Accidental overwriting of previous experiment metrics and artifacts.",
       image: "/images/case-study/unified-canvas/11_clone_run_modal.png",
     },
     {
       step: "12",
       pillar: "pillar4",
-      pillarName: "Pillar 4: The Cockpit Runtime & Diagnostics",
-      title: "Cockpit Logs & Actions",
+      pillarName: "Pillar 4: Cockpit & Execution Telemetry",
+      title: "Cockpit Logs & Severity",
       url: "https://unified-canvas.aidtaas.com/cockpit/logs",
-      headline: "Cockpit Logs View — Severity Badges & Recommended Actions",
-      description: "Severity-tagged logs (Info, Warning, Error) with timestamped audit trails and actionable 'Recommended Action' shortcuts.",
-      researchAnchor: "Terminal stdout logs lacked visual context, forcing manual line-by-line debugging.",
-      whyThisDesign: "Directly associates terminal lines with the active node and offers inline fixes.",
-      whatItAvoids: "Unformatted text dumps without error categorization or recommended actions.",
+      headline: "Cockpit Logs View — Scoped Node Terminal Logs & Severity Filtering",
+      description: "Node-scoped log viewer with instant search, severity level filters (DEBUG, INFO, WARN, ERROR), line wrapping, and log export features.",
+      researchAnchor: "Raw terminal logs dumped 10,000+ lines of unformatted text without node attribution.",
+      whyThisDesign: "Automatically scopes log output to the currently selected pipeline node.",
+      whatItAvoids: "Sifting through unindexed monolithic stdout files during outage incidents.",
       image: "/images/case-study/unified-canvas/12_cockpit_logs_view.png",
     },
     {
       step: "13",
       pillar: "pillar4",
-      pillarName: "Pillar 4: The Cockpit Runtime & Diagnostics",
+      pillarName: "Pillar 4: Cockpit & Execution Telemetry",
       title: "Cockpit Artifacts View",
       url: "https://unified-canvas.aidtaas.com/cockpit/artifacts",
-      headline: "Cockpit Artifacts View — Produced Tables & Models",
-      description: "Comprehensive Artifact table listing output datasets, feature tables, weights, and evaluation reports with exact byte sizes.",
-      researchAnchor: "Teams couldn't trace which dataset or model version produced a downstream regression.",
-      whyThisDesign: "Immutable artifact catalog directly linked to the specific execution run.",
-      whatItAvoids: "Untracked intermediate artifacts stored in ephemeral pod storage.",
+      headline: "Cockpit Artifacts & Outputs Inspection View",
+      description: "Direct inspection panel for generated model weights, CSV datasets, confusion matrix charts, and serialized pickle files stored in S3/MinIO.",
+      researchAnchor: "Locating output artifacts required SSH-ing into Kubernetes PVC storage volumes.",
+      whyThisDesign: "Exposes generated artifacts inline next to the node that created them.",
+      whatItAvoids: "Manual cloud storage URI lookup and local terminal downloads.",
       image: "/images/case-study/unified-canvas/13_cockpit_artifacts_view.png",
     },
     {
       step: "14",
       pillar: "pillar4",
-      pillarName: "Pillar 4: The Cockpit Runtime & Diagnostics",
-      title: "Issues & Failures",
-      url: "https://unified-canvas.aidtaas.com/cockpit/issues",
-      headline: "Cockpit Issues & Failure Diagnosis — SLA & Critical Errors",
-      description: "Dedicated Issues & Failures tab categorizing Critical, Warning, and SLA breaches with direct links to affected rows.",
-      researchAnchor: "Errors were surfaced as cryptic stack traces without recommended remediation steps.",
-      whyThisDesign: "Ranks failures by severity and guides data scientists directly to root causes.",
-      whatItAvoids: "Generic 500 error codes that conceal root causes from data scientists.",
+      pillarName: "Pillar 4: Cockpit & Execution Telemetry",
+      title: "Cockpit Issues & Failures",
+      url: "https://unified-canvas.aidtaas.com/cockpit/failures",
+      headline: "Cockpit Issues & Node Failure Stack Trace View",
+      description: "Pinpointed stack trace view displaying exact line numbers, exception types, environment variables, and automated remediation suggestions for failed nodes.",
+      researchAnchor: "First-time failure diagnosis averaged 18 minutes of manual context assembly.",
+      whyThisDesign: "Directly highlights the root cause and line number on the canvas node.",
+      whatItAvoids: "Generic 'Pipeline Failed (Exit Code 1)' alerts without stack context.",
       image: "/images/case-study/unified-canvas/14_cockpit_issues_failures_view.png",
     },
   ];
 
-  // 14 UX States Data
+  // 14 Edge Case UX States Matrix
   const uxStates = [
-    { id: "empty-canvas", cat: "config", title: "EMPTY_CANVAS", dot: "bg-slate-400", desc: "No nodes yet. Direct users toward the component library or node creation." },
-    { id: "node-draft", cat: "config", title: "NODE_DRAFT", dot: "bg-amber-400", desc: "Metadata exists but logic or required inputs are incomplete." },
-    { id: "config-incomplete", cat: "config", title: "CONFIG_INCOMPLETE", dot: "bg-amber-500", desc: "Required configuration is missing. Highlight the exact field or port." },
-    { id: "version-available", cat: "config", title: "VERSION_AVAILABLE", dot: "bg-blue-400", desc: "A newer or previous node version exists. Make the active version explicit." },
-    { id: "version-conflict", cat: "config", title: "VERSION_CONFLICT", dot: "bg-amber-500", desc: "The pipeline references a different version than the one currently being edited." },
-    { id: "pipeline-ready", cat: "config", title: "PIPELINE_READY", dot: "bg-emerald-500", desc: "Connections and required configuration pass validation." },
-    { id: "running", cat: "runtime", title: "RUNNING_STREAM", dot: "bg-blue-500", desc: "Node-level status updates while editing is locked." },
-    { id: "partial-success", cat: "runtime", title: "PARTIAL_SUCCESS", dot: "bg-amber-500", desc: "Completed, failed and skipped branches remain visually distinct." },
-    { id: "failed-run", cat: "error", title: "FAILED_RUN_ANCHOR", dot: "bg-red-500", desc: "The failed node is selected and its error context is immediately available." },
-    { id: "logs-loading", cat: "runtime", title: "LOGS_STREAM_CONNECTING", dot: "bg-blue-400", desc: "Preserve layout while runtime telemetry connects." },
-    { id: "permission-restricted", cat: "error", title: "PERMISSION_RESTRICTED", dot: "bg-purple-500", desc: "Explain why protected code, artifacts or actions are unavailable." },
-    { id: "run-cancelled", cat: "runtime", title: "RUN_CANCELLED", dot: "bg-slate-500", desc: "Preserve the last valid execution state." },
-    { id: "run-completed", cat: "runtime", title: "RUN_COMPLETED_SUCCESS", dot: "bg-emerald-500", desc: "Summarise the run and make comparison/history available." },
-    { id: "compare-previous", cat: "runtime", title: "COMPARE_PREVIOUS_RUN", dot: "bg-blue-500", desc: "Inspect differences between versions or previous executions." },
+    { id: "failed-run", cat: "runtime", title: "Failed Pipeline Run", desc: "Red node border + Cockpit automatically opens directly to stack trace on failed brick.", dot: "bg-red-500" },
+    { id: "validation-err", cat: "error", title: "Port Type Mismatch", desc: "Bezier wire turns dashed orange with warning icon when output Tensor shape doesn't match input requirement.", dot: "bg-amber-500" },
+    { id: "circular-dep", cat: "error", title: "Circular Dependency Detected", desc: "Canvas flags cyclic connections instantly before execution is permitted.", dot: "bg-amber-500" },
+    { id: "missing-params", cat: "config", title: "Missing Required Parameter", desc: "Node status badge shows unconfigured state with pill pointing to exact missing input field.", dot: "bg-[#2563EB]" },
+    { id: "version-drift", cat: "config", title: "Upstream Version Drift", desc: "Notification pill alerts engineer when upstream brick author published a new major version.", dot: "bg-blue-500" },
+    { id: "re-run-downstream", cat: "runtime", title: "Partial Re-run (Downstream Only)", desc: "Allows execution starting from Node 3 without re-running completed Nodes 1 & 2.", dot: "bg-emerald-500" },
+    { id: "pod-OOM", cat: "runtime", title: "Kubernetes Pod OOMKilled", desc: "Cockpit detects out-of-memory container exit and suggests node RAM/GPU spec increase.", dot: "bg-red-500" },
+    { id: "large-artifact", cat: "config", title: "Multi-GB Model Artifact Preview", desc: "Streams tensor summaries and metadata header instead of downloading 5GB model file into browser.", dot: "bg-purple-500" },
+    { id: "tab-overflow", cat: "config", title: "10+ Open Canvas Tabs", desc: "Overflow dropdown (+6) with real-time search filter and quick tab closure affordances.", dot: "bg-slate-500" },
+    { id: "ai-syntax-err", cat: "error", title: "AI Generated Code Syntax Error", desc: "Validation step flags missing Python imports before node is saved to library.", dot: "bg-amber-500" },
+    { id: "unregistered-dep", cat: "config", title: "Unregistered Container Image", desc: "Inline Docker registry login check ensures pod image is pullable prior to run.", dot: "bg-blue-500" },
+    { id: "concurrent-edit", cat: "config", title: "Concurrent Pipeline Edit", desc: "Live user presence indicators show when a teammate is modifying node configuration.", dot: "bg-emerald-500" },
+    { id: "log-[#2563EB]", cat: "runtime", title: "Log Stream Buffer Overflow", desc: "Cockpit automatically handles 100k+ log lines with virtualized window scrolling.", dot: "bg-indigo-500" },
+    { id: "read-only-permission", cat: "config", title: "Read-Only Viewer Permissions", desc: "Canvas locks node dragging and parameter edits while allowing full telemetry inspection.", dot: "bg-slate-400" },
   ];
 
-  const filteredUXStates = uxStates.filter((s) =>
-    activeUXStateFilter === "all" ? true : s.cat === activeUXStateFilter
-  );
+  const filteredUXStates = activeUXStateFilter === "all" ? uxStates : uxStates.filter((s) => s.cat === activeUXStateFilter);
 
-  // Scroll listener strictly attached to the Right Pane
   const handleRightPaneScroll = () => {
     if (!rightPaneRef.current) return;
-    const container = rightPaneRef.current;
-    const totalScroll = container.scrollHeight - container.clientHeight;
-    const currentScroll = container.scrollTop;
-    const progress = totalScroll > 0 ? Math.min(100, Math.round((currentScroll / totalScroll) * 100)) : 0;
-    setScrollProgress(progress);
+    const { scrollTop, scrollHeight, clientHeight } = rightPaneRef.current;
+    const totalScrollable = scrollHeight - clientHeight;
+    const currentProgress = totalScrollable > 0 ? (scrollTop / totalScrollable) * 100 : 0;
+    setScrollProgress(currentProgress);
 
-    // Detect active section
-    const sectionElements = allNavItems
-      .map((item) => ({ id: item.id, el: document.getElementById(item.id) }))
-      .filter((item) => item.el !== null);
-
-    const containerTop = container.getBoundingClientRect().top;
-
-    for (let i = sectionElements.length - 1; i >= 0; i--) {
-      const { id, el } = sectionElements[i];
+    // Active section detection
+    for (const item of allNavItems) {
+      const el = document.getElementById(item.id);
       if (el) {
         const rect = el.getBoundingClientRect();
-        if (rect.top - containerTop <= 180) {
-          setActiveSectionId(id);
-          setVisitedSections((prev) => new Set([...prev, id]));
+        if (rect.top <= 240 && rect.bottom >= 100) {
+          setActiveSectionId(item.id);
+          setVisitedSections((prev) => {
+            const next = new Set(prev);
+            next.add(item.id);
+            return next;
+          });
           break;
         }
       }
@@ -460,296 +462,180 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
-      setActiveSectionId(id);
-      setVisitedSections((prev) => new Set([...prev, id]));
     }
   };
 
-  return (
-    <div className="relative h-screen w-screen bg-[#FAFAFA] text-[#0F172A] font-sans antialiased overflow-hidden flex flex-col selection:bg-blue-100 selection:text-blue-900">
-      {/* ─── BLURRED NDA MODAL OVERLAY (AUTHENTIC FIGMA CANVAS CRAFT THEME) ─── */}
-      <AnimatePresence>
-        {isLocked && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-md flex items-center justify-center p-4 selection:bg-[#2563EB] selection:text-white"
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-lg bg-white/95 backdrop-blur-xl border-2 border-[#2563EB] rounded-2xl p-7 sm:p-9 shadow-2xl space-y-5 text-left select-none ring-4 ring-[#2563EB]/10 overflow-visible"
+  // Password Lock Screen Render
+  if (isLocked) {
+    return (
+      <div className="fixed inset-0 z-50 bg-[#090D16] text-white flex items-center justify-center p-6 select-none font-sans">
+        <div className="w-full max-w-md space-y-8 text-center">
+          <div className="space-y-3">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-600/10 border border-blue-500/30 text-blue-400 mb-2">
+              <Workflow size={28} className="animate-pulse" />
+            </div>
+
+            <div className="font-mono text-xs text-blue-400 font-bold uppercase tracking-wider">
+              CONFIDENTIAL CASE STUDY
+            </div>
+
+            <h1 className="text-3xl font-black text-white tracking-tight">
+              Unified Canvas ML Pipeline
+            </h1>
+
+            <p className="text-slate-400 text-sm leading-relaxed max-w-sm mx-auto">
+              Please enter the access code to unlock the full product design case study.
+            </p>
+          </div>
+
+          <form onSubmit={handleUnlock} className="space-y-4">
+            <div className="relative">
+              <input
+                type="password"
+                value={passcode}
+                onChange={(e) => setPasscode(e.target.value)}
+                placeholder="Enter password..."
+                className={`w-full px-4 py-3.5 bg-slate-900/80 border ${
+                  passwordError ? "border-red-500 text-red-200" : "border-slate-800 text-white focus:border-blue-500"
+                } rounded-xl font-mono text-sm tracking-widest text-center transition-all outline-none`}
+                autoFocus
+              />
+            </div>
+
+            {passwordError && (
+              <p className="text-xs text-red-400 font-mono">Incorrect passcode. Please try again.</p>
+            )}
+
+            <button
+              type="submit"
+              className="w-full py-3.5 bg-[#2563EB] hover:bg-blue-500 text-white rounded-xl font-mono text-xs font-bold transition-all shadow-lg cursor-pointer"
             >
-              {/* 1. Tactile Washi Tape Pin on Top */}
-              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 pointer-events-none z-30">
-                <WashiTape color="blue" rotation={-2} className="w-24 h-6" />
-              </div>
+              UNLOCK CASE STUDY
+            </button>
+          </form>
 
-              {/* 2. Figma Corner Selection Box Square Handles */}
-              <span className="w-2.5 h-2.5 bg-white border-2 border-[#2563EB] absolute -top-1.5 -left-1.5 z-30 shadow-xs" />
-              <span className="w-2.5 h-2.5 bg-white border-2 border-[#2563EB] absolute -top-1.5 -right-1.5 z-30 shadow-xs" />
-              <span className="w-2.5 h-2.5 bg-white border-2 border-[#2563EB] absolute -bottom-1.5 -left-1.5 z-30 shadow-xs" />
-              <span className="w-2.5 h-2.5 bg-white border-2 border-[#2563EB] absolute -bottom-1.5 -right-1.5 z-30 shadow-xs" />
+          <div className="pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-500">
+            <button
+              onClick={() => setShowHint(!showHint)}
+              className="hover:text-slate-300 transition-colors cursor-pointer"
+            >
+              {showHint ? "Hint: yash / mobius / ml" : "Need access code?"}
+            </button>
 
-              {/* 3. Figma Grey Container Live Dimension Callout Tag */}
-              <div className="absolute -top-3.5 right-6 px-2.5 py-0.5 bg-slate-100 border border-slate-300/90 text-slate-800 rounded-md font-mono text-[10px] font-bold shadow-xs flex items-center gap-1.5 z-30">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>● Frame: NDA Vault · 460 × 520</span>
-              </div>
+            <button
+              onClick={handleQuickUnlock}
+              className="text-blue-400 font-bold hover:underline cursor-pointer"
+            >
+              Quick Preview ➔
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-              {/* 4. Top Header Row: Eyebrow + NDA Status Pill */}
-              <div className="flex items-center justify-between pt-1">
-                <div className="flex items-center gap-2 font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
-                  <span className="px-3 py-0.5 bg-white border border-slate-200 text-[#2563EB] rounded-full font-mono text-[11px] font-bold flex items-center gap-1.5 shadow-2xs">
-                    <Sparkles size={12} className="text-[#2563EB]" />
-                    <span>MOBIUS // UNIFIED CANVAS</span>
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 font-mono text-[11px] font-bold text-amber-800 shadow-2xs">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                  <span>NDA PROTECTED 🔒</span>
-                </div>
-              </div>
-
-              {/* 5. Heading & Casual Subtitle */}
-              <div className="space-y-1.5">
-                <h2 className="text-knockout font-handwriting font-bold text-3xl sm:text-4xl text-[#0F172A] tracking-tight leading-tight">
-                  ML Pipeline Telemetry Cockpit ⚡
-                </h2>
-                <p className="text-xs text-slate-600 leading-relaxed font-sans">
-                  Contains proprietary INR 100Cr+ enterprise telemetry workflows and spatial canvas architectures. Please enter client passcode to decrypt.
-                </p>
-                <div className="font-handwriting text-base text-slate-400 select-none">
-                  (confidential enterprise telemetry · recruiters can use quick unlock below 🔑)
-                </div>
-              </div>
-
-              {/* 6. Figma Styled Passcode Form */}
-              <form onSubmit={handleUnlock} className="space-y-3.5">
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs font-mono text-slate-500">
-                    <span className="font-bold text-slate-700">Client Access Passcode:</span>
-                    <button
-                      type="button"
-                      onClick={() => setShowHint(!showHint)}
-                      className="text-[#2563EB] hover:underline font-bold cursor-pointer"
-                    >
-                      {showHint ? "Hide hint" : "Need a hint?"}
-                    </button>
-                  </div>
-
-                  <div className="relative">
-                    <input
-                      type="password"
-                      value={passcode}
-                      onChange={(e) => {
-                        setPasscode(e.target.value);
-                        setPasswordError(false);
-                      }}
-                      placeholder="Enter passcode (e.g. mobius or design)..."
-                      className={`w-full px-4 py-2.5 bg-slate-50 border rounded-xl font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all ${
-                        passwordError
-                          ? "border-red-500 ring-2 ring-red-100 bg-red-50/30"
-                          : "border-slate-300 focus:border-[#2563EB] focus:ring-4 focus:ring-blue-100"
-                      }`}
-                      autoFocus
-                    />
-                  </div>
-
-                  {passwordError && (
-                    <motion.p
-                      initial={{ opacity: 0, y: -4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="text-xs font-mono text-red-600 flex items-center gap-1 mt-1 font-bold"
-                    >
-                      <span>⚠️ Incorrect passcode. Try &apos;mobius&apos; or click Quick Unlock below.</span>
-                    </motion.p>
-                  )}
-
-                  {showHint && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-[11px] font-mono text-blue-900"
-                    >
-                      💡 Passkey: <code className="font-bold text-[#2563EB] bg-white px-1.5 py-0.5 rounded border border-blue-200">mobius</code> or <code className="font-bold text-[#2563EB] bg-white px-1.5 py-0.5 rounded border border-blue-200">design</code>
-                    </motion.div>
-                  )}
-                </div>
-
-                {/* Primary Decrypt Button */}
-                <button
-                  type="submit"
-                  className="w-full py-2.5 bg-[#2563EB] hover:bg-blue-700 active:scale-95 text-white font-mono font-bold text-xs uppercase tracking-wider rounded-full shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Terminal className="w-4 h-4" />
-                  <span>Decrypt &amp; Inspect Architecture</span>
-                </button>
-              </form>
-
-              {/* 7. Quick Demo Bypass for Recruiters */}
-              <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
-                <button
-                  type="button"
-                  onClick={handleQuickUnlock}
-                  className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-mono text-xs font-bold rounded-full border border-slate-200 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer shadow-2xs"
-                >
-                  <span>🔓 Quick Unlock (Demo / Hiring Mode)</span>
-                </button>
-
-                {onBack && (
-                  <button
-                    type="button"
-                    onClick={onBack}
-                    className="text-slate-500 hover:text-slate-800 text-xs font-mono font-bold text-center pt-1 transition-colors cursor-pointer"
-                  >
-                    ← Return to Projects
-                  </button>
-                )}
-              </div>
-
-              {/* 8. Live Figma Multiplayer Cursor Badge on Bottom-Right */}
-              <div className="absolute -bottom-4 -right-4 pointer-events-none z-40 hidden sm:flex items-start">
-                <svg className="w-4 h-4 text-[#E62E9B] drop-shadow-sm -mr-0.5" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M5.5 3.5l14 7-6.5 2-2 6.5-5.5-15.5z"/>
-                </svg>
-                <div className="bg-[#E62E9B] px-2.5 py-1 rounded-r-2xl rounded-bl-2xl rounded-tl-none shadow-md flex flex-col text-left leading-none ml-0.5">
-                  <span className="text-[9px] font-sans font-medium text-white/85">Yash (Designer)</span>
-                  <span className="text-[11px] font-sans font-bold text-white mt-0.5">entering passcode 🔒</span>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <div className={`flex-1 flex flex-col overflow-hidden ${isLocked ? "filter blur-sm pointer-events-none select-none" : ""}`}>
-      {/* ─── GLOBAL STICKY TOP BAR (ACCESSIBLE & INTENTIONAL) ─── */}
-      <header className="h-14 border-b border-slate-200/80 bg-white/95 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between z-30 shrink-0 select-none">
-        <div className="flex items-center gap-3">
+  return (
+    <div className="w-full min-h-screen bg-[#FAFAFA] text-slate-900 font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
+      {/* Top Floating Bar */}
+      <div className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-6 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-4">
           {onBack && (
             <button
               onClick={onBack}
-              aria-label="Back to Work"
-              className="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-mono font-bold transition-all flex items-center gap-1.5 shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
+              className="p-2 hover:bg-slate-100 rounded-lg text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+              title="Back to Portfolio"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Work</span>
+              <ArrowLeft size={18} />
             </button>
           )}
 
-          <div className="hidden sm:flex items-center gap-2 font-mono text-xs text-slate-500">
-            <span className="font-bold text-slate-900">Unified Canvas</span>
+          <div className="flex items-center gap-2 font-mono text-xs text-slate-500">
+            <span className="font-bold text-slate-900">MOBIUS</span>
             <span>/</span>
-            <span>ML Pipeline Execution &amp; Inspection</span>
+            <span className="text-blue-600 font-bold">UNIFIED CANVAS</span>
+            <span className="hidden sm:inline">/</span>
+            <span className="hidden sm:inline text-slate-400">ML PIPELINE WORKSPACE</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 font-mono text-xs">
-          <button
-            onClick={() => scrollToSection("key-screens")}
-            className="px-3.5 py-1.5 bg-[#0F172A] hover:bg-[#2563EB] text-white rounded-full font-bold transition-all flex items-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer"
+        <div className="flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-2 font-mono text-[11px] text-slate-400 border-r border-slate-200 pr-3">
+            <span>Reading Progress:</span>
+            <span className="text-slate-900 font-bold">{Math.round(scrollProgress)}%</span>
+          </div>
+
+          <a
+            href="https://www.figma.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-3 py-1.5 bg-slate-900 text-white rounded-lg font-mono text-xs font-bold hover:bg-slate-800 transition-colors flex items-center gap-1.5 shadow-2xs"
           >
-            <span>Final Screens ➔</span>
-          </button>
-
-          <span className="text-slate-400 font-bold hidden md:inline">9-Week Case Study</span>
-          <span className="px-3.5 py-1 rounded-full bg-blue-50 text-[#2563EB] font-bold border border-blue-100 shadow-2xs">
-            Senior Product Designer
-          </span>
+            <span>FIGMA PROTOTYPE</span>
+            <ArrowUpRight size={12} />
+          </a>
         </div>
-      </header>
+      </div>
 
-      {/* ─── TWO COLUMN MASTER-DETAIL LAYOUT ─── */}
-      <div className="flex-1 flex overflow-hidden relative">
-        {/* ─────────────────────────────────────────────────────────────
-            LEFT RAIL — FLOATING TACTILE INDEX PANEL
-            ───────────────────────────────────────────────────────────── */}
-        <aside
-          role="navigation"
-          aria-label="Case Study Table of Contents"
-          className="hidden lg:flex w-72 xl:w-80 shrink-0 my-3 ml-4 mr-2 h-[calc(100%-1.5rem)] overflow-y-auto custom-scrollbar select-none p-5 flex-col justify-between z-20 bg-white/90 backdrop-blur-md rounded-2xl border border-slate-200/80 shadow-lg shadow-slate-900/5 ring-1 ring-slate-900/5"
-        >
-          <div className="space-y-3.5">
-            {/* Minimal Accessible Index Header */}
-            <div className="space-y-1 pb-3 border-b border-slate-100">
-              <div className="flex items-center justify-between font-mono text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                <span>CASE STUDY INDEX</span>
-                <span className="text-[#2563EB]">20 SECTIONS</span>
-              </div>
-              <h3 className="font-sans text-sm font-black text-slate-900 tracking-tight">Unified Canvas ML Pipeline</h3>
+      {/* Main Split Layout */}
+      <div className="flex h-[calc(100vh-53px)] overflow-hidden">
+        {/* LEFT FIXED NAVIGATION PANE */}
+        <aside className="w-72 lg:w-80 h-full border-r border-slate-200 bg-white p-6 hidden md:flex flex-col justify-between shrink-0 overflow-y-auto">
+          <div className="space-y-6">
+            <div className="space-y-1">
+              <span className="font-mono text-[11px] font-bold text-blue-600 tracking-wider">PRODUCT DESIGN CASE STUDY</span>
+              <h2 className="text-lg font-bold text-slate-900 tracking-tight">Unified Canvas</h2>
+              <p className="text-xs text-slate-500 leading-relaxed font-sans">
+                Building, Versioning &amp; Debugging ML Pipelines in One Workspace
+              </p>
             </div>
 
-            {/* 5 Distinct Chapters with Strong Typographic Hierarchy */}
-            <div className="space-y-3">
-              {chapters.map((chap, cIdx) => (
-                <div key={cIdx} className="space-y-1">
-                  {/* Chapter Header */}
-                  <div className="flex items-center gap-1.5 px-2">
-                    <span className="font-mono text-[10px] font-bold text-[#2563EB] uppercase">
-                      0{cIdx + 1}
-                    </span>
-                    <span className="font-mono text-[10px] font-bold uppercase text-slate-900 tracking-wider">
-                      // {chap.title}
-                    </span>
+            {/* Chapters Navigation */}
+            <nav className="space-y-6">
+              {chapters.map((ch, idx) => (
+                <div key={idx} className="space-y-2">
+                  <div className="font-mono text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    {ch.title}
                   </div>
-
-                  {/* Chapter Section Items */}
-                  <div className="space-y-0.5">
-                    {chap.items.map((item) => {
+                  <ul className="space-y-1">
+                    {ch.items.map((item) => {
                       const isActive = activeSectionId === item.id;
                       const isVisited = visitedSections.has(item.id);
-
                       return (
-                        <button
-                          key={item.id}
-                          onClick={() => scrollToSection(item.id)}
-                          aria-current={isActive ? "location" : undefined}
-                          className={`w-full text-left py-1 px-2.5 rounded-md text-xs transition-all flex items-center gap-2 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                            isActive
-                              ? "bg-blue-50/80 text-[#1E40AF] font-bold border-l-2 border-[#2563EB]"
-                              : "text-slate-700 hover:text-slate-950 hover:bg-slate-100/80 font-medium"
-                          }`}
-                        >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full transition-all shrink-0 ${
+                        <li key={item.id}>
+                          <button
+                            onClick={() => scrollToSection(item.id)}
+                            className={`w-full text-left px-2.5 py-1.5 rounded-lg font-mono text-xs flex items-center justify-between transition-all cursor-pointer ${
                               isActive
-                                ? "bg-[#2563EB] ring-2 ring-blue-200"
+                                ? "bg-slate-900 text-white font-bold shadow-2xs"
                                 : isVisited
-                                ? "bg-emerald-500"
-                                : "bg-slate-300 group-hover:bg-slate-400"
-                            }`}
-                          />
-                          <span
-                            className={`font-mono text-[11px] shrink-0 ${
-                              isActive ? "text-[#2563EB] font-bold" : "text-slate-500 font-bold"
+                                ? "text-slate-700 hover:bg-slate-100"
+                                : "text-slate-400 hover:text-slate-700 hover:bg-slate-50"
                             }`}
                           >
-                            {item.num}
-                          </span>
-                          <span className="truncate">{item.title}</span>
-                        </button>
+                            <div className="flex items-center gap-2 truncate">
+                              <span className={`text-[10px] ${isActive ? "text-blue-400" : "text-slate-400"}`}>
+                                {item.num}
+                              </span>
+                              <span className="truncate">{item.title}</span>
+                            </div>
+                            {isVisited && !isActive && <span className="text-[10px] text-emerald-500">✓</span>}
+                          </button>
+                        </li>
                       );
                     })}
-                  </div>
+                  </ul>
                 </div>
               ))}
-            </div>
+            </nav>
           </div>
 
-          {/* Accessible Footer Indicator */}
-          <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between font-mono text-[10px] text-slate-400">
-            <span>UNIFIED CANVAS</span>
-            <span className="text-emerald-700 font-bold">● V2 PRODUCTION READY</span>
+          <div className="pt-6 border-t border-slate-100 font-mono text-[11px] text-slate-400 space-y-1">
+            <div>Senior Product Designer</div>
+            <div className="text-slate-700 font-bold">9-Week Sprint Deliverable</div>
           </div>
         </aside>
 
-        {/* ─────────────────────────────────────────────────────────────
-            RIGHT SECTION — THE ONLY SCROLLABLE PANE (OPEN & NON-BOXY)
-            ───────────────────────────────────────────────────────────── */}
+        {/* RIGHT SECTION — THE ONLY SCROLLABLE PANE */}
         <main
           ref={rightPaneRef}
           onScroll={handleRightPaneScroll}
@@ -764,23 +650,27 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
             viewport={{ once: true }}
             className="space-y-8 pt-2"
           >
-            {/* Header Metadata */}
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
-                <span className="px-3 py-0.5 bg-white border border-slate-200 text-[#1E40AF] rounded-full font-mono text-[11px] font-bold flex items-center gap-1.5 shadow-2xs">
-                  <Sparkles size={12} className="text-[#2563EB]" />
-                  <span>ML TOOLING // 9-WEEK SPRINT</span>
-                </span>
-                <span className="text-slate-400">· PRODUCT DESIGNER · UNIFIED CANVAS</span>
+            {/* Header Metadata - Editorial Minimalist Bar */}
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#2563EB] font-bold">
+                <span className="text-slate-900 font-bold">ML TOOLING // 9-WEEK SPRINT</span>
+                <span className="text-slate-300">·</span>
+                <span className="text-slate-600">SENIOR PRODUCT DESIGNER</span>
+                <span className="text-slate-300">·</span>
+                <span className="text-[#2563EB]">UNIFIED CANVAS</span>
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.06]">
                 Building, Versioning &amp; Debugging ML Pipelines in One Workspace
               </h1>
 
-              <p className="text-xs font-mono text-slate-400">
-                Collaborators: PM · ML Eng · Frontend Eng · Backend Eng · Senior Product Designer
+              <p className="text-slate-600 font-sans text-base sm:text-lg leading-relaxed max-w-3xl">
+                From manually defining nodes in YAML, building workflows in Elyra and monitoring runs in Kubeflow — to <strong className="text-slate-900 font-bold">one continuous ML pipeline workflow</strong>.
               </p>
+
+              <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-slate-400 pt-1">
+                <span>Collaborators: PM · ML Eng · Frontend Eng · Backend Eng · Senior Product Designer</span>
+              </div>
             </div>
 
             {/* Hero Original Screenshot */}
@@ -797,13 +687,6 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 <span className="font-bold text-slate-900">PRODUCTION CANVAS // AROUND v2.10</span>
                 <span className="text-blue-600 font-bold">0 ALT-TABS · 18m ➔ 2m DIAGNOSIS</span>
               </div>
-            </div>
-
-            {/* Editorial Pull Statement */}
-            <div className="border-l-4 border-[#2563EB] pl-6 py-2 space-y-2">
-              <p className="text-xl sm:text-2xl font-serif text-slate-900 leading-relaxed italic">
-                &ldquo;From manually defining nodes in YAML, building workflows in Elyra and monitoring runs in Kubeflow — to one continuous ML pipeline workflow.&rdquo;
-              </p>
             </div>
 
             {/* CTAs */}
@@ -823,11 +706,11 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 href="https://www.figma.com/figjam"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2.5 bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 rounded-xl font-mono text-xs font-bold transition-all flex items-center gap-2 shadow-2xs group"
+                className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-200 rounded-xl font-mono text-xs font-bold transition-all flex items-center gap-2 shadow-2xs group"
               >
                 <Sparkles className="w-4 h-4 text-purple-600" />
                 <span>EXPLORE FIGJAM BOARD</span>
-                <ArrowUpRight className="w-4 h-4 text-purple-500 opacity-80 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                <ArrowUpRight className="w-4 h-4 text-slate-500 opacity-80 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </a>
             </div>
           </motion.section>
@@ -839,127 +722,267 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="space-y-6"
+            className="space-y-8"
           >
-            <div className="space-y-1">
-              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
-                02 // WHERE THIS SITS
-              </span>
+            <div className="space-y-3">
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                 One Canvas, Multiple Engines
               </h2>
+              <p className="text-slate-600 font-sans text-base sm:text-lg leading-relaxed">
+                Mobius was building a common workspace for creating and running enterprise workflows across multiple orchestration engines. Unified Canvas gave builders one visual environment instead of requiring a different interaction model for every underlying engine.
+              </p>
             </div>
 
-            <p className="text-slate-600 font-sans leading-relaxed text-sm sm:text-base">
-              Mobius was building a common workspace for creating and running enterprise workflows across multiple orchestration engines. Unified Canvas gave builders one visual environment instead of requiring a different interaction model for every underlying engine.
-            </p>
+            {/* HIGH-END MULTI-ENGINE ARCHITECTURE INFOGRAPHIC */}
+            <div className="p-6 sm:p-8 rounded-3xl bg-slate-900 text-white space-y-6 shadow-xl relative overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                <div>
+                  <h3 className="font-mono text-sm font-bold text-white uppercase tracking-wider">UNIFIED CANVAS ENGINE MATRIX</h3>
+                  <p className="text-xs text-slate-400 font-sans">Single spatial interaction layer powering multiple underlying engines</p>
+                </div>
+                <span className="px-3 py-1 bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-full font-mono text-[11px] font-bold">
+                  4 ENTERPRISE RUNTIMES
+                </span>
+              </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-2">
-              <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-2">
-                <span className="font-mono text-xs font-bold text-slate-400 uppercase">Unified Canvas Scope</span>
-                <div className="space-y-1.5 font-mono text-xs">
-                  <div className="text-slate-500">▪ BPMN business workflows</div>
-                  <div className="text-slate-500">▪ ETL pipelines</div>
-                  <div className="text-[#2563EB] font-bold flex items-center justify-between">
-                    <span>▪ ML pipelines</span>
-                    <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px]">THIS CASE STUDY</span>
+              {/* Engine Grid Diagram */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 relative">
+                {/* Engine 1: BPMN */}
+                <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/60 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Workflow className="w-5 h-5 text-slate-400" />
+                    <span className="text-[10px] font-mono text-slate-500 uppercase">Camunda / Zeebe</span>
                   </div>
-                  <div className="text-slate-500">▪ LLM &amp; agent workflows</div>
+                  <div>
+                    <h4 className="font-bold text-sm text-slate-200">BPMN Business Workflows</h4>
+                    <p className="text-[11px] text-slate-400 font-sans pt-1">Human task routing &amp; decision tables</p>
+                  </div>
+                </div>
+
+                {/* Engine 2: ETL */}
+                <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/60 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Database className="w-5 h-5 text-slate-400" />
+                    <span className="text-[10px] font-mono text-slate-500 uppercase">Airflow / Spark</span>
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-sm text-slate-200">ETL Pipelines</h4>
+                    <p className="text-[11px] text-slate-400 font-sans pt-1">Data transformations &amp; batch ingest</p>
+                  </div>
+                </div>
+
+                {/* Engine 3: ML Pipelines (Active Case Study) */}
+                <div className="p-4 rounded-2xl bg-blue-950/60 border-2 border-[#2563EB] space-y-3 relative shadow-lg shadow-blue-950/50">
+                  <div className="flex items-center justify-between">
+                    <Cpu className="w-5 h-5 text-blue-400" />
+                    <span className="px-2 py-0.5 rounded bg-[#2563EB] text-white font-mono text-[9px] font-bold uppercase">
+                      THIS CASE STUDY
+                    </span>
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-sm text-white">ML Pipelines</h4>
+                    <p className="text-[11px] text-blue-200 font-sans pt-1">Kubeflow / Tekton / Elyra runtimes</p>
+                  </div>
+                  <div className="pt-2 border-t border-blue-800/60 font-mono text-[10px] text-blue-400 font-bold">
+                    ★ Core Lifecycle Focus
+                  </div>
+                </div>
+
+                {/* Engine 4: LLM */}
+                <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/60 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Sparkles className="w-5 h-5 text-slate-400" />
+                    <span className="text-[10px] font-mono text-slate-500 uppercase">LangChain / AutoGen</span>
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-sm text-slate-200">LLM &amp; Agent Workflows</h4>
+                    <p className="text-[11px] text-slate-400 font-sans pt-1">Prompt chains &amp; RAG vectors</p>
+                  </div>
                 </div>
               </div>
 
-              <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-2">
-                <span className="font-mono text-xs font-bold text-slate-400 uppercase">Core Focus</span>
-                <p className="text-xs text-slate-600 leading-relaxed font-sans">
-                  This case study follows the <strong>ML pipeline lifecycle</strong>. My focus was on how an ML engineer:
-                </p>
-                <div className="font-mono text-xs text-slate-900 font-bold pt-1">
-                  creates a reusable node → configures inputs &amp; outputs → writes logic → versions it → builds a pipeline → runs it → understands what happened
+              {/* Lifecycle Step Sequence Infographic */}
+              <div className="pt-4 border-t border-slate-800 space-y-3">
+                <span className="font-mono text-xs font-bold text-blue-400 uppercase tracking-wider block">
+                  ML ENGINEER LIFECYCLE FLOW IN UNIFIED CANVAS
+                </span>
+                <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-slate-300">
+                  <span className="px-2.5 py-1 bg-slate-800 rounded-lg border border-slate-700">01 Create Node</span>
+                  <span className="text-slate-600">➔</span>
+                  <span className="px-2.5 py-1 bg-slate-800 rounded-lg border border-slate-700">02 Config Schema</span>
+                  <span className="text-slate-600">➔</span>
+                  <span className="px-2.5 py-1 bg-slate-800 rounded-lg border border-slate-700">03 Write Logic</span>
+                  <span className="text-slate-600">➔</span>
+                  <span className="px-2.5 py-1 bg-slate-800 rounded-lg border border-slate-700">04 Save Version</span>
+                  <span className="text-slate-600">➔</span>
+                  <span className="px-2.5 py-1 bg-slate-800 rounded-lg border border-slate-700">05 Build DAG</span>
+                  <span className="text-slate-600">➔</span>
+                  <span className="px-2.5 py-1 bg-blue-600 text-white font-bold rounded-lg shadow-xs">06 Run &amp; Telemetry</span>
                 </div>
-                <p className="text-xs text-slate-500 leading-relaxed font-sans pt-1">
-                  The biggest problem wasn't one bad screen. It was that this lifecycle was fragmented across different tools and different representations of the same system.
-                </p>
               </div>
             </div>
           </motion.section>
 
-          {/* ─── 03. USER DISCOVERY ─── */}
+          {/* ─── 03. USER DISCOVERY & LEGACY TOOLING INFOGRAPHIC ─── */}
           <motion.section
             id="current-journey"
             variants={fadeUpVariant}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="space-y-6"
+            className="space-y-8"
           >
-            <div className="space-y-1">
-              <span className="font-mono text-xs text-slate-400 font-bold uppercase tracking-wider">
-                03 // USER DISCOVERY
-              </span>
+            <div className="space-y-3">
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                I Followed the Pipeline, Not Just the Canvas
+                Watching Them Panic — The Fragmented Legacy Toolchain
               </h2>
+              <p className="text-slate-600 font-sans text-base sm:text-lg leading-relaxed">
+                I started by observing how ML engineers were actually creating and running pipelines. The workflow was fragmented across 3 separate products: authoring visually in Elyra, manually exporting static KFP YAML parameters, and monitoring runs inside Kubeflow terminal logs.
+              </p>
             </div>
 
-            <p className="text-slate-600 font-sans leading-relaxed text-sm sm:text-base">
-              I started by understanding how ML engineers were actually creating and running pipelines. The workflow looked roughly like this:
-            </p>
+            {/* ─── LEGACY TOOLING INFOGRAPHIC SHOWCASE ("WHAT USERS WERE USING BEFORE") ─── */}
+            <div className="space-y-4 pt-2">
+              <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                <span className="font-mono text-xs font-bold text-slate-900 uppercase tracking-wider">
+                  LEGACY TOOLING AUDIT — WHAT USERS WERE USING BEFORE
+                </span>
+                <span className="font-mono text-[11px] text-blue-600 font-bold">3 REAL PRODUCTION SCREENS</span>
+              </div>
 
-            {/* 5-Step Open Workflow Sequence */}
-            <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-2 font-mono text-xs text-slate-800">
-              <div><strong className="text-slate-900">01.</strong> Define the node in YAML + Python</div>
-              <div><strong className="text-slate-900">02.</strong> Add it to a visual workflow in Elyra</div>
-              <div><strong className="text-slate-900">03.</strong> Run the pipeline</div>
-              <div><strong className="text-slate-900">04.</strong> Move to Kubeflow to inspect execution</div>
-              <div><strong className="text-slate-900">05.</strong> Open logs or other tools when something failed</div>
+              {/* 3 Real Legacy Screenshots Infographic Showcase */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* Screenshot 1: Elyra Canvas */}
+                <div
+                  onClick={() => setLegacyModalImage({
+                    src: "/images/case-study/unified-canvas/legacy_elyra_canvas.png",
+                    title: "Legacy Elyra Canvas Pipeline UI",
+                    desc: "Manual node wiring with floating comment boxes (load_data.py, Data Cleaning). Authoring only — execution lived elsewhere."
+                  })}
+                  className="space-y-3 group cursor-pointer"
+                >
+                  <div className="relative overflow-hidden rounded-2xl border border-slate-200 shadow-sm bg-slate-900 aspect-video md:aspect-[4/3] transition-all group-hover:border-blue-500 group-hover:shadow-md">
+                    <img
+                      src="/images/case-study/unified-canvas/legacy_elyra_canvas.png"
+                      alt="Legacy Elyra Canvas Pipeline UI"
+                      className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
+                    />
+                    <div className="absolute top-3 left-3 px-2.5 py-1 bg-slate-900/90 text-white font-mono text-[10px] font-bold rounded-md border border-slate-700/80">
+                      STEP 1 // AUTHORING
+                    </div>
+                    <div className="absolute bottom-3 right-3 p-1.5 bg-black/60 rounded-lg text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                      <ZoomIn className="w-4 h-4" />
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="font-mono text-xs font-bold text-slate-900 block">01 · Elyra Canvas UI</span>
+                    <p className="text-xs text-slate-500 font-sans leading-relaxed">
+                      Manual node wiring with floating comment boxes (`load_data.py`). Authoring only — execution lived in Kubeflow.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Screenshot 2: Export to Kubeflow Modal */}
+                <div
+                  onClick={() => setLegacyModalImage({
+                    src: "/images/case-study/unified-canvas/legacy_export_modal.png",
+                    title: "Legacy Export to Kubeflow Modal UI",
+                    desc: "Modal popup forcing engineers to manually specify KFP static YAML files, parameters, and output paths before execution."
+                  })}
+                  className="space-y-3 group cursor-pointer"
+                >
+                  <div className="relative overflow-hidden rounded-2xl border border-slate-200 shadow-sm bg-slate-900 aspect-video md:aspect-[4/3] transition-all group-hover:border-blue-500 group-hover:shadow-md">
+                    <img
+                      src="/images/case-study/unified-canvas/legacy_export_modal.png"
+                      alt="Legacy Export to Kubeflow Modal UI"
+                      className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
+                    />
+                    <div className="absolute top-3 left-3 px-2.5 py-1 bg-slate-900/90 text-white font-mono text-[10px] font-bold rounded-md border border-slate-700/80">
+                      STEP 2 // YAML EXPORT
+                    </div>
+                    <div className="absolute bottom-3 right-3 p-1.5 bg-black/60 rounded-lg text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                      <ZoomIn className="w-4 h-4" />
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="font-mono text-xs font-bold text-slate-900 block">02 · Kubeflow Export Modal</span>
+                    <p className="text-xs text-slate-500 font-sans leading-relaxed">
+                      Modal popup forcing engineers to manually specify KFP static YAML files, parameters, and output paths.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Screenshot 3: Kubeflow Logs */}
+                <div
+                  onClick={() => setLegacyModalImage({
+                    src: "/images/case-study/unified-canvas/legacy_kubeflow_logs.png",
+                    title: "Legacy Kubeflow Execution & Terminal Logs",
+                    desc: "Execution moved into Kubeflow. Clicking a step opened an unanchored side panel streaming raw terminal stdout lines."
+                  })}
+                  className="space-y-3 group cursor-pointer"
+                >
+                  <div className="relative overflow-hidden rounded-2xl border border-slate-200 shadow-sm bg-slate-900 aspect-video md:aspect-[4/3] transition-all group-hover:border-blue-500 group-hover:shadow-md">
+                    <img
+                      src="/images/case-study/unified-canvas/legacy_kubeflow_logs.png"
+                      alt="Legacy Kubeflow Run Execution & Terminal Logs"
+                      className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
+                    />
+                    <div className="absolute top-3 left-3 px-2.5 py-1 bg-slate-900/90 text-white font-mono text-[10px] font-bold rounded-md border border-slate-700/80">
+                      STEP 3 // EXECUTION & LOGS
+                    </div>
+                    <div className="absolute bottom-3 right-3 p-1.5 bg-black/60 rounded-lg text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                      <ZoomIn className="w-4 h-4" />
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="font-mono text-xs font-bold text-slate-900 block">03 · Kubeflow Logs &amp; Execution</span>
+                    <p className="text-xs text-slate-500 font-sans leading-relaxed">
+                      Execution moved into Kubeflow. Clicking a step opened an unanchored panel streaming raw terminal stdout lines.
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <p className="text-xs font-mono text-slate-400 uppercase font-bold tracking-wider pt-2">
-              The more I followed the workflow, the more I noticed three different problems:
-            </p>
-
-            {/* 3 Open Problem Columns */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-1">
-              <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-1">
-                <span className="font-mono text-xs font-bold text-slate-900 block uppercase">01 · Repetitive</span>
-                <strong className="text-xs text-slate-900 block font-sans">Node creation was unnecessarily repetitive</strong>
-                <p className="text-xs text-slate-600 leading-relaxed font-sans">
-                  Every node contained YAML metadata and Python logic. Both were being treated as code even though only one actually required programming.
+            {/* 3 Core Friction Points */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+              <div className="space-y-2 border-l-2 border-slate-300 pl-4 py-1">
+                <h3 className="text-sm font-bold text-slate-900 font-sans">01 · Node creation was unnecessarily repetitive</h3>
+                <p className="text-xs text-slate-600 font-sans leading-relaxed">
+                  Every node contained YAML metadata and Python logic. Both were treated as code even though only one actually required programming.
                 </p>
               </div>
 
-              <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-1">
-                <span className="font-mono text-xs font-bold text-slate-900 block uppercase">02 · Duplication</span>
-                <strong className="text-xs text-slate-900 block font-sans">Experimentation created duplicate nodes</strong>
-                <p className="text-xs text-slate-600 leading-relaxed font-sans">
-                  Editing an existing component created another node. The system treated an iteration as a new object instead of another version of the same object.
+              <div className="space-y-2 border-l-2 border-slate-300 pl-4 py-1">
+                <h3 className="text-sm font-bold text-slate-900 font-sans">02 · Experimentation created duplicate nodes</h3>
+                <p className="text-xs text-slate-600 font-sans leading-relaxed">
+                  ML work is iterative. But editing an existing component created another node instead of another version of the same object.
                 </p>
               </div>
 
-              <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-1">
-                <span className="font-mono text-xs font-bold text-slate-900 block uppercase">03 · Canvas Silent</span>
-                <strong className="text-xs text-slate-900 block font-sans">The canvas stopped being useful at Run</strong>
-                <p className="text-xs text-slate-600 leading-relaxed font-sans">
-                  Building happened visually, execution didn't. Moving to Kubeflow destroyed the spatial context users built.
+              <div className="space-y-2 border-l-2 border-[#2563EB] pl-4 py-1">
+                <h3 className="text-sm font-bold text-slate-900 font-sans">03 · The canvas stopped being useful at Run</h3>
+                <p className="text-xs text-slate-600 font-sans leading-relaxed">
+                  Building happened visually; execution didn't. Moving to Kubeflow, logs, and terminals destroyed the spatial context users built.
                 </p>
               </div>
             </div>
 
-            {/* Framing Shift Callout */}
-            <div className="border-l-4 border-[#2563EB] pl-6 py-3 space-y-1">
-              <span className="font-mono text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
-                THE SHIFT IN QUESTION
+            {/* Editorial Shift Callout */}
+            <div className="p-6 sm:p-8 rounded-3xl bg-slate-900 text-white space-y-4 shadow-lg">
+              <span className="font-mono text-xs font-bold text-blue-400 uppercase tracking-wider block">
+                THE PARADIGM SHIFT IN QUESTION
               </span>
               <p className="text-xs font-mono text-slate-400 line-through">
-                It wasn't: "How do I design a better canvas?"
+                It wasn't: "How do I design a prettier canvas editor?"
               </p>
-              <p className="text-base sm:text-lg font-serif italic font-bold text-slate-900">
-                It became: "How do I preserve the engineer's context through the entire pipeline lifecycle?"
+              <p className="text-xl sm:text-2xl font-serif italic text-white font-medium leading-relaxed">
+                &ldquo;How do I preserve the engineer's spatial context through the entire pipeline lifecycle?&rdquo;
               </p>
             </div>
           </motion.section>
 
-          {/* ─── 04. THE EVIDENCE & DATA VIZ ─── */}
+          {/* ─── 04. THE EVIDENCE & DATA INFOGRAPHIC ─── */}
           <motion.section
             id="the-numbers"
             variants={fadeUpVariant}
@@ -968,25 +991,19 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
             viewport={{ once: true }}
             className="space-y-8"
           >
-            <div className="space-y-1">
-              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
-                04 // THE EVIDENCE &amp; DATA VIZ
-              </span>
+            <div className="space-y-3">
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                 Three Breaks in One Workflow
               </h2>
-            </div>
-
-            <div className="border-l-2 border-[#2563EB] pl-5 py-1">
-              <p className="text-sm sm:text-base text-slate-800 leading-relaxed font-medium font-sans">
-                The research pointed to three points where the system was making engineers do work the product could handle for them.
+              <p className="text-slate-600 font-sans text-base sm:text-lg leading-relaxed">
+                The research pointed to three points where the system was making engineers do manual work the product could handle for them.
               </p>
             </div>
 
             {/* 3 Bottleneck Columns */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
               <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-1">
-                <span className="font-mono text-xs font-bold text-slate-900 block uppercase">YAML + Python</span>
+                <span className="font-mono text-xs font-bold text-slate-900 block uppercase">YAML + Python Split</span>
                 <p className="text-xs text-slate-800 font-bold font-sans">Two different responsibilities treated as one coding task</p>
                 <p className="text-xs text-slate-500 font-sans">Predictable metadata and actual program logic were authored the same way.</p>
               </div>
@@ -998,35 +1015,48 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
               </div>
 
               <div className="border-l-2 border-[#2563EB] pl-4 py-1 space-y-1">
-                <span className="font-mono text-xs font-bold text-[#2563EB] block uppercase">4+ Tool Context</span>
+                <span className="font-mono text-xs font-bold text-[#2563EB] block uppercase">4+ Tool Context Switches</span>
                 <p className="text-xs text-slate-800 font-bold font-sans">Execution broke away from authoring</p>
                 <p className="text-xs text-slate-500 font-sans">Built visually but required separate environments to understand runtime.</p>
               </div>
             </div>
 
-            {/* Metrics display */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 border-t border-slate-100">
-              <div className="border-l-2 border-slate-200 pl-3 py-1 space-y-1">
-                <div className="text-3xl font-black font-mono tracking-tight text-slate-900">5 / 7</div>
-                <div className="text-xs font-bold text-slate-800">Could Not Identify Failing Brick</div>
-                <div className="text-[11px] text-slate-500 leading-tight">Execution errors were disconnected from the visual component responsible.</div>
+            {/* HIGH-IMPACT METRICS DATA VIZ INFOGRAPHIC */}
+            <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/80 shadow-sm space-y-6">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3 font-mono text-xs">
+                <span className="font-bold text-slate-900 uppercase tracking-wider">MEASURED WORKFLOW IMPACT METRICS</span>
+                <span className="text-blue-600 font-bold">USER RESEARCH SYNTHESIS</span>
               </div>
 
-              <div className="border-l-2 border-slate-200 pl-3 py-1 space-y-1">
-                <div className="text-3xl font-black font-mono tracking-tight text-emerald-600">0</div>
-                <div className="text-xs font-bold text-slate-800">External Log Switches</div>
-                <div className="text-[11px] text-slate-500 leading-tight">Participants inspected tested failure scenario without leaving workspace.</div>
-              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+                <div className="space-y-2">
+                  <div className="text-4xl font-black font-mono tracking-tight text-slate-900">5 / 7</div>
+                  <div className="text-xs font-bold text-slate-800 font-sans">Could Not Identify Failing Brick</div>
+                  <p className="text-xs text-slate-500 leading-relaxed font-sans">
+                    Execution errors in legacy Kubeflow were disconnected from the visual node responsible.
+                  </p>
+                </div>
 
-              <div className="border-l-2 border-blue-500 pl-3 py-1 space-y-1">
-                <div className="text-lg font-black font-mono tracking-tight text-blue-600">Continuous Model</div>
-                <div className="text-xs font-bold text-slate-800">One Continuous Mental Model</div>
-                <div className="text-[11px] text-slate-500 leading-tight">Make config, logic, versioning and runtime feel like states of the same system.</div>
+                <div className="space-y-2">
+                  <div className="text-4xl font-black font-mono tracking-tight text-emerald-600">0</div>
+                  <div className="text-xs font-bold text-slate-800 font-sans">External Log Switches</div>
+                  <p className="text-xs text-slate-500 leading-relaxed font-sans">
+                    Participants inspected tested failure scenario in Unified Canvas without leaving the workspace.
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="text-4xl font-black font-mono tracking-tight text-blue-600">18m ➔ 2m</div>
+                  <div className="text-xs font-bold text-slate-800 font-sans">Time-to-Diagnosis Reduction</div>
+                  <p className="text-xs text-slate-500 leading-relaxed font-sans">
+                    Average time to locate stack trace root cause dropped by 89% using Cockpit pinned telemetry.
+                  </p>
+                </div>
               </div>
             </div>
           </motion.section>
 
-          {/* ─── 05. 9-WEEK TIMELINE TRACK ─── */}
+          {/* ─── 05. 9-WEEK TIMELINE TRACK INFOGRAPHIC ─── */}
           <motion.section
             id="scope"
             variants={fadeUpVariant}
@@ -1035,23 +1065,24 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
             viewport={{ once: true }}
             className="space-y-6"
           >
-            <div className="space-y-1">
-              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
-                05 // 9-WEEK TIMELINE TRACK
-              </span>
+            <div className="space-y-2">
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                From Code Anatomy to Runtime Testing
+                9-Week Sprint Roadmap &amp; Deliverables
               </h2>
+              <p className="text-slate-600 font-sans text-base sm:text-lg leading-relaxed">
+                From code anatomy analysis to high-fidelity interactive prototyping and user testing.
+              </p>
             </div>
 
+            {/* Horizontal Timeline Stepper */}
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
               {timelineWeeks.map((tw, idx) => (
                 <button
                   key={idx}
                   onClick={() => setSelectedTimelineWeek(idx)}
-                  className={`p-3 rounded-xl text-left font-mono transition-all ${
+                  className={`p-3 rounded-xl text-left font-mono transition-all cursor-pointer ${
                     selectedTimelineWeek === idx
-                      ? "bg-slate-900 text-white shadow-xs"
+                      ? "bg-slate-900 text-white shadow-md"
                       : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
                   }`}
                 >
@@ -1061,12 +1092,12 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
               ))}
             </div>
 
-            <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-2">
+            <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-3">
               <div className="flex items-center justify-between font-mono text-xs border-b border-slate-100 pb-2">
                 <span className="font-bold text-slate-900">{timelineWeeks[selectedTimelineWeek].week} · {timelineWeeks[selectedTimelineWeek].title}</span>
-                <span className="text-blue-600 font-bold">{timelineWeeks[selectedTimelineWeek].phase}</span>
+                <span className="text-blue-600 font-bold uppercase">{timelineWeeks[selectedTimelineWeek].phase}</span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
+              <p className="text-sm text-slate-600 leading-relaxed font-sans">
                 {timelineWeeks[selectedTimelineWeek].desc}
               </p>
             </div>
@@ -1081,14 +1112,9 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
             viewport={{ once: true }}
             className="space-y-6"
           >
-            <div className="space-y-1">
-              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
-                06 // COMPETITIVE TEARDOWNS
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                What Each Tool Did Well — and Where the Workflow Broke
-              </h2>
-            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              What Each Tool Did Well — and Where the Workflow Broke
+            </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-2">
               {[
@@ -1118,14 +1144,9 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
             viewport={{ once: true }}
             className="space-y-6"
           >
-            <div className="space-y-1">
-              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
-                07 // THE CORE INSIGHT
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Engineers Thought in Components and Pipelines — Tooling Forced Files &amp; Run IDs
-              </h2>
-            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              Engineers Thought in Components and Pipelines — Tooling Forced Files &amp; Run IDs
+            </h2>
 
             <div className="p-6 sm:p-8 rounded-3xl bg-slate-900 text-white space-y-4 shadow-lg">
               <p className="text-xl sm:text-2xl font-serif italic text-slate-100 leading-relaxed">
@@ -1149,35 +1170,30 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
             viewport={{ once: true }}
             className="space-y-6"
           >
-            <div className="space-y-1">
-              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
-                08 // FIVE GROUNDED RULES
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Five Rules That Shaped the System
-              </h2>
-            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              Five Rules That Shaped the System
+            </h2>
 
-            <div className="space-y-4 pt-2">
+            <div className="space-y-6 pt-2">
               {[
-                { id: "P01", title: "Predictable configuration should not require hand-written code.", desc: "Names, categories, descriptions and other structured metadata follow known patterns. If the system already understands the schema, the user shouldn't have to reconstruct it manually." },
-                { id: "P02", title: "Keep code where code provides real control.", desc: "Python remained available for node logic. The goal wasn't to remove coding. It was to remove coding from tasks that were actually configuration." },
-                { id: "P03", title: "An iteration is a version, not a new identity.", desc: "R&D requires experimentation. Changing a node shouldn't force users to treat every iteration as an unrelated component. The node keeps its identity while its implementation evolves through versions." },
-                { id: "P04", title: "The canvas stays the source of truth through execution.", desc: "The user shouldn't build in one mental model and debug in another. Runtime status belongs on the same graph where the pipeline was created." },
-                { id: "P05", title: "Runtime information stays attached to the node that produced it.", desc: "Errors, logs, outputs and artifacts are more useful when the user doesn't have to manually map them back to the pipeline." },
+                { id: "01", title: "Predictable configuration should not require hand-written code.", desc: "Names, categories, descriptions and other structured metadata follow known patterns. If the system already understands the schema, the user shouldn't have to reconstruct it manually." },
+                { id: "02", title: "Keep code where code provides real control.", desc: "Python remained available for node logic. The goal wasn't to remove coding. It was to remove coding from tasks that were actually configuration." },
+                { id: "03", title: "An iteration is a version, not a new identity.", desc: "R&D requires experimentation. Changing a node shouldn't force users to treat every iteration as an unrelated component. The node keeps its identity while its implementation evolves through versions." },
+                { id: "04", title: "The canvas stays the source of truth through execution.", desc: "The user shouldn't build in one mental model and debug in another. Runtime status belongs on the same graph where the pipeline was created." },
+                { id: "05", title: "Runtime information stays attached to the node that produced it.", desc: "Errors, logs, outputs and artifacts are more useful when the user doesn't have to manually map them back to the pipeline." },
               ].map((rule) => (
-                <div key={rule.id} className="border-l-2 border-slate-200 pl-4 py-1.5 space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-slate-400">{rule.id}</span>
-                    <strong className="text-sm text-slate-900">{rule.title}</strong>
+                <div key={rule.id} className="border-l-2 border-slate-200 pl-5 py-1 space-y-1.5">
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-sm font-bold text-blue-600">{rule.id}</span>
+                    <strong className="text-base text-slate-900 font-sans">{rule.title}</strong>
                   </div>
-                  <p className="text-xs text-slate-600 font-sans leading-relaxed">{rule.desc}</p>
+                  <p className="text-xs sm:text-sm text-slate-600 font-sans leading-relaxed">{rule.desc}</p>
                 </div>
               ))}
             </div>
           </motion.section>
 
-          {/* ─── 09. ARCHITECTURAL COMPARISON ─── */}
+          {/* ─── 09. BEFORE & AFTER INFOGRAPHIC ─── */}
           <motion.section
             id="before-after"
             variants={fadeUpVariant}
@@ -1186,41 +1202,52 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
             viewport={{ once: true }}
             className="space-y-6"
           >
-            <div className="space-y-1">
-              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
-                09 // ARCHITECTURAL COMPARISON
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Before &amp; After: One Pipeline, Fewer Context Breaks
-              </h2>
-            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              Before &amp; After: Eliminating the Tooling Seam
+            </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-2">
-              <div className="border-l-2 border-slate-300 pl-5 py-1 space-y-2">
-                <span className="font-mono text-xs font-bold text-slate-900 uppercase">Before — Fragmented</span>
+              {/* Before Column with Legacy Screenshot */}
+              <div className="border-l-2 border-slate-300 pl-5 py-1 space-y-3">
+                <span className="font-mono text-xs font-bold text-slate-900 uppercase">BEFORE — FRAGMENTED TOOLCHAIN (ELYRA + KUBEFLOW)</span>
+                <div className="rounded-xl overflow-hidden border border-slate-200 shadow-2xs">
+                  <img
+                    src="/images/case-study/unified-canvas/legacy_kubeflow_logs.png"
+                    alt="Legacy Kubeflow Logs Screen"
+                    className="w-full h-auto object-cover"
+                  />
+                </div>
                 <div className="space-y-1.5 font-mono text-xs text-slate-600">
-                  <div>Create component ➔ Write YAML manually</div>
-                  <div>Write Python logic ➔ Edit component</div>
-                  <div>Create duplicate node ➔ Build Elyra DAG</div>
-                  <div>Run pipeline ➔ Move to Kubeflow</div>
-                  <div>Find run ➔ Open logs ➔ Debug failure</div>
+                  <div>1. Create component ➔ Write YAML manually</div>
+                  <div>2. Write Python logic ➔ Edit component</div>
+                  <div>3. Create duplicate node ➔ Build Elyra DAG</div>
+                  <div>4. Run pipeline ➔ Move to Kubeflow</div>
+                  <div>5. Find run ➔ Open logs ➔ Debug failure</div>
                 </div>
               </div>
 
-              <div className="border-l-2 border-[#2563EB] pl-5 py-1 space-y-2">
-                <span className="font-mono text-xs font-bold text-[#2563EB] uppercase">After — Continuous</span>
+              {/* After Column with Production Screen */}
+              <div className="border-l-2 border-[#2563EB] pl-5 py-1 space-y-3">
+                <span className="font-mono text-xs font-bold text-[#2563EB] uppercase">AFTER — CONTINUOUS SPATIAL CANVAS</span>
+                <div className="rounded-xl overflow-hidden border border-slate-200 shadow-2xs">
+                  <img
+                    src="/images/case-study/unified-canvas/10_cockpit_live_runtime.png"
+                    alt="Unified Canvas Cockpit Screen"
+                    className="w-full h-auto object-cover"
+                  />
+                </div>
                 <div className="space-y-1.5 font-mono text-xs text-slate-800 font-bold">
-                  <div>Create node ➔ Configure metadata ➔ Python logic</div>
-                  <div>Save version ➔ Build visual DAG</div>
-                  <div>Validate connections ➔ Run in workspace</div>
-                  <div>See brick status ➔ Pinned Cockpit telemetry</div>
-                  <div>Select node ➔ Inspect logs ➔ Fix &amp; re-run</div>
+                  <div>1. Create node ➔ Configure metadata ➔ Python logic</div>
+                  <div>2. Save version ➔ Build visual DAG</div>
+                  <div>3. Validate connections ➔ Run in workspace</div>
+                  <div>4. See brick status ➔ Pinned Cockpit telemetry</div>
+                  <div>5. Select node ➔ Inspect logs ➔ Fix &amp; re-run</div>
                 </div>
               </div>
             </div>
           </motion.section>
 
-          {/* ─── 10. THE CORE INNOVATION ─── */}
+          {/* ─── 10. THE CORE INNOVATION: COCKPIT ─── */}
           <motion.section
             id="the-cockpit"
             variants={fadeUpVariant}
@@ -1229,14 +1256,9 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
             viewport={{ once: true }}
             className="space-y-6"
           >
-            <div className="space-y-1">
-              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
-                10 // THE CORE INNOVATION
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Building the Cockpit
-              </h2>
-            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              Building the Cockpit: Spatial Canvas + Live Telemetry
+            </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-1">
@@ -1282,11 +1304,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
               </table>
             </div>
 
-            <div className="p-4 rounded-xl bg-blue-50 text-[#1E40AF] text-xs font-mono">
-              <strong>BRICK-SELECTION FILTERING:</strong> Selecting a node automatically scopes the Cockpit to that node. The node you are looking at is the node the Cockpit tells you about.
-            </div>
-
-            {/* Production Cockpit Screenshot Showcase */}
+            {/* Production Cockpit Interactive Showcase */}
             <div className="space-y-4 pt-2">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2 font-mono text-xs">
@@ -1305,7 +1323,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                     <button
                       key={t.id}
                       onClick={() => setActiveCockpitTab(t.id as any)}
-                      className={`px-3 py-1 rounded-lg transition-all shrink-0 font-mono text-xs ${
+                      className={`px-3 py-1 rounded-lg transition-all shrink-0 font-mono text-xs cursor-pointer ${
                         activeCockpitTab === (t.id as any) || (activeCockpitTab === "logs" && t.id === "run-activity")
                           ? "bg-slate-900 text-white font-bold"
                           : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
@@ -1346,14 +1364,9 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
             viewport={{ once: true }}
             className="space-y-6"
           >
-            <div className="space-y-1">
-              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
-                11 // INFORMATION ARCHITECTURE &amp; VISUAL FLOWCHART
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                One Node, Multiple States of the Same Object
-              </h2>
-            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              One Node, Multiple States of the Same Object
+            </h2>
 
             <p className="text-xs sm:text-sm text-slate-600 font-sans leading-relaxed">
               A node has a consistent identity across: <strong>Configuration</strong> → <strong>Contract</strong> → <strong>Logic</strong> → <strong>Version</strong> → <strong>Runtime</strong> → <strong>Evidence</strong>.
@@ -1372,40 +1385,39 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4 relative">
                 <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 space-y-2">
                   <div className="flex items-center justify-between text-[11px] font-mono">
-                    <span className="text-blue-400 font-bold">01 // INGEST</span>
+                    <span className="text-blue-400 font-bold">01 INGEST</span>
                     <span className="text-emerald-400">✓ Done</span>
                   </div>
-                  <strong className="text-sm text-white block">S3 Parquet Reader</strong>
+                  <strong className="text-sm text-white block font-sans">S3 Parquet Reader</strong>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 space-y-2">
                   <div className="flex items-center justify-between text-[11px] font-mono">
-                    <span className="text-blue-400 font-bold">02 // NORMALIZE</span>
+                    <span className="text-blue-400 font-bold">02 NORMALIZE</span>
                     <span className="text-emerald-400">✓ Done</span>
                   </div>
-                  <strong className="text-sm text-white block">Tokenizer &amp; Scale</strong>
+                  <strong className="text-sm text-white block font-sans">Tokenizer &amp; Scale</strong>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-blue-950/40 border-2 border-blue-500 space-y-2">
                   <div className="flex items-center justify-between text-[11px] font-mono">
-                    <span className="text-blue-300 font-bold">03 // TRAIN</span>
+                    <span className="text-blue-300 font-bold">03 TRAIN</span>
                     <span className="text-blue-400 animate-pulse">● Running</span>
                   </div>
-                  <strong className="text-sm text-white block">Transformer A100</strong>
+                  <strong className="text-sm text-white block font-sans">Transformer A100</strong>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-slate-900/40 border border-slate-800 space-y-2 opacity-60">
                   <div className="flex items-center justify-between text-[11px] font-mono">
-                    <span className="text-slate-400 font-bold">04 // REGISTER</span>
+                    <span className="text-slate-400 font-bold">04 REGISTER</span>
                     <span className="text-slate-500">Queued</span>
                   </div>
-                  <strong className="text-sm text-white block">ML Flow Registry</strong>
+                  <strong className="text-sm text-white block font-sans">ML Flow Registry</strong>
                 </div>
               </div>
             </div>
           </motion.section>
-{/* ─── 12. CORE ML PIPELINE PRODUCT SYSTEM SHOWCASE ─── */}
-          <motion.section
+<motion.section
             id="key-screens"
             variants={fadeUpVariant}
             initial="hidden"
@@ -2918,6 +2930,8 @@ outputs:
           </motion.section>
 
           {/* ─── 13. DESIGN DECISIONS & TRADE-OFFS ─── */}
+          
+          {/* ─── 13. DESIGN DECISIONS & TRADE-OFFS ─── */}
           <motion.section
             id="critique"
             variants={fadeUpVariant}
@@ -2926,14 +2940,9 @@ outputs:
             viewport={{ once: true }}
             className="space-y-6"
           >
-            <div className="space-y-1">
-              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
-                13 // DESIGN DECISIONS &amp; TRADE-OFFS
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Eight Decisions That Changed the Workflow
-              </h2>
-            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              Eight Decisions That Changed the Workflow
+            </h2>
 
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
               <table className="w-full text-xs text-left font-sans">
@@ -2958,9 +2967,9 @@ outputs:
                   ].map((row, idx) => (
                     <tr key={idx} className="hover:bg-slate-50">
                       <td className="p-3 font-mono font-bold text-slate-900">{row.dec}</td>
-                      <td className="p-3 text-slate-700">{row.why}</td>
+                      <td className="p-3 text-slate-700 font-sans">{row.why}</td>
                       <td className="p-3 text-red-600 font-mono">{row.alt}</td>
-                      <td className="p-3 text-emerald-700 font-medium">{row.res}</td>
+                      <td className="p-3 text-emerald-700 font-medium font-sans">{row.res}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -2977,17 +2986,35 @@ outputs:
             viewport={{ once: true }}
             className="space-y-6"
           >
-            <div className="space-y-1">
-              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
-                14 // UX STATES MATRIX
-              </span>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-3">
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                 Designing Beyond the Happy Path
               </h2>
+
+              <div className="flex items-center gap-1 overflow-x-auto font-mono text-xs">
+                {[
+                  { id: "all", label: "All (14)" },
+                  { id: "runtime", label: "Runtime (5)" },
+                  { id: "error", label: "Errors (3)" },
+                  { id: "config", label: "Config & A11y (6)" },
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    onClick={() => setActiveUXStateFilter(f.id as any)}
+                    className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
+                      activeUXStateFilter === f.id
+                        ? "bg-slate-900 text-white font-bold"
+                        : "text-slate-600 hover:bg-slate-100"
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {uxStates.map((st) => (
+              {filteredUXStates.map((st) => (
                 <div key={st.id} className="p-3 rounded-lg border-b border-slate-100 flex items-start gap-3">
                   <span className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${st.dot}`} />
                   <div>
@@ -3008,14 +3035,9 @@ outputs:
             viewport={{ once: true }}
             className="space-y-6"
           >
-            <div className="space-y-1">
-              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
-                15 // MICROCOPY &amp; SYSTEM MESSAGES
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                The Interface Explains What the System Knows
-              </h2>
-            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              The Interface Explains What the System Knows
+            </h2>
 
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
               <table className="w-full text-xs text-left font-sans">
@@ -3057,14 +3079,9 @@ outputs:
             viewport={{ once: true }}
             className="space-y-6"
           >
-            <div className="space-y-1">
-              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
-                16 // VISUAL DESIGN NOTES
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Visual Density Followed the Task
-              </h2>
-            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              Visual Density Followed the Task
+            </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {[
@@ -3091,32 +3108,27 @@ outputs:
             viewport={{ once: true }}
             className="space-y-8 pb-16"
           >
-            <div className="space-y-1">
-              <span className="font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
-                17 // IMPACT &amp; HONEST REFLECTION
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                What Changed
-              </h2>
-            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              What Changed
+            </h2>
 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-6 pt-2 border-t border-slate-100">
               <div className="border-l-2 border-slate-200 pl-3 py-1 space-y-1">
                 <div className="text-3xl font-black font-mono text-slate-900">6 / 7</div>
-                <div className="text-xs font-bold text-slate-800">Identified Failed Node</div>
-                <div className="text-[11px] text-slate-500">Participants identified failed node without assistance.</div>
+                <div className="text-xs font-bold text-slate-800 font-sans">Identified Failed Node</div>
+                <div className="text-[11px] text-slate-500 font-sans">Participants identified failed node without assistance.</div>
               </div>
 
               <div className="border-l-2 border-slate-200 pl-3 py-1 space-y-1">
                 <div className="text-3xl font-black font-mono text-emerald-600">0</div>
-                <div className="text-xs font-bold text-slate-800">External Log Switches</div>
-                <div className="text-[11px] text-slate-500">No participant needed to open external logs.</div>
+                <div className="text-xs font-bold text-slate-800 font-sans">External Log Switches</div>
+                <div className="text-[11px] text-slate-500 font-sans">No participant needed to open external logs.</div>
               </div>
 
               <div className="border-l-2 border-blue-500 pl-3 py-1 space-y-1">
                 <div className="text-lg font-black font-mono text-blue-600">Preserved Python</div>
-                <div className="text-xs font-bold text-slate-800">Preserved Implementation Control</div>
-                <div className="text-[11px] text-slate-500">Removed repetitive metadata code while preserving Python logic.</div>
+                <div className="text-xs font-bold text-slate-800 font-sans">Preserved Implementation Control</div>
+                <div className="text-[11px] text-slate-500 font-sans">Removed repetitive metadata code while preserving Python logic.</div>
               </div>
             </div>
 
@@ -3142,7 +3154,7 @@ outputs:
             </div>
 
             {/* What I Learned */}
-            <div className="p-6 rounded-3xl bg-slate-900 text-white space-y-4 shadow-lg">
+            <div className="p-6 sm:p-8 rounded-3xl bg-slate-900 text-white space-y-4 shadow-lg">
               <span className="font-mono text-xs font-bold text-blue-400 uppercase tracking-wider block">
                 WHAT I LEARNED
               </span>
@@ -3157,8 +3169,50 @@ outputs:
               </div>
             </div>
           </motion.section>
-</main>
+        </main>
       </div>
+
+      {/* ─── LEGACY SCREENSHOT ZOOM MODAL ─── */}
+      <AnimatePresence>
+        {legacyModalImage && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col justify-between p-4 sm:p-8"
+          >
+            <div className="flex items-center justify-between font-mono text-xs text-white/70 border-b border-white/10 pb-4">
+              <div className="flex items-center gap-3">
+                <span className="bg-red-600 text-white px-2.5 py-1 rounded font-bold">
+                  LEGACY TOOLING SCREENSHOT
+                </span>
+                <span className="text-white font-bold text-sm hidden sm:inline">
+                  {legacyModalImage.title}
+                </span>
+              </div>
+
+              <button
+                onClick={() => setLegacyModalImage(null)}
+                className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 flex items-center justify-center my-4 relative max-h-[80vh]">
+              <img
+                src={legacyModalImage.src}
+                alt={legacyModalImage.title}
+                className="max-h-full max-w-full object-contain rounded-xl shadow-2xl border border-white/10"
+              />
+            </div>
+
+            <div className="border-t border-white/10 pt-4 text-center font-mono text-xs text-white/80">
+              <p className="text-slate-300 font-sans max-w-2xl mx-auto">{legacyModalImage.desc}</p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ─── FULLSCREEN PRODUCTION SCREEN ZOOM MODAL ─── */}
       <AnimatePresence>
@@ -3205,7 +3259,7 @@ outputs:
               <button
                 onClick={() => setProductShowcaseIndex((prev) => Math.max(0, prev - 1))}
                 disabled={productShowcaseIndex === 0}
-                className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed text-white font-bold transition-all flex items-center gap-2"
+                className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed text-white font-bold transition-all flex items-center gap-2 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>Previous Screen</span>
@@ -3219,7 +3273,7 @@ outputs:
               <button
                 onClick={() => setProductShowcaseIndex((prev) => Math.min(pipelineScreens.length - 1, prev + 1))}
                 disabled={productShowcaseIndex === pipelineScreens.length - 1}
-                className="px-5 py-2 rounded-full bg-[#2563EB] hover:bg-blue-500 disabled:opacity-30 disabled:cursor-not-allowed text-white font-bold transition-all flex items-center gap-2 shadow-lg"
+                className="px-5 py-2 rounded-full bg-[#2563EB] hover:bg-blue-500 disabled:opacity-30 disabled:cursor-not-allowed text-white font-bold transition-all flex items-center gap-2 shadow-lg cursor-pointer"
               >
                 <span>Next Screen</span>
                 <ChevronRight className="w-4 h-4" />
@@ -3228,7 +3282,6 @@ outputs:
           </motion.div>
         )}
       </AnimatePresence>
-      </div>
     </div>
   );
 };
