@@ -841,7 +841,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
               </p>
             </div>
 
-            {/* ─── LEGACY TOOLING INFOGRAPHIC SHOWCASE ("WHAT USERS WERE USING BEFORE") ─── */}
+            {/* ─── LEGACY TOOLING AUDIT SHOWCASE ("WHAT USERS WERE USING BEFORE") ─── */}
             <div className="space-y-4 pt-2">
               <div className="flex items-center justify-between border-b border-slate-200 pb-2">
                 <span className="font-mono text-xs font-bold text-slate-900 uppercase tracking-wider">
@@ -850,7 +850,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 <span className="font-mono text-[11px] text-blue-600 font-bold">3 REAL PRODUCTION SCREENS</span>
               </div>
 
-              {/* 3 Real Legacy Screenshots Infographic Showcase */}
+              {/* 3 Real Legacy Screenshots Showcase (Clean, No Overlay Chips) */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {/* Screenshot 1: Elyra Canvas */}
                 <div
@@ -867,15 +867,12 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                       alt="Legacy Elyra Canvas Pipeline UI"
                       className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
                     />
-                    <div className="absolute top-3 left-3 px-2.5 py-1 bg-slate-900/90 text-white font-mono text-[10px] font-bold rounded-md border border-slate-700/80">
-                      STEP 1 // AUTHORING
-                    </div>
                     <div className="absolute bottom-3 right-3 p-1.5 bg-black/60 rounded-lg text-white opacity-0 group-hover:opacity-100 transition-opacity">
                       <ZoomIn className="w-4 h-4" />
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <span className="font-mono text-xs font-bold text-slate-900 block">01 · Elyra Canvas UI</span>
+                    <span className="font-mono text-xs font-bold text-slate-900 block">Elyra Canvas UI (Authoring)</span>
                     <p className="text-xs text-slate-500 font-sans leading-relaxed">
                       Manual node wiring with floating comment boxes (`load_data.py`). Authoring only — execution lived in Kubeflow.
                     </p>
@@ -897,15 +894,12 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                       alt="Legacy Export to Kubeflow Modal UI"
                       className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
                     />
-                    <div className="absolute top-3 left-3 px-2.5 py-1 bg-slate-900/90 text-white font-mono text-[10px] font-bold rounded-md border border-slate-700/80">
-                      STEP 2 // YAML EXPORT
-                    </div>
                     <div className="absolute bottom-3 right-3 p-1.5 bg-black/60 rounded-lg text-white opacity-0 group-hover:opacity-100 transition-opacity">
                       <ZoomIn className="w-4 h-4" />
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <span className="font-mono text-xs font-bold text-slate-900 block">02 · Kubeflow Export Modal</span>
+                    <span className="font-mono text-xs font-bold text-slate-900 block">Kubeflow Export Modal (Config)</span>
                     <p className="text-xs text-slate-500 font-sans leading-relaxed">
                       Modal popup forcing engineers to manually specify KFP static YAML files, parameters, and output paths.
                     </p>
@@ -927,15 +921,12 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                       alt="Legacy Kubeflow Run Execution & Terminal Logs"
                       className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
                     />
-                    <div className="absolute top-3 left-3 px-2.5 py-1 bg-slate-900/90 text-white font-mono text-[10px] font-bold rounded-md border border-slate-700/80">
-                      STEP 3 // EXECUTION & LOGS
-                    </div>
                     <div className="absolute bottom-3 right-3 p-1.5 bg-black/60 rounded-lg text-white opacity-0 group-hover:opacity-100 transition-opacity">
                       <ZoomIn className="w-4 h-4" />
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <span className="font-mono text-xs font-bold text-slate-900 block">03 · Kubeflow Logs &amp; Execution</span>
+                    <span className="font-mono text-xs font-bold text-slate-900 block">Kubeflow Execution &amp; Terminal Logs</span>
                     <p className="text-xs text-slate-500 font-sans leading-relaxed">
                       Execution moved into Kubeflow. Clicking a step opened an unanchored panel streaming raw terminal stdout lines.
                     </p>
@@ -944,24 +935,24 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
               </div>
             </div>
 
-            {/* 3 Core Friction Points */}
+            {/* 3 Core Friction Points (Unnumbered to avoid duplicate 01/02/03 confusion) */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
-              <div className="space-y-2 border-l-2 border-slate-300 pl-4 py-1">
-                <h3 className="text-sm font-bold text-slate-900 font-sans">01 · Node creation was unnecessarily repetitive</h3>
+              <div className="space-y-1 border-l-2 border-slate-300 pl-4 py-1">
+                <h3 className="text-sm font-bold text-slate-900 font-sans">Node creation was unnecessarily repetitive</h3>
                 <p className="text-xs text-slate-600 font-sans leading-relaxed">
                   Every node contained YAML metadata and Python logic. Both were treated as code even though only one actually required programming.
                 </p>
               </div>
 
-              <div className="space-y-2 border-l-2 border-slate-300 pl-4 py-1">
-                <h3 className="text-sm font-bold text-slate-900 font-sans">02 · Experimentation created duplicate nodes</h3>
+              <div className="space-y-1 border-l-2 border-slate-300 pl-4 py-1">
+                <h3 className="text-sm font-bold text-slate-900 font-sans">Experimentation created duplicate nodes</h3>
                 <p className="text-xs text-slate-600 font-sans leading-relaxed">
                   ML work is iterative. But editing an existing component created another node instead of another version of the same object.
                 </p>
               </div>
 
-              <div className="space-y-2 border-l-2 border-[#2563EB] pl-4 py-1">
-                <h3 className="text-sm font-bold text-slate-900 font-sans">03 · The canvas stopped being useful at Run</h3>
+              <div className="space-y-1 border-l-2 border-[#2563EB] pl-4 py-1">
+                <h3 className="text-sm font-bold text-slate-900 font-sans">The canvas stopped being useful at Run</h3>
                 <p className="text-xs text-slate-600 font-sans leading-relaxed">
                   Building happened visually; execution didn't. Moving to Kubeflow, logs, and terminals destroyed the spatial context users built.
                 </p>
