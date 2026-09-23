@@ -318,7 +318,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
       researchAnchor: "Engineers needed rapid scaffolding for standard pipeline primitives without starting from scratch.",
       whyThisDesign: "Accelerates pipeline drafting while keeping human engineers in total control of schema validation.",
       whatItAvoids: "Black-box AI code generation without inspectable parameter contracts.",
-      image: "/images/case-study/unified-canvas/07_ai_node_creation_assistant.png",
+      image: "/images/case-study/unified-canvas/07_ai_assisted_node_creation.png",
     },
     {
       step: "08",
@@ -331,7 +331,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
       researchAnchor: "Teams repeatedly rewrote identical preprocessing logic across separate business units.",
       whyThisDesign: "Establishes a single source of truth for enterprise-grade reusable pipeline components.",
       whatItAvoids: "Isolated local scripts stored in personal laptops and undocumented Git repos.",
-      image: "/images/case-study/unified-canvas/08_component_library.png",
+      image: "/images/case-study/unified-canvas/08_node_brick_library.png",
     },
     {
       step: "09",
@@ -344,7 +344,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
       researchAnchor: "Engineering leads lacked visibility into pipeline statuses across disparate environments.",
       whyThisDesign: "Provides executive and team-level operational clarity in one dashboard.",
       whatItAvoids: "Fragmented status updates across Slack channels and JIRA tickets.",
-      image: "/images/case-study/unified-canvas/09_pipeline_home_dashboard.png",
+      image: "/images/case-study/unified-canvas/09_home_tab_all_workflows.png",
     },
     {
       step: "10",
