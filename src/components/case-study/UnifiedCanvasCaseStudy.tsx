@@ -564,6 +564,15 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
             <span className="text-slate-900 font-bold">{Math.round(scrollProgress)}%</span>
           </div>
 
+          <button
+            onClick={() => scrollToSection("key-screens")}
+            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-mono text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
+          >
+            <Layers className="w-3.5 h-3.5" />
+            <span>14 PRODUCTION SCREENS</span>
+            <ArrowDown className="w-3.5 h-3.5" />
+          </button>
+
           <a
             href="https://www.figma.com"
             target="_blank"
@@ -691,6 +700,15 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
 
             {/* CTAs */}
             <div className="pt-2 flex flex-wrap items-center gap-3">
+              <button
+                onClick={() => scrollToSection("key-screens")}
+                className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-mono text-xs font-bold transition-all flex items-center gap-2 shadow-md cursor-pointer group"
+              >
+                <Layers className="w-4 h-4" />
+                <span>JUMP TO 14 PRODUCTION SCREENS</span>
+                <ArrowDown className="w-4 h-4 opacity-80 group-hover:translate-y-0.5 transition-transform" />
+              </button>
+
               <a
                 href="https://www.figma.com"
                 target="_blank"
