@@ -1353,15 +1353,78 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="space-y-6"
+            className="space-y-8"
           >
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              One Node, Multiple States of the Same Object
-            </h2>
+            <div className="space-y-3">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                Information Architecture &amp; User Journeys
+              </h2>
+              <p className="text-slate-600 font-sans text-base sm:text-lg leading-relaxed">
+                A node has a consistent identity across: <strong>Configuration</strong> → <strong>Contract</strong> → <strong>Logic</strong> → <strong>Version</strong> → <strong>Runtime</strong> → <strong>Evidence</strong>.
+              </p>
+            </div>
 
-            <p className="text-xs sm:text-sm text-slate-600 font-sans leading-relaxed">
-              A node has a consistent identity across: <strong>Configuration</strong> → <strong>Contract</strong> → <strong>Logic</strong> → <strong>Version</strong> → <strong>Runtime</strong> → <strong>Evidence</strong>.
-            </p>
+            {/* ─── FULL IA & USER JOURNEYS MAP SHOWCASE ─── */}
+            <div className="space-y-4 pt-2">
+              <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                <span className="font-mono text-xs font-bold text-slate-900 uppercase tracking-wider">
+                  SYSTEM INFORMATION ARCHITECTURE &amp; END-TO-END USER JOURNEYS
+                </span>
+                <span className="font-mono text-[11px] text-blue-600 font-bold">FULL WORKSPACE MAP</span>
+              </div>
+
+              {/* IA Map Screenshot Card */}
+              <div
+                onClick={() => setLegacyModalImage({
+                  src: "/images/case-study/unified-canvas/ia_user_journeys_map.jpg",
+                  title: "Unified Canvas Information Architecture & End-to-End User Journeys",
+                  desc: "Complete architectural map showing node creation flow, typed I/O schema validation, visual DAG wiring, and Cockpit execution telemetry states."
+                })}
+                className="group cursor-pointer space-y-3"
+              >
+                <div className="relative overflow-hidden rounded-2xl border border-slate-200 shadow-md bg-slate-900 aspect-[16/6] transition-all group-hover:border-blue-500 group-hover:shadow-xl">
+                  <img
+                    src="/images/case-study/unified-canvas/ia_user_journeys_map.jpg"
+                    alt="Unified Canvas Information Architecture & End-to-End User Journeys Map"
+                    className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-300"
+                  />
+                  <div className="absolute top-4 left-4 px-3 py-1.5 bg-slate-900/90 text-white font-mono text-xs font-bold rounded-lg border border-slate-700/80 shadow-md">
+                    FIGJAM ARCHITECTURE &amp; JOURNEYS MAP
+                  </div>
+                  <div className="absolute bottom-4 right-4 p-2 bg-black/70 rounded-xl text-white opacity-90 group-hover:opacity-100 transition-opacity flex items-center gap-2 font-mono text-xs font-bold">
+                    <ZoomIn className="w-4 h-4 text-blue-400" />
+                    <span>Click to Inspect Full Resolution</span>
+                  </div>
+                </div>
+                <p className="text-xs text-slate-500 font-sans leading-relaxed">
+                  High-level FigJam diagram mapping how node creation, parameter configuration, code editing, DAG topology, and runtime execution telemetry connect into one continuous system.
+                </p>
+              </div>
+            </div>
+
+            {/* 3 IA Layer Breakdowns */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+              <div className="space-y-1.5 border-l-2 border-slate-300 pl-4 py-1">
+                <span className="font-mono text-xs font-bold text-slate-900 block uppercase">01 · Spatial Canvas Layer</span>
+                <p className="text-xs text-slate-600 font-sans leading-relaxed">
+                  Multi-tab DAG workspace, drag-and-drop brick palette, bezier wire port connections, and live pipeline status indicators.
+                </p>
+              </div>
+
+              <div className="space-y-1.5 border-l-2 border-slate-300 pl-4 py-1">
+                <span className="font-mono text-xs font-bold text-slate-900 block uppercase">02 · Node Object Lifecycle</span>
+                <p className="text-xs text-slate-600 font-sans leading-relaxed">
+                  Metadata wizard → typed I/O contract schema → inline Python editor → semantic versioning tree without duplicating nodes.
+                </p>
+              </div>
+
+              <div className="space-y-1.5 border-l-2 border-[#2563EB] pl-4 py-1">
+                <span className="font-mono text-xs font-bold text-[#2563EB] block uppercase">03 · Cockpit Telemetry Layer</span>
+                <p className="text-xs text-slate-600 font-sans leading-relaxed">
+                  Persistent bottom panel streaming node-scoped logs, pod metrics, S3 artifacts, and stack trace issues alongside the graph.
+                </p>
+              </div>
+            </div>
 
             {/* SVG Live DAG Topology */}
             <div className="p-6 rounded-3xl bg-[#090D16] border border-slate-800 text-white space-y-6 shadow-sm">
