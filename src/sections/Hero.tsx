@@ -79,7 +79,6 @@ export const Hero: React.FC<HeroProps> = ({
     if (phase === "draft_typing") {
       if (displayedText.length < DRAFT_TEXT.length) {
         timeout = setTimeout(() => {
-          soundManager.playKeyClick();
           setDisplayedText(DRAFT_TEXT.slice(0, displayedText.length + 1));
         }, 32);
       } else {
@@ -91,7 +90,6 @@ export const Hero: React.FC<HeroProps> = ({
     } else if (phase === "deleting") {
       if (displayedText.length > 0) {
         timeout = setTimeout(() => {
-          soundManager.playKeyBackspace();
           setDisplayedText((prev) => prev.slice(0, -1));
         }, 18);
       } else {
@@ -103,11 +101,9 @@ export const Hero: React.FC<HeroProps> = ({
     } else if (phase === "final_typing") {
       if (displayedText.length < FINAL_FULL_TEXT.length) {
         timeout = setTimeout(() => {
-          soundManager.playKeyClick();
           setDisplayedText(FINAL_FULL_TEXT.slice(0, displayedText.length + 1));
         }, 25);
       } else {
-        soundManager.playClick();
         setPhase("complete");
       }
     }
