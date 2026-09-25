@@ -24,7 +24,7 @@ class SoundManager {
     return this.isMuted;
   }
 
-  // Realistic Mechanical Keyboard Keystroke Click Sound
+  // Soft, Organic Mechanical Keyboard Keystroke Click ("Thock")
   public playKeyClick() {
     if (this.isMuted) return;
     this.init();
@@ -32,52 +32,54 @@ class SoundManager {
 
     try {
       const now = this.ctx.currentTime;
-      
-      // Keystroke transient click (noise burst)
-      const bufferSize = this.ctx.sampleRate * 0.012; // 12ms burst
+      const microPitch = (Math.random() - 0.5) * 60; // Natural micro-variation per key
+
+      // 1. Soft acoustic key-cap click (Low-passed noise burst)
+      const bufferSize = Math.floor(this.ctx.sampleRate * 0.008); // 8ms transient
       const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
       const data = buffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) {
         data[i] = Math.random() * 2 - 1;
       }
-      
+
       const noise = this.ctx.createBufferSource();
       noise.buffer = buffer;
+
       const noiseFilter = this.ctx.createBiquadFilter();
-      noiseFilter.type = "highpass";
-      noiseFilter.frequency.setValueAtTime(1200 + Math.random() * 400, now);
+      noiseFilter.type = "bandpass";
+      noiseFilter.frequency.setValueAtTime(1100 + microPitch, now);
+      noiseFilter.Q.setValueAtTime(1.8, now);
 
       const noiseGain = this.ctx.createGain();
-      noiseGain.gain.setValueAtTime(0.05, now);
-      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.012);
+      noiseGain.gain.setValueAtTime(0.025, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.008);
 
       noise.connect(noiseFilter);
       noiseFilter.connect(noiseGain);
       noiseGain.connect(this.ctx.destination);
       noise.start(now);
 
-      // Tonal key-switch body pitch
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      
-      const baseFreq = 800 + Math.random() * 300; // Micro pitch variance per key
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(baseFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.4, now + 0.025);
+      // 2. Deep key-switch bottom-out body thud
+      const bodyOsc = this.ctx.createOscillator();
+      const bodyGain = this.ctx.createGain();
 
-      gain.gain.setValueAtTime(0.04, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+      bodyOsc.type = "sine";
+      bodyOsc.frequency.setValueAtTime(220 + microPitch * 0.5, now);
+      bodyOsc.frequency.exponentialRampToValueAtTime(70, now + 0.018);
 
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.025);
+      bodyGain.gain.setValueAtTime(0.035, now);
+      bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+
+      bodyOsc.connect(bodyGain);
+      bodyGain.connect(this.ctx.destination);
+      bodyOsc.start(now);
+      bodyOsc.stop(now + 0.018);
     } catch {
-      // Gracefully handle browser autoplay policies
+      // Gracefully handle autoplay policies
     }
   }
 
-  // Mechanical Backspace Key Thump Sound
+  // Soft Mechanical Backspace Key Thump
   public playKeyBackspace() {
     if (this.isMuted) return;
     this.init();
@@ -85,27 +87,29 @@ class SoundManager {
 
     try {
       const now = this.ctx.currentTime;
+      const microPitch = (Math.random() - 0.5) * 30;
+
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
 
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(450 + Math.random() * 100, now);
-      osc.frequency.exponentialRampToValueAtTime(150, now + 0.03);
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(160 + microPitch, now);
+      osc.frequency.exponentialRampToValueAtTime(55, now + 0.022);
 
-      gain.gain.setValueAtTime(0.06, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+      gain.gain.setValueAtTime(0.04, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
 
       osc.connect(gain);
       gain.connect(this.ctx.destination);
 
       osc.start(now);
-      osc.stop(now + 0.03);
+      osc.stop(now + 0.022);
     } catch {
       // Ignore
     }
   }
 
-  // Crisp mechanical click sound
+  // Crisp UI selection click sound
   public playClick() {
     if (this.isMuted) return;
     this.init();
@@ -116,23 +120,23 @@ class SoundManager {
       const gain = this.ctx.createGain();
 
       osc.type = "sine";
-      osc.frequency.setValueAtTime(800, this.ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(200, this.ctx.currentTime + 0.04);
+      osc.frequency.setValueAtTime(600, this.ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(180, this.ctx.currentTime + 0.03);
 
-      gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.04);
+      gain.gain.setValueAtTime(0.05, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.03);
 
       osc.connect(gain);
       gain.connect(this.ctx.destination);
 
       osc.start();
-      osc.stop(this.ctx.currentTime + 0.04);
+      osc.stop(this.ctx.currentTime + 0.03);
     } catch {
       // Gracefully handle browser autoplay policies
     }
   }
 
-  // Subtle canvas tick hover sound
+  // Subtle hover tick sound
   public playHover() {
     if (this.isMuted) return;
     this.init();
@@ -143,17 +147,17 @@ class SoundManager {
       const gain = this.ctx.createGain();
 
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(440, this.ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(120, this.ctx.currentTime + 0.02);
+      osc.frequency.setValueAtTime(320, this.ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(100, this.ctx.currentTime + 0.015);
 
-      gain.gain.setValueAtTime(0.02, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.02);
+      gain.gain.setValueAtTime(0.015, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.015);
 
       osc.connect(gain);
       gain.connect(this.ctx.destination);
 
       osc.start();
-      osc.stop(this.ctx.currentTime + 0.02);
+      osc.stop(this.ctx.currentTime + 0.015);
     } catch {
       // Ignore
     }
@@ -170,17 +174,17 @@ class SoundManager {
       const gain = this.ctx.createGain();
 
       osc.type = "sine";
-      osc.frequency.setValueAtTime(350, this.ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(950, this.ctx.currentTime + 0.05);
+      osc.frequency.setValueAtTime(300, this.ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(800, this.ctx.currentTime + 0.04);
 
-      gain.gain.setValueAtTime(0.06, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.05);
+      gain.gain.setValueAtTime(0.04, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.04);
 
       osc.connect(gain);
       gain.connect(this.ctx.destination);
 
       osc.start();
-      osc.stop(this.ctx.currentTime + 0.05);
+      osc.stop(this.ctx.currentTime + 0.04);
     } catch {
       // Ignore
     }
