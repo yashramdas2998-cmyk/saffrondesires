@@ -17,21 +17,22 @@ export const Hero: React.FC<HeroProps> = ({
   onOpenContact,
 }) => {
   const reducedMotion = useReducedMotion();
-  const [phase, setPhase] = useState<"drawing" | "typing" | "complete">("drawing");
-  const [typedIndex, setTypedIndex] = useState(0);
+  const [phase, setPhase] = useState<"drawing" | "draft_typing" | "deleting" | "final_typing" | "complete">("drawing");
+  const [displayedText, setDisplayedText] = useState("");
   const [liveWidth, setLiveWidth] = useState(100);
   const [liveHeight, setLiveHeight] = useState(60);
 
-  const PART1 = "Designing 0➔1 systems ";
-  const PART2 = "that scale,";
-  const PART3 = "without the fluff.";
-  const FULL_HEADLINE = PART1 + PART2 + " " + PART3;
+  const DRAFT_TEXT = "Designing noisy pixel clutter...";
+  const FINAL_PART1 = "Designing 0➔1 systems ";
+  const FINAL_PART2 = "that scale,";
+  const FINAL_PART3 = "without the fluff.";
+  const FINAL_FULL_TEXT = FINAL_PART1 + FINAL_PART2 + " " + FINAL_PART3;
 
-  // Run frame creation & typing sequence
+  // Run initial auto sequence
   const startAutoSequence = () => {
     if (reducedMotion) {
       setPhase("complete");
-      setTypedIndex(FULL_HEADLINE.length);
+      setDisplayedText(FINAL_FULL_TEXT);
       setLiveWidth(1440);
       setLiveHeight(900);
       return;
@@ -39,18 +40,17 @@ export const Hero: React.FC<HeroProps> = ({
 
     soundManager.playSnap();
     setPhase("drawing");
-    setTypedIndex(0);
+    setDisplayedText("");
     setLiveWidth(100);
     setLiveHeight(60);
 
-    // Phase 1: Draw box over 650ms using requestAnimationFrame for butter-smooth 60fps
+    // Phase 1: Draw box over 650ms using requestAnimationFrame for 60fps smoothness
     const startTime = performance.now();
     const duration = 650;
 
     const animateBox = (now: number) => {
       const elapsed = now - startTime;
       const progress = Math.min(1, elapsed / duration);
-      // Smooth easeOutCubic curve
       const easeProgress = 1 - Math.pow(1 - progress, 3);
 
       setLiveWidth(Math.round(1440 * easeProgress));
@@ -59,7 +59,7 @@ export const Hero: React.FC<HeroProps> = ({
       if (progress < 1) {
         requestAnimationFrame(animateBox);
       } else {
-        setPhase("typing");
+        setPhase("draft_typing");
       }
     };
 
@@ -70,39 +70,63 @@ export const Hero: React.FC<HeroProps> = ({
     startAutoSequence();
   }, [reducedMotion]);
 
-  // Handle typing phase
+  // Handle Phase 2 (Draft Typing), Phase 3 (Deleting), Phase 4 (Final Typing)
   useEffect(() => {
-    if (phase !== "typing") return;
+    if (phase === "drawing" || phase === "complete") return;
 
-    const typeInterval = setInterval(() => {
-      setTypedIndex((prev) => {
-        const next = prev + 1;
-        if (next % 3 === 0) {
-          soundManager.playHover();
-        }
-        if (next >= FULL_HEADLINE.length) {
-          clearInterval(typeInterval);
-          setPhase("complete");
-          soundManager.playClick();
-          return FULL_HEADLINE.length;
-        }
-        return next;
-      });
-    }, 22);
+    let timeout: any;
 
-    return () => clearInterval(typeInterval);
-  }, [phase]);
+    if (phase === "draft_typing") {
+      if (displayedText.length < DRAFT_TEXT.length) {
+        timeout = setTimeout(() => {
+          soundManager.playKeyClick();
+          setDisplayedText(DRAFT_TEXT.slice(0, displayedText.length + 1));
+        }, 32);
+      } else {
+        // Pause before deleting
+        timeout = setTimeout(() => {
+          setPhase("deleting");
+        }, 450);
+      }
+    } else if (phase === "deleting") {
+      if (displayedText.length > 0) {
+        timeout = setTimeout(() => {
+          soundManager.playKeyBackspace();
+          setDisplayedText((prev) => prev.slice(0, -1));
+        }, 18);
+      } else {
+        // Pause before typing final text
+        timeout = setTimeout(() => {
+          setPhase("final_typing");
+        }, 250);
+      }
+    } else if (phase === "final_typing") {
+      if (displayedText.length < FINAL_FULL_TEXT.length) {
+        timeout = setTimeout(() => {
+          soundManager.playKeyClick();
+          setDisplayedText(FINAL_FULL_TEXT.slice(0, displayedText.length + 1));
+        }, 25);
+      } else {
+        soundManager.playClick();
+        setPhase("complete");
+      }
+    }
 
-  // Compute text slices based on typedIndex
-  const currentChars = phase === "complete" ? FULL_HEADLINE.length : typedIndex;
-  const text1 = PART1.slice(0, Math.min(PART1.length, currentChars));
+    return () => clearTimeout(timeout);
+  }, [phase, displayedText]);
+
+  // Compute text rendering for final output
+  const isFinalPhase = phase === "final_typing" || phase === "complete";
+  const finalChars = isFinalPhase ? displayedText : "";
+
+  const text1 = FINAL_PART1.slice(0, Math.min(FINAL_PART1.length, finalChars.length));
   const text2 =
-    currentChars > PART1.length
-      ? PART2.slice(0, Math.min(PART2.length, currentChars - PART1.length))
+    finalChars.length > FINAL_PART1.length
+      ? FINAL_PART2.slice(0, Math.min(FINAL_PART2.length, finalChars.length - FINAL_PART1.length))
       : "";
   const text3 =
-    currentChars > PART1.length + PART2.length
-      ? PART3.slice(0, currentChars - PART1.length - PART2.length)
+    finalChars.length > FINAL_PART1.length + FINAL_PART2.length
+      ? FINAL_PART3.slice(0, finalChars.length - FINAL_PART1.length - FINAL_PART2.length)
       : "";
 
   return (
@@ -208,6 +232,8 @@ export const Hero: React.FC<HeroProps> = ({
                 <div className="bg-[#2563EB] text-white px-2 py-0.5 rounded-none font-mono text-[10px] font-bold whitespace-nowrap shadow-md ml-3 -mt-2">
                   {phase === "drawing"
                     ? `Dragging #hero (${liveWidth} × ${liveHeight}) 📐`
+                    : phase === "deleting"
+                    ? "Backspace [⌫]"
                     : "Text Tool [T] ✍️"}
                 </div>
               </motion.div>
@@ -277,32 +303,43 @@ export const Hero: React.FC<HeroProps> = ({
         </motion.div>
 
         {/* ─────────────────────────────────────────────────────────────
-            5. HEADLINE WITH TYPEWRITER TYPING EFFECT & CLEAN ELECTRIC BLUE "THAT SCALE,"
+            5. HEADLINE WITH TYPE -> DELETE -> RE-TYPE ANIMATION
             ───────────────────────────────────────────────────────────── */}
-        <h1 className="font-sans font-black text-4xl sm:text-6xl lg:text-7xl tracking-tight text-[#0F172A] leading-[1.1] max-w-4xl mx-auto mb-6 min-h-[160px] sm:min-h-[200px] flex flex-col justify-center relative z-20 pointer-events-auto">
-          <span>
-            <span className="text-[#0F172A] font-black">{text1}</span>
-            {text2 && (
-              <span className="font-sans font-black text-[#2563EB] tracking-tight inline-block ml-1">
-                {text2}
+        <h1 className="font-sans font-black text-5xl sm:text-7xl lg:text-8xl xl:text-[5.5rem] tracking-tight text-[#0F172A] leading-[1.04] max-w-5xl mx-auto mb-6 min-h-[180px] sm:min-h-[240px] flex flex-col justify-center relative z-20 pointer-events-auto">
+          {!isFinalPhase ? (
+            /* Draft Phase (Typing & Deleting Draft Text) */
+            <span className="text-slate-400 font-medium italic">
+              {displayedText}
+              <span className="inline-block w-1.5 h-12 bg-[#2563EB] animate-pulse ml-1 align-middle" />
+            </span>
+          ) : (
+            /* Final Headline Phase */
+            <span>
+              <span>
+                <span className="text-[#0F172A] font-black">{text1}</span>
+                {text2 && (
+                  <span className="font-sans font-black text-[#2563EB] tracking-tight inline-block ml-2">
+                    {text2}
+                  </span>
+                )}
               </span>
-            )}
-          </span>
 
-          {text3 && (
-            <span className="block mt-2">
-              <span className="font-handwriting font-bold text-4xl sm:text-6xl lg:text-7xl text-[#0F172A] tracking-normal inline-block transform -rotate-1 relative">
-                {text3}
-                {/* Hand-drawn Underline */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: phase === "complete" ? 1 : 0.6 }}
-                  transition={{ duration: 0.3 }}
-                  className="absolute -bottom-3 sm:-bottom-4 left-0 w-full"
-                >
-                  <HandDrawnUnderline color="#2563EB" className="w-full h-4 sm:h-6" />
-                </motion.div>
-              </span>
+              {text3 && (
+                <span className="block mt-2 sm:mt-3">
+                  <span className="font-handwriting font-bold text-5xl sm:text-7xl lg:text-8xl xl:text-[5.5rem] text-[#0F172A] tracking-normal inline-block transform -rotate-1 relative">
+                    {text3}
+                    {/* Hand-drawn Underline */}
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: phase === "complete" ? 1 : 0.6 }}
+                      transition={{ duration: 0.3 }}
+                      className="absolute -bottom-3 sm:-bottom-5 left-0 w-full"
+                    >
+                      <HandDrawnUnderline color="#2563EB" className="w-full h-5 sm:h-7" />
+                    </motion.div>
+                  </span>
+                </span>
+              )}
             </span>
           )}
         </h1>
@@ -319,7 +356,7 @@ export const Hero: React.FC<HeroProps> = ({
         </motion.p>
 
         {/* ─────────────────────────────────────────────────────────────
-            6. CTA BUTTONS (FULL INTERACTIVE POINTER EVENTS)
+            6. CTA BUTTONS
             ───────────────────────────────────────────────────────────── */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
