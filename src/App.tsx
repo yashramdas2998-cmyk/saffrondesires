@@ -37,6 +37,21 @@ export const App: React.FC = () => {
     );
   });
 
+  React.useEffect(() => {
+    let hideTimer: ReturnType<typeof setTimeout> | null = null;
+    const showScrollbar = () => {
+      document.documentElement.classList.add("is-scrolling");
+      if (hideTimer) clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => document.documentElement.classList.remove("is-scrolling"), 700);
+    };
+    window.addEventListener("scroll", showScrollbar, true);
+    return () => {
+      window.removeEventListener("scroll", showScrollbar, true);
+      if (hideTimer) clearTimeout(hideTimer);
+      document.documentElement.classList.remove("is-scrolling");
+    };
+  }, []);
+
   // Track initial page view & route changes
   React.useEffect(() => {
     trackPageView(window.location.pathname + window.location.hash);
@@ -61,9 +76,11 @@ export const App: React.FC = () => {
       const rawHash = window.location.hash.toLowerCase().replace(/^#\/?(project\/)?/, "");
       const matched = projects.find((p) => p.id.toLowerCase() === rawHash);
       if (matched) {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         setActiveCaseStudyId(matched.id);
         trackCaseStudyOpen(matched.id, matched.title);
       } else if (window.location.hash.toLowerCase() === "#paisapop") {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         setActiveCaseStudyId("paisapop");
         trackCaseStudyOpen("paisapop", "PaisaPop Design System");
       } else if (
@@ -71,6 +88,7 @@ export const App: React.FC = () => {
         window.location.hash.toLowerCase() === "#unified-canvas" ||
         window.location.hash.toLowerCase() === "#canvas"
       ) {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         setActiveCaseStudyId("mobius-canvas");
         trackCaseStudyOpen("mobius-canvas", "Mobius Unified Canvas");
       } else if (
@@ -78,6 +96,7 @@ export const App: React.FC = () => {
         window.location.hash.toLowerCase() === "#lucio-legal" ||
         window.location.hash.toLowerCase() === "#lucio-ai"
       ) {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         setActiveCaseStudyId("lucio-legal");
         trackCaseStudyOpen("lucio-legal", "Lucio AI Legal Copilot");
       } else if (
@@ -89,6 +108,7 @@ export const App: React.FC = () => {
         window.location.hash.toLowerCase() === "#paas-promptops" ||
         window.location.hash.toLowerCase() === "#promptops"
       ) {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         setActiveCaseStudyId("cms-dita");
         trackCaseStudyOpen("cms-dita", "PaaS Enterprise DITA CMS");
       } else if (
@@ -97,14 +117,14 @@ export const App: React.FC = () => {
         window.location.hash.toLowerCase() === "#enterprise-payments" ||
         window.location.hash.toLowerCase() === "#payments"
       ) {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         setActiveCaseStudyId("finova");
         trackCaseStudyOpen("finova", "FinovaERP Enterprise Payments");
       } else if (window.location.hash.toLowerCase() === "#portfolio" || window.location.hash.toLowerCase() === "#home") {
-        setActiveCaseStudyId("portfolio-home");
+        setActiveCaseStudyId(null);
       } else {
-        // Default to Unified Canvas case study as the primary landing page
-        setActiveCaseStudyId("mobius-canvas");
-        trackCaseStudyOpen("mobius-canvas", "Mobius Unified Canvas");
+        // Unknown or section hashes stay on the portfolio home.
+        setActiveCaseStudyId(null);
       }
     };
 
@@ -113,7 +133,14 @@ export const App: React.FC = () => {
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, []);
 
+  React.useEffect(() => {
+    if (activeCaseStudyId) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+  }, [activeCaseStudyId]);
+
   const handleInspectProject = (project: Project) => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     window.location.hash = `#${project.id}`;
     setActiveCaseStudyId(project.id);
     trackCaseStudyOpen(project.id, project.title);
@@ -123,6 +150,12 @@ export const App: React.FC = () => {
     setActiveCaseStudyId(null);
     setSelectedProject(null);
     window.history.pushState("", document.title, window.location.pathname);
+    setTimeout(() => {
+      const el = document.getElementById("work");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+      }
+    }, 50);
   };
 
   const handleCopyEmail = () => {
