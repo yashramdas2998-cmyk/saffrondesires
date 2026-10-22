@@ -21,11 +21,13 @@ export const Hero: React.FC<HeroProps> = ({
   const [displayedText, setDisplayedText] = useState("");
   const [liveWidth, setLiveWidth] = useState(100);
   const [liveHeight, setLiveHeight] = useState(60);
+  const [primaryMagnet, setPrimaryMagnet] = useState({ x: 0, y: 0 });
+  const [secondaryMagnet, setSecondaryMagnet] = useState({ x: 0, y: 0 });
 
-  const DRAFT_TEXT = "Designing noisy pixel clutter...";
-  const FINAL_PART1 = "Designing 0➔1 systems ";
-  const FINAL_PART2 = "that scale,";
-  const FINAL_PART3 = "without the fluff.";
+  const DRAFT_TEXT = "Make it look simpler...";
+  const FINAL_PART1 = "I make complex software ";
+  const FINAL_PART2 = "feel clear,";
+  const FINAL_PART3 = "without dumbing it down.";
   const FINAL_FULL_TEXT = FINAL_PART1 + FINAL_PART2 + " " + FINAL_PART3;
 
   // Run initial auto sequence
@@ -70,6 +72,17 @@ export const Hero: React.FC<HeroProps> = ({
     startAutoSequence();
   }, [reducedMotion]);
 
+  useEffect(() => {
+    const isTyping = phase === "draft_typing" || phase === "final_typing";
+    if (isTyping && !reducedMotion) {
+      soundManager.startTypingLoop();
+    } else {
+      soundManager.stopTypingLoop();
+    }
+
+    return () => soundManager.stopTypingLoop();
+  }, [phase, reducedMotion]);
+
   // Handle Phase 2 (Draft Typing), Phase 3 (Deleting), Phase 4 (Final Typing)
   useEffect(() => {
     if (phase === "drawing" || phase === "complete") return;
@@ -78,31 +91,35 @@ export const Hero: React.FC<HeroProps> = ({
 
     if (phase === "draft_typing") {
       if (displayedText.length < DRAFT_TEXT.length) {
+        const nextCharacter = DRAFT_TEXT[displayedText.length];
+        const typingDelay = /[.,!?]/.test(nextCharacter) ? 180 : nextCharacter === " " ? 72 : 58;
         timeout = setTimeout(() => {
           setDisplayedText(DRAFT_TEXT.slice(0, displayedText.length + 1));
-        }, 32);
+        }, typingDelay);
       } else {
         // Pause before deleting
         timeout = setTimeout(() => {
           setPhase("deleting");
-        }, 450);
+        }, 700);
       }
     } else if (phase === "deleting") {
       if (displayedText.length > 0) {
         timeout = setTimeout(() => {
           setDisplayedText((prev) => prev.slice(0, -1));
-        }, 18);
+        }, 34);
       } else {
         // Pause before typing final text
         timeout = setTimeout(() => {
           setPhase("final_typing");
-        }, 250);
+        }, 420);
       }
     } else if (phase === "final_typing") {
       if (displayedText.length < FINAL_FULL_TEXT.length) {
+        const nextCharacter = FINAL_FULL_TEXT[displayedText.length];
+        const typingDelay = /[.,!?]/.test(nextCharacter) ? 190 : nextCharacter === " " ? 68 : 52;
         timeout = setTimeout(() => {
           setDisplayedText(FINAL_FULL_TEXT.slice(0, displayedText.length + 1));
-        }, 25);
+        }, typingDelay);
       } else {
         setPhase("complete");
       }
@@ -127,19 +144,6 @@ export const Hero: React.FC<HeroProps> = ({
 
   return (
     <div className="relative w-full min-h-[85vh] flex flex-col justify-center items-center px-4 sm:px-6 pt-20 pb-12 overflow-hidden">
-      {/* ─────────────────────────────────────────────────────────────
-          1. CONTINUOUS MORPHING AMBIENT LIGHT AURA
-          ───────────────────────────────────────────────────────────── */}
-      <motion.div
-        animate={{
-          opacity: [0.3, 0.6, 0.3],
-          scale: [0.92, 1.05, 0.92],
-          rotate: [0, 90, 180, 270, 360],
-        }}
-        transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[380px] bg-gradient-to-tr from-blue-500/15 via-indigo-500/20 to-sky-400/15 blur-[120px] rounded-full pointer-events-none z-0"
-      />
-
       <section
         id="hero"
         className="relative flex flex-col justify-center items-center text-center max-w-4xl w-full mx-auto p-6 sm:p-10 min-h-[440px] sm:min-h-[480px] z-20 pointer-events-auto"
@@ -201,10 +205,9 @@ export const Hero: React.FC<HeroProps> = ({
         {/* ─────────────────────────────────────────────────────────────
             3. REALISTIC COLLABORATOR FIGMA CURSORS
             ───────────────────────────────────────────────────────────── */}
-        {!reducedMotion && (
+        {!reducedMotion && phase !== "complete" && (
           <AnimatePresence mode="wait">
-            {phase !== "complete" ? (
-              <motion.div
+            <motion.div
                 key="construction-cursor"
                 initial={{ x: 0, y: 0, opacity: 0 }}
                 animate={{
@@ -232,39 +235,7 @@ export const Hero: React.FC<HeroProps> = ({
                     ? "Backspace [⌫]"
                     : "Text Tool [T] ✍️"}
                 </div>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="idle-floating-cursor"
-                initial={{ opacity: 0, x: 200, y: 100 }}
-                animate={{
-                  opacity: [0, 1, 1, 1, 0.8, 1],
-                  x: [100, 360, 220, 460, 120, 100],
-                  y: [20, 130, 190, 60, 150, 20],
-                  rotate: [-3, 5, -2, 4, -3, -3],
-                }}
-                transition={{
-                  duration: 15,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="absolute top-4 left-4 pointer-events-none z-30 hidden sm:block"
-              >
-                <svg width="22" height="26" viewBox="0 0 20 24" fill="none" className="drop-shadow-md">
-                  <path
-                    d="M2.5 1.5L17.5 13.5H9.5L5.5 22.5L2.5 1.5Z"
-                    fill="#2563EB"
-                    stroke="white"
-                    strokeWidth="1.5"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <div className="bg-[#2563EB] text-white px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold whitespace-nowrap shadow-md ml-3 -mt-2 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>Yash (Me) ✨</span>
-                </div>
-              </motion.div>
-            )}
+            </motion.div>
           </AnimatePresence>
         )}
 
@@ -278,18 +249,7 @@ export const Hero: React.FC<HeroProps> = ({
           className="flex flex-wrap items-center justify-center gap-2.5 mb-6 z-20 pointer-events-auto"
         >
           <motion.div
-            whileHover={{ scale: 1.04, y: -1 }}
-            onMouseEnter={() => soundManager.playHover()}
-            className="px-4 py-1.5 bg-white/95 backdrop-blur-md border border-slate-200 shadow-2xs rounded-full text-xs font-sans flex items-center gap-2 cursor-pointer"
-          >
-            <span className="w-2 h-2 rounded-full bg-[#2563EB] animate-ping" />
-            <span className="font-bold text-[#0F172A]">Yash Ramdas</span>
-            <span className="text-slate-300">|</span>
-            <span className="text-slate-600 font-mono text-[11px] font-bold">Product Designer</span>
-          </motion.div>
-
-          <motion.div
-            whileHover={{ scale: 1.04, y: -1 }}
+            whileHover={{ scale: 1.02, y: -1 }}
             onMouseEnter={() => soundManager.playHover()}
             className="relative inline-flex items-center gap-2 px-3.5 py-1.5 bg-emerald-50/95 backdrop-blur-md border border-emerald-200/90 rounded-full text-xs font-sans text-emerald-800 shadow-2xs cursor-pointer"
           >
@@ -347,8 +307,9 @@ export const Hero: React.FC<HeroProps> = ({
           transition={{ duration: 0.4 }}
           className="font-sans text-base sm:text-lg text-slate-600 max-w-2xl mx-auto mb-8 leading-relaxed font-normal z-20 pointer-events-auto"
         >
-          Hey, I&apos;m <strong className="text-slate-900 font-bold">Yash Ramdas</strong>.{" "}
-          Designing high-density enterprise software, AI platforms, and complex SaaS canvases.
+          I&apos;m <strong className="text-slate-900 font-bold">Yash Ramdas</strong>, a product designer for
+          enterprise SaaS and AI tools. I untangle dense workflows, prototype the hard parts, and help
+          teams ship products people can actually use.
         </motion.p>
 
         {/* ─────────────────────────────────────────────────────────────
@@ -361,33 +322,47 @@ export const Hero: React.FC<HeroProps> = ({
           className="flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full max-w-md mx-auto z-20 pointer-events-auto"
         >
           <motion.button
-            whileHover={{ scale: 1.04, y: -2 }}
-            whileTap={{ scale: 0.96 }}
+            style={{ x: primaryMagnet.x, y: primaryMagnet.y }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.985 }}
+            onMouseMove={(event) => {
+              const rect = event.currentTarget.getBoundingClientRect();
+              setPrimaryMagnet({ x: ((event.clientX - rect.left) / rect.width - 0.5) * 8, y: ((event.clientY - rect.top) / rect.height - 0.5) * 8 });
+            }}
+            onMouseLeave={() => setPrimaryMagnet({ x: 0, y: 0 })}
             onMouseEnter={() => soundManager.playHover()}
             onClick={() => {
               soundManager.playClick();
               onExploreWork();
             }}
             transition={{ type: "spring", stiffness: 350, damping: 25 }}
-            className="w-full sm:w-auto px-7 py-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-full font-sans text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 shadow-md cursor-pointer"
+            data-cursor-action="VIEW"
+            className="cta-primary group w-full cursor-pointer sm:w-auto"
           >
-            <span>Explore Selected Work</span>
-            <ArrowDown size={14} />
+            <span className="transition-transform duration-200 group-hover:-translate-x-0.5">See the Work</span>
+            <ArrowDown size={14} className="transition-transform duration-200 group-hover:translate-y-0.5" />
           </motion.button>
 
           <motion.button
-            whileHover={{ scale: 1.04, y: -2 }}
-            whileTap={{ scale: 0.96 }}
+            style={{ x: secondaryMagnet.x, y: secondaryMagnet.y }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.985 }}
+            onMouseMove={(event) => {
+              const rect = event.currentTarget.getBoundingClientRect();
+              setSecondaryMagnet({ x: ((event.clientX - rect.left) / rect.width - 0.5) * 8, y: ((event.clientY - rect.top) / rect.height - 0.5) * 8 });
+            }}
+            onMouseLeave={() => setSecondaryMagnet({ x: 0, y: 0 })}
             onMouseEnter={() => soundManager.playHover()}
             onClick={() => {
               soundManager.playClick();
               onOpenContact?.();
             }}
             transition={{ type: "spring", stiffness: 350, damping: 25 }}
-            className="w-full sm:w-auto px-7 py-3.5 bg-slate-900 hover:bg-[#2563EB] text-white rounded-full font-sans text-xs font-bold uppercase tracking-wider shadow-xs cursor-pointer inline-flex items-center justify-center gap-2"
+            data-cursor-action="OPEN"
+            className="cta-secondary group w-full cursor-pointer sm:w-auto"
           >
-            <span>Get in Touch</span>
-            <Sparkles size={14} />
+            <span className="transition-transform duration-200 group-hover:-translate-x-0.5">Start a Conversation</span>
+            <Sparkles size={14} className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </motion.button>
         </motion.div>
 
