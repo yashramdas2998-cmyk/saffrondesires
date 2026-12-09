@@ -9,6 +9,25 @@
     box-sizing: border-box;
   }
 
+  button,
+  a,
+  [role="button"],
+  [role="link"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:active,
+  a:active,
+  [role="button"]:active,
+  [role="link"]:active {
+    transform: scale(0.985);
+  }
+
+  :focus-visible {
+    outline: 2px solid #2563EB;
+    outline-offset: 4px;
+  }
+
   html, body, #root {
     min-height: 100vh;
     max-width: 100vw;
@@ -16,7 +35,7 @@
   }
 
   html:not(.dark), body:not(.dark) {
-    background-color: #FFFFFF;
+    background-color: #FDFDFD;
     color: #0F172A;
   }
 
@@ -40,19 +59,178 @@
     }
   }
 
+  .about-poster-title {
+    font-family: "Caveat", cursive;
+    font-size: clamp(76px, 15vw, 166px);
+    font-weight: 700;
+    line-height: 0.78;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .about-title-kicker {
+    display: inline-block;
+    margin-bottom: 14px;
+    transform: rotate(-1.5deg);
+    border: 1.5px solid #0f172a;
+    border-radius: 999px;
+    background: #fbbf24;
+    padding: 7px 14px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    box-shadow: 3px 3px 0 #0f172a;
+  }
+
+  .about-title-scribble {
+    display: inline-block;
+    margin-top: 10px;
+    transform: rotate(1deg);
+    font-family: "Caveat", cursive;
+    font-size: clamp(20px, 2.3vw, 30px);
+    font-weight: 700;
+    color: #475569;
+  }
+
+  .about-desktop-shortcut {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .about-shortcut-icon {
+    display: grid;
+    width: 56px;
+    height: 56px;
+    place-items: center;
+    border: 2px solid #0f172a;
+    border-radius: 16px;
+    box-shadow: 4px 4px 0 #0f172a;
+  }
+
+  .about-object-label {
+    width: max-content;
+    border: 1.5px solid #0f172a;
+    border-radius: 999px;
+    background: #fff;
+    padding: 5px 10px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    box-shadow: 3px 3px 0 #0f172a;
+  }
+
+  .about-poster-stage {
+    min-height: 0;
+  }
+
+  .about-letter-note::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.92;
+    background-image: url('/images/about/handmade-paper-v1.png');
+    background-size: cover;
+    background-position: center;
+  }
+
+  .about-letter-note::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 46px rgba(120, 91, 54, 0.12);
+    background: repeating-linear-gradient(0deg, transparent 0, transparent 31px, rgba(92, 76, 56, 0.04) 32px);
+  }
+
+  .about-real-hand {
+    font-family: "Homemade Apple", "Caveat", cursive;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    text-shadow: 0.25px 0.2px 0 rgba(30, 41, 59, 0.3);
+    font-variation-settings: normal;
+  }
+
+  .about-portrait-positioner,
+  .about-portrait-card {
+    width: 260px !important;
+    max-width: 260px !important;
+    flex: 0 0 auto;
+  }
+
+  .about-portrait-image {
+    height: 320px !important;
+    object-position: 54% 78%;
+  }
+
+  @media (min-width: 768px) {
+    .about-poster-stage {
+      display: block !important;
+      height: 590px !important;
+      min-height: 590px !important;
+    }
+
+    .about-portrait-positioner {
+      position: absolute !important;
+      top: 18px !important;
+      right: 2% !important;
+      left: auto !important;
+      width: 310px !important;
+      max-width: 310px !important;
+      transform: rotate(1.5deg);
+    }
+
+    .about-portrait-card {
+      width: 310px !important;
+      max-width: 310px !important;
+    }
+
+    .about-portrait-image {
+      height: 388px !important;
+    }
+
+    .about-letter-note { position: absolute !important; left: 1% !important; top: 30px !important; width: 320px !important; }
+    .about-team-card { position: absolute !important; left: 39% !important; bottom: 12px !important; width: 190px !important; }
+    .about-identity-chips { position: absolute !important; left: 39% !important; top: 22px !important; width: 225px !important; }
+    .about-facts-note { position: absolute !important; left: auto !important; right: -1% !important; top: 345px !important; width: 180px !important; }
+    .about-actions { position: absolute !important; right: 5% !important; bottom: 10px !important; }
+  }
+
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #FFFFFF;
+    background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #CBD5E1;
+    background: transparent;
     border-radius: 3px;
+    transition: background-color 180ms ease;
   }
-  ::-webkit-scrollbar-thumb:hover {
+  html.is-scrolling ::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+  }
+  html.is-scrolling ::-webkit-scrollbar-thumb:hover {
     background: #2563EB;
+  }
+
+  html,
+  body,
+  * {
+    scrollbar-color: transparent transparent;
+  }
+
+  html.is-scrolling,
+  html.is-scrolling body,
+  html.is-scrolling * {
+    scrollbar-color: #CBD5E1 transparent;
   }
 }
 
@@ -105,4 +283,32 @@
       1.5px -1.5px 0 #FFFFFF,
       -1.5px 1.5px 0 #FFFFFF;
   }
+}
+
+@layer components {
+  .cta-primary,
+  .cta-secondary {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1.5px solid #0f172a;
+    border-radius: 2px;
+    padding: 0 24px;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    box-shadow: 4px 4px 0 #0f172a;
+    transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, color 180ms ease;
+  }
+
+  .cta-primary,
+  .cta-secondary { background: #0f172a; color: #fff; }
+  .cta-primary:hover,
+  .cta-secondary:hover { background: #020617; transform: translateY(-2px); box-shadow: 5px 6px 0 #94a3b8; }
+  .cta-primary:active,
+  .cta-secondary:active { transform: translateY(1px) scale(0.985); box-shadow: 2px 2px 0 #0f172a; }
+  .cta-compact { min-height: 32px; padding: 0 14px; font-size: 11px; box-shadow: 3px 3px 0 #0f172a; }
 }

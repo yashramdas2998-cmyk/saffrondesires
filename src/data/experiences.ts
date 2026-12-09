@@ -69,27 +69,27 @@ export const experiences: Experience[] = [
   {
     id: "socialx",
     company: "SocialX",
-    role: "Product Designer — Sole Designer",
+    role: "Product Designer — End-to-End Ownership",
     period: "Apr 2024 — Dec 2024",
     yearRange: "2024",
     location: "Hyderabad, India",
     type: "Full-time",
-    description: "Shipped 12 multi-module B2B SaaS features as the sole designer, collaborating daily with 4 engineers and 2 founders from concept through production.",
+    description: "Owned product design end to end across 12 multi-module B2B SaaS features, collaborating daily with 4 engineers and 2 founders from concept through production.",
     metricChips: [
       { label: "Shipped", value: "🚀 12 Features", badgeType: "blue" },
-      { label: "Ownership", value: "👤 Sole Designer", badgeType: "purple" },
+      { label: "Ownership", value: "👤 Design Owner", badgeType: "purple" },
       { label: "Design System", value: "🧩 60+ Components", badgeType: "amber" },
       { label: "Design Time", value: "⚡ -40% Per-Feature", badgeType: "emerald" },
     ],
     highlights: [
-      "Shipped 12 features across 9 months as the only designer on a multi-module B2B SaaS platform with zero critical design regressions.",
+      "Led design execution across 12 features in 9 months for a multi-module B2B SaaS platform with zero critical design regressions.",
       "Cut per-feature design time by 40% by building a variant-based Figma design system with 60+ reusable components and interaction pattern libraries (reduced dev QA cycles by 25%).",
       "Reduced account managers coordination overhead by 35% by designing the Agency Portal, including role-based access, multi-step approval workflows, and campaign tracking dashboards.",
       "Drove 2 major feature pivots through 6 moderated usability testing sessions, surfacing critical friction points across 3 user personas before dev resources were committed."
     ],
     skills: [
       "0 to 1 Product Design",
-      "Sole Designer Ownership",
+      "End-to-End Design Ownership",
       "B2B SaaS Architecture",
       "Figma Component Systems",
       "Usability Testing & Pivots"

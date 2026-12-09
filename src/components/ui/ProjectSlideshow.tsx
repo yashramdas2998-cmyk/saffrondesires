@@ -9,32 +9,34 @@ type ProjectSlide = {
   src?: string;
   alt: string;
   label: string;
+  fit?: "contain" | "cover";
 };
 
 const projectSlides: Record<string, ProjectSlide[]> = {
   paisapop: [
-    { alt: "PaisaPop loan journey overview", label: "Loan journey redesign" },
+    { src: "/images/project-thumbnails/paisapop-v1.png", alt: "PaisaPop loan offer and credit score shown on a phone against a burgundy studio background", label: "Loan journey redesign", fit: "cover" },
     { src: "/case-studies/paisapop-screen-6-cibil-score-offer.png", alt: "PaisaPop credit score and loan offer screen", label: "Offer before paperwork" },
     { src: "/case-studies/paisapop-screen-12-aa-consent.png", alt: "PaisaPop Account Aggregator consent screen", label: "One-tap bank consent" },
   ],
   "mobius-canvas": [
-    { alt: "Mobius Unified Canvas overview", label: "Unified ML workspace" },
+    { src: "/images/project-thumbnails/unified-canvas-v7.png", alt: "Unified Canvas pipeline builder displayed on a minimal widescreen monitor", label: "Build, run, and diagnose in one canvas", fit: "cover" },
     { src: "/images/case-study/unified-canvas/10_cockpit_live_runtime.png", alt: "Mobius live runtime cockpit", label: "Live runtime cockpit" },
     { src: "/images/case-study/unified-canvas/14_cockpit_issues_failures_view.png", alt: "Mobius issues and failures view", label: "Failure diagnosis in context" },
   ],
   finova: [
-    { alt: "FinovaERP payment approval overview", label: "Approval workspace" },
+    { src: "/images/project-thumbnails/finova-erp-v1.png", alt: "FinovaERP payment approval workspace staged on a midnight desktop", label: "Approval workspace", fit: "cover" },
     { src: "/case-studies/finova-payment-approval-cover.png", alt: "FinovaERP enterprise payment approval interface", label: "Evidence at decision time" },
     { src: "/case-studies/finova-cover-hero.jpg", alt: "FinovaERP payment workflow case study", label: "Traceable approval flow" },
   ],
   "lucio-legal": [
-    { alt: "Lucio AI legal copilot overview", label: "Legal copilot" },
+    { src: "/images/project-thumbnails/lucio-v1.png", alt: "Lucio legal copilot shown on a laptop in a cobalt studio environment", label: "Legal copilot", fit: "cover" },
     { src: "/case-studies/lucio/lucio-prompt-interface.png", alt: "Lucio AI prompt interface", label: "Guided legal prompting" },
     { src: "/case-studies/lucio/lucio-step-response.png", alt: "Lucio AI cited response", label: "Verifiable cited response" },
   ],
   "cms-dita": [
-    { alt: "Ved enterprise DITA authoring workspace", label: "Structured authoring workspace" },
-    { src: "/case-studies/figma-variables-tokens.png", alt: "Design tokens and variables used across the product system", label: "System tokens & variables" },
+    { src: "/images/project-thumbnails/cms-ved-v3.png", alt: "Ved enterprise authoring workspace displayed on a minimal widescreen monitor", label: "Structured authoring workspace", fit: "cover" },
+    { src: "/images/case-study/ved/02-media-library.png", alt: "Ved multi-format media library", label: "One library for every asset" },
+    { src: "/images/case-study/ved/04-content-analytics.png", alt: "Ved content analytics dashboard", label: "Content health at a glance" },
   ],
 };
 
@@ -75,7 +77,7 @@ export const ProjectSlideshow: React.FC<ProjectSlideshowProps> = ({ project, isH
 
   return (
     <div
-      className="relative"
+      className="group/slideshow relative mx-auto w-full max-w-[720px]"
       role="region"
       aria-roledescription="carousel"
       aria-label={`${project.client || project.title} project highlights`}
@@ -89,12 +91,13 @@ export const ProjectSlideshow: React.FC<ProjectSlideshowProps> = ({ project, isH
       }}
     >
       <div
-        className="relative overflow-hidden bg-slate-950 border border-slate-100 shadow-inner rounded-lg cursor-pointer"
+        className="relative aspect-[16/10] overflow-hidden bg-white rounded-lg cursor-pointer"
         onClick={() => onOpen?.()}
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={`${project.id}-${activeSlide}`}
+            className="h-full w-full"
             initial={reducedMotion ? false : { opacity: 0, x: 18 }}
             animate={{ opacity: 1, x: 0 }}
             exit={reducedMotion ? undefined : { opacity: 0, x: -18 }}
@@ -108,7 +111,7 @@ export const ProjectSlideshow: React.FC<ProjectSlideshowProps> = ({ project, isH
             }}
           >
             {active.src ? (
-              <div className="aspect-[16/10] min-h-[220px] sm:min-h-[260px] max-h-[300px] bg-[#0A0D14] flex items-center justify-center p-2 sm:p-3">
+              <div className="absolute inset-0 bg-white">
                 <motion.img
                   src={active.src}
                   alt={active.alt}
@@ -116,7 +119,7 @@ export const ProjectSlideshow: React.FC<ProjectSlideshowProps> = ({ project, isH
                   animate={loadedSrc === active.src ? { opacity: 1, scale: 1, filter: "blur(0px)" } : { opacity: 0, scale: 1.015, filter: "blur(8px)" }}
                   transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                   onLoad={() => setLoadedSrc(active.src || null)}
-                  className="h-full w-full object-contain"
+                  className="block h-full w-full object-cover object-center"
                   loading="lazy"
                 />
               </div>
@@ -126,18 +129,13 @@ export const ProjectSlideshow: React.FC<ProjectSlideshowProps> = ({ project, isH
           </motion.div>
         </AnimatePresence>
 
-        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent pointer-events-none">
-          <div className="text-left text-white min-w-0">
-            <div className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/65">Frame {String(activeSlide + 1).padStart(2, "0")}</div>
-            <div className="font-sans text-xs sm:text-sm font-bold truncate">{active.label}</div>
-          </div>
-
-          {slides.length > 1 && (
-            <div className="flex gap-1.5 pointer-events-auto">
+        {slides.length > 1 && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-between px-3 opacity-0 transition-opacity duration-200 group-hover/slideshow:opacity-100 group-focus-within/slideshow:opacity-100">
+            <div className="pointer-events-auto flex w-full items-center justify-between">
               <button
                 type="button"
                 onClick={(event) => { stopCardNavigation(event); showSlide(activeSlide - 1); }}
-                className="w-9 h-9 grid place-items-center bg-white text-slate-950 border border-white/70 shadow-md rounded-full transition-transform hover:-translate-x-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                className="grid h-9 w-9 place-items-center rounded-full border border-white/70 bg-white/95 text-slate-950 shadow-md backdrop-blur-sm transition-transform hover:-translate-x-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                 aria-label="Previous project image"
               >
                 <ArrowLeft size={15} />
@@ -145,24 +143,24 @@ export const ProjectSlideshow: React.FC<ProjectSlideshowProps> = ({ project, isH
               <button
                 type="button"
                 onClick={(event) => { stopCardNavigation(event); showSlide(activeSlide + 1); }}
-                className="w-9 h-9 grid place-items-center bg-[#2563EB] text-white border border-blue-400 shadow-md rounded-full transition-transform hover:translate-x-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                className="grid h-9 w-9 place-items-center rounded-full border border-blue-400 bg-[#2563EB] text-white shadow-md transition-transform hover:translate-x-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
                 aria-label="Next project image"
               >
                 <ArrowRight size={15} />
               </button>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {slides.length > 1 && (
-        <div className="flex items-center justify-center gap-2 mt-3" aria-label="Choose project image">
+        <div className="pointer-events-none absolute inset-x-0 bottom-2 flex items-center justify-center gap-1.5 opacity-0 transition-opacity duration-200 group-hover/slideshow:opacity-100 group-focus-within/slideshow:opacity-100" aria-label="Choose project image">
           {slides.map((slide, slideIndex) => (
             <button
               key={slide.label}
               type="button"
               onClick={(event) => { stopCardNavigation(event); showSlide(slideIndex); }}
-              className="group/dot relative h-6 px-1 flex items-center focus-visible:outline-none"
+              className="group/dot pointer-events-auto relative flex h-5 items-center px-1 focus-visible:outline-none"
               aria-label={`Show ${slide.label}`}
               aria-current={slideIndex === activeSlide ? "true" : undefined}
             >

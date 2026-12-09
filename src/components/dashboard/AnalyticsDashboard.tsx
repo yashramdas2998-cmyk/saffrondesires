@@ -195,7 +195,7 @@ export const AnalyticsDashboard: React.FC<{ onBackToPortfolio: () => void }> = (
     primaryMonitor: {
       id: 101,
       name: "Yash Ramdas Edge",
-      url: "https://www.yashramdas.site",
+      url: "https://yashramdas.website",
       status: 2,
       statusCode: "UP",
       statusLabel: "Operational",
@@ -619,13 +619,13 @@ export const AnalyticsDashboard: React.FC<{ onBackToPortfolio: () => void }> = (
 
         {/* Center: Live site link — hover on desktop, tap on mobile */}
         <a
-          href="https://www.yashramdas.site"
+          href="https://yashramdas.website"
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center gap-2 text-xs font-medium text-[#8E8E93] hover:text-white transition-colors group cursor-pointer"
           title="Open live site"
         >
-          <span className="font-semibold text-white group-hover:text-[#0A84FF] transition-colors">yashramdas.site</span>
+          <span className="font-semibold text-white group-hover:text-[#0A84FF] transition-colors">yashramdas.website</span>
           <span className="hidden sm:inline">·</span>
           <span className="hidden sm:inline px-2 py-0.5 rounded-full bg-white/[0.06] group-hover:bg-[#0A84FF]/20 group-hover:text-[#0A84FF] text-white text-[11px] font-mono transition-colors">
             Open ↗

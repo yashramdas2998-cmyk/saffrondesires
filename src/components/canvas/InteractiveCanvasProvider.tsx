@@ -240,7 +240,10 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({
       dragElastic={0.25}
       whileDrag={{ scale: 1.04, zIndex: 90 }}
       onDragStart={() => notifyChange()}
-      onDragEnd={() => notifyChange()}
+      onDragEnd={() => {
+        notifyChange();
+        window.dispatchEvent(new CustomEvent("canvas_element_dragged", { detail: { id } }));
+      }}
       className={`${canDrag ? "cursor-grab active:cursor-grabbing " : ""}${className.includes("absolute") || className.includes("fixed") ? "" : "relative "}${className}`.trim()}
     >
       {children}

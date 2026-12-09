@@ -40,7 +40,7 @@ export const Footer: React.FC = () => {
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] font-mono text-slate-400 gap-4">
           <div>
-            © {new Date().getFullYear()} YASH RAMDAS · yashramdas.site · HYDERABAD, INDIA
+            © {new Date().getFullYear()} YASH RAMDAS · yashramdas.website · HYDERABAD, INDIA
           </div>
           <div className="flex items-center gap-4">
             <span>FIGMA MCP × CLAUDE AI × LIVING CANVAS</span>

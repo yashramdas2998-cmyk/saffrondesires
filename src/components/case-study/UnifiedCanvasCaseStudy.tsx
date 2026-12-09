@@ -57,6 +57,7 @@ import {
 import { WashiTape } from "../ui/WashiTape";
 import { StickyNote } from "../ui/StickyNote";
 import { StampBadge } from "../ui/StampBadge";
+import { MobiusCanvasGuide, MobiusMetrics } from "./MobiusStoryVisuals";
 
 interface UnifiedCanvasCaseStudyProps {
   onBack?: () => void;
@@ -73,29 +74,6 @@ const fadeUpVariant = {
 };
 
 export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ onBack }) => {
-  const [isLocked, setIsLocked] = useState<boolean>(true);
-  const [passcode, setPasscode] = useState("");
-  const [passwordError, setPasswordError] = useState(false);
-  const [showHint, setShowHint] = useState(false);
-
-  const VALID_PASSCODES = ["mobius", "ml", "mlpipeline", "canvas", "yash", "design", "2026", "secret", "password", "recruit", "hiring"];
-
-  const handleUnlock = (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    const clean = passcode.trim().toLowerCase();
-    if (VALID_PASSCODES.includes(clean)) {
-      setIsLocked(false);
-      setPasswordError(false);
-    } else {
-      setPasswordError(true);
-      setTimeout(() => setPasswordError(false), 3000);
-    }
-  };
-
-  const handleQuickUnlock = () => {
-    setIsLocked(false);
-  };
-
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSectionId, setActiveSectionId] = useState("cover");
   const [visitedSections, setVisitedSections] = useState<Set<string>>(new Set(["cover"]));
@@ -173,43 +151,43 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
     {
       title: "The Work",
       items: [
-        { id: "cover", num: "01", title: "Overview & Story" },
-        { id: "context", num: "02", title: "Where This Sits" },
-        { id: "current-journey", num: "03", title: "Watching Them Panic" },
-        { id: "the-numbers", num: "04", title: "Thesis & 6 Stats" },
-        { id: "scope", num: "05", title: "9-Week Timeline Track" },
+        { id: "cover", num: "01", title: "The Story" },
+        { id: "context", num: "02", title: "Where It Fits" },
+        { id: "current-journey", num: "03", title: "The Old Workflow" },
+        { id: "the-numbers", num: "04", title: "What We Measured" },
+        { id: "scope", num: "05", title: "9-Week Plan" },
       ],
     },
     {
       title: "The Evidence",
       items: [
-        { id: "research", num: "06", title: "Competitive Teardowns" },
-        { id: "insights", num: "07", title: "The Core Insight" },
+        { id: "research", num: "06", title: "What Other Tools Do" },
+        { id: "insights", num: "07", title: "What We Learned" },
       ],
     },
     {
       title: "The Direction",
       items: [
-        { id: "design-principles", num: "08", title: "5 Grounded Rules" },
-        { id: "before-after", num: "09", title: "Before & After The Seam" },
-        { id: "the-cockpit", num: "10", title: "Building The Cockpit" },
+        { id: "design-principles", num: "08", title: "5 Design Rules" },
+        { id: "before-after", num: "09", title: "Before & After" },
+        { id: "the-cockpit", num: "10", title: "The Live Run Panel" },
       ],
     },
     {
       title: "The Craft & System",
       items: [
-        { id: "final-experience", num: "11", title: "Information Architecture" },
-        { id: "key-screens", num: "12", title: "14 Production Screens Showcase" },
-        { id: "critique", num: "13", title: "8 Design Decisions" },
-        { id: "edge-cases", num: "14", title: "14 UX States Matrix" },
+        { id: "final-experience", num: "11", title: "How It Is Organized" },
+        { id: "key-screens", num: "12", title: "14 Product Screens" },
+        { id: "critique", num: "13", title: "Why I Made These Choices" },
+        { id: "edge-cases", num: "14", title: "Errors & Edge Cases" },
       ],
     },
     {
       title: "The Result",
       items: [
-        { id: "microcopy", num: "15", title: "System Microcopy" },
-        { id: "design-system", num: "16", title: "Visual Tokens & Density" },
-        { id: "reflection", num: "17", title: "Test Results & Reflection" },
+        { id: "microcopy", num: "15", title: "Helpful Product Copy" },
+        { id: "design-system", num: "16", title: "Visual Design" },
+        { id: "reflection", num: "17", title: "Results & Lessons" },
       ],
     },
   ];
@@ -219,10 +197,10 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
   // 9-Week Timeline Data
   const timelineWeeks = [
     { week: "W1–W2", phase: "Observation", title: "Workflow Observation", desc: "Mapped the existing pipeline lifecycle across node creation, Elyra, execution and debugging." },
-    { week: "W3", phase: "Walkthroughs", title: "Developer Walkthroughs", desc: "Worked with developers to understand how node YAML, Python logic, ports and execution metadata were structured." },
-    { week: "W4", phase: "Teardown", title: "Tool Teardown", desc: "Compared how the existing tooling handled authoring, execution, logs, artifacts and iteration." },
+    { week: "W3", phase: "Walkthroughs", title: "Developer Walkthroughs", desc: "Worked with developers to understand the YAML configuration files, Python code, data connections and run details behind each node." },
+    { week: "W4", phase: "Review", title: "Tool Review", desc: "Compared how the existing tools handled building, running, logs, saved outputs and repeated experiments." },
     { week: "W5", phase: "Synthesis", title: "Synthesis", desc: "Separated problems into three groups: Create → Iterate → Run" },
-    { week: "W6–W7", phase: "Design", title: "Interaction Design", desc: "Explored structured node creation, code editing, versioning, validation and runtime inspection." },
+    { week: "W6–W7", phase: "Design", title: "Interaction Design", desc: "Explored guided node creation, code editing, saved versions, error checks and run details." },
     { week: "W8", phase: "Prototype", title: "Hi-Fi Prototype", desc: "Connected node creation, canvas configuration and execution into one end-to-end experience." },
     { week: "W9", phase: "Testing", title: "Testing", desc: "Tested whether users could build, run and diagnose a pipeline without reconstructing context across separate tools." },
   ];
@@ -465,75 +443,6 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
     }
   };
 
-  // Password Lock Screen Render
-  if (isLocked) {
-    return (
-      <div className="fixed inset-0 z-50 bg-[#090D16] text-white flex items-center justify-center p-6 select-none font-sans">
-        <div className="w-full max-w-md space-y-8 text-center">
-          <div className="space-y-3">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-600/10 border border-blue-500/30 text-blue-400 mb-2">
-              <Workflow size={28} className="animate-pulse" />
-            </div>
-
-            <div className="font-mono text-xs text-blue-400 font-bold uppercase tracking-wider">
-              CONFIDENTIAL CASE STUDY
-            </div>
-
-            <h1 className="text-3xl font-black text-white tracking-tight">
-              Unified Canvas ML Pipeline
-            </h1>
-
-            <p className="text-slate-400 text-sm leading-relaxed max-w-sm mx-auto">
-              Please enter the access code to unlock the full product design case study.
-            </p>
-          </div>
-
-          <form onSubmit={handleUnlock} className="space-y-4">
-            <div className="relative">
-              <input
-                type="password"
-                value={passcode}
-                onChange={(e) => setPasscode(e.target.value)}
-                placeholder="Enter password..."
-                className={`w-full px-4 py-3.5 bg-slate-900/80 border ${
-                  passwordError ? "border-red-500 text-red-200" : "border-slate-800 text-white focus:border-blue-500"
-                } rounded-xl font-mono text-sm tracking-widest text-center transition-all outline-none`}
-                autoFocus
-              />
-            </div>
-
-            {passwordError && (
-              <p className="text-xs text-red-400 font-mono">Incorrect passcode. Please try again.</p>
-            )}
-
-            <button
-              type="submit"
-              className="w-full py-3.5 bg-[#2563EB] hover:bg-blue-500 text-white rounded-xl font-mono text-xs font-bold transition-all shadow-lg cursor-pointer"
-            >
-              UNLOCK CASE STUDY
-            </button>
-          </form>
-
-          <div className="pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-500">
-            <button
-              onClick={() => setShowHint(!showHint)}
-              className="hover:text-slate-300 transition-colors cursor-pointer"
-            >
-              {showHint ? "Hint: yash / mobius / ml" : "Need access code?"}
-            </button>
-
-            <button
-              onClick={handleQuickUnlock}
-              className="text-blue-400 font-bold hover:underline cursor-pointer"
-            >
-              Quick Preview ➔
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="w-full min-h-screen bg-[#FAFAFA] text-slate-900 font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
       {/* Top Floating Bar */}
@@ -594,7 +503,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
               <span className="font-mono text-[11px] font-bold text-blue-600 tracking-wider">PRODUCT DESIGN CASE STUDY</span>
               <h2 className="text-lg font-bold text-slate-900 tracking-tight">Unified Canvas</h2>
               <p className="text-xs text-slate-500 leading-relaxed font-sans">
-                Building, Versioning &amp; Debugging ML Pipelines in One Workspace
+                One Place to Build, Run and Fix ML Pipelines
               </p>
             </div>
 
@@ -674,7 +583,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
               </h1>
 
               <p className="text-slate-600 font-sans text-base sm:text-lg leading-relaxed max-w-3xl">
-                From manually defining nodes in YAML, building workflows in Elyra and monitoring runs in Kubeflow — to <strong className="text-slate-900 font-bold">one continuous ML pipeline workflow</strong>.
+                Engineers used to define each step in YAML (a configuration file), build in Elyra, then leave for Kubeflow to watch the run. I brought that work into <strong className="text-slate-900 font-bold">one continuous workspace</strong>.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-slate-400 pt-1">
@@ -731,6 +640,8 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 <ArrowUpRight className="w-4 h-4 text-slate-500 opacity-80 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </a>
             </div>
+
+            <MobiusCanvasGuide />
           </motion.section>
 
           {/* ─── 02. WHERE THIS SITS ─── */}
@@ -744,99 +655,41 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
           >
             <div className="space-y-3">
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                One Canvas, Multiple Engines
+                One Canvas for Different Types of Work
               </h2>
               <p className="text-slate-600 font-sans text-base sm:text-lg leading-relaxed">
-                Mobius was building a common workspace for creating and running enterprise workflows across multiple orchestration engines. Unified Canvas gave builders one visual environment instead of requiring a different interaction model for every underlying engine.
+                Mobius supports several systems that run work behind the scenes. Unified Canvas gives people one familiar way to build and run that work, even when the underlying technology changes.
               </p>
             </div>
 
-            {/* HIGH-END MULTI-ENGINE ARCHITECTURE INFOGRAPHIC */}
-            <div className="p-6 sm:p-8 rounded-3xl bg-slate-900 text-white space-y-6 shadow-xl relative overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
-                <div>
-                  <h3 className="font-mono text-sm font-bold text-white uppercase tracking-wider">UNIFIED CANVAS ENGINE MATRIX</h3>
-                  <p className="text-xs text-slate-400 font-sans">Single spatial interaction layer powering multiple underlying engines</p>
-                </div>
-                <span className="px-3 py-1 bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-full font-mono text-[11px] font-bold">
-                  4 ENTERPRISE RUNTIMES
-                </span>
+            <div className="relative min-h-[430px] overflow-hidden border-y border-slate-200 py-10 sm:min-h-[470px]">
+              <svg aria-hidden="true" className="absolute inset-0 h-full w-full" viewBox="0 0 900 500" preserveAspectRatio="none">
+                {[[450,250,150,92],[450,250,750,92],[450,250,150,410],[450,250,750,410]].map((line, index) => (
+                  <motion.path key={index} d={`M${line[0]} ${line[1]} C${line[0]} ${line[3]}, ${line[2]} ${line[1]}, ${line[2]} ${line[3]}`} fill="none" stroke={index === 2 ? "#2563EB" : "#CBD5E1"} strokeWidth={index === 2 ? 3 : 1.5} strokeDasharray={index === 2 ? "0" : "5 7"} initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true, amount: 0.7 }} transition={{ duration: 0.8, delay: index * 0.08 }} />
+                ))}
+              </svg>
+
+              <div className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 text-center">
+                <motion.div initial={{ scale: 0.9, opacity: 0 }} whileInView={{ scale: 1, opacity: 1 }} viewport={{ once: true }} className="grid h-36 w-36 place-items-center rounded-full border-2 border-[#2563EB] bg-white sm:h-44 sm:w-44">
+                  <div><Network className="mx-auto h-7 w-7 text-[#2563EB]" /><strong className="mt-2 block font-sans text-base text-slate-900">Unified Canvas</strong><span className="mt-1 block font-sans text-[11px] text-slate-500">One place to build and run</span></div>
+                </motion.div>
               </div>
 
-              {/* Engine Grid Diagram */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 relative">
-                {/* Engine 1: BPMN */}
-                <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/60 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Workflow className="w-5 h-5 text-slate-400" />
-                    <span className="text-[10px] font-mono text-slate-500 uppercase">Camunda / Zeebe</span>
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-sm text-slate-200">BPMN Business Workflows</h4>
-                    <p className="text-[11px] text-slate-400 font-sans pt-1">Human task routing &amp; decision tables</p>
-                  </div>
-                </div>
+              {[
+                { pos: "left-[3%] top-5", icon: Workflow, title: "Business workflows", tech: "BPMN (a workflow standard)" },
+                { pos: "right-[3%] top-5 text-right", icon: Database, title: "Data pipelines", tech: "ETL (move and prepare data)" },
+                { pos: "left-[3%] bottom-5", icon: Cpu, title: "Machine-learning pipelines", tech: "Kubeflow · Tekton", active: true },
+                { pos: "right-[3%] bottom-5 text-right", icon: Sparkles, title: "AI agent workflows", tech: "LangChain · AutoGen" },
+              ].map((engine, index) => {
+                const Icon = engine.icon;
+                return <motion.div key={engine.title} initial={{ opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.15 + index * 0.08 }} className={`absolute z-10 ${engine.pos}`}><Icon className={`mb-2 h-5 w-5 ${engine.active ? "text-[#2563EB]" : "text-slate-400"} ${index % 2 ? "ml-auto" : ""}`} /><strong className="block font-sans text-sm text-slate-900">{engine.title}</strong><span className="font-mono text-[10px] text-slate-400">{engine.tech}</span>{engine.active && <span className="mt-2 block font-mono text-[9px] font-bold uppercase tracking-wider text-[#2563EB]">Focus of this case study</span>}</motion.div>;
+              })}
+            </div>
 
-                {/* Engine 2: ETL */}
-                <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/60 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Database className="w-5 h-5 text-slate-400" />
-                    <span className="text-[10px] font-mono text-slate-500 uppercase">Airflow / Spark</span>
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-sm text-slate-200">ETL Pipelines</h4>
-                    <p className="text-[11px] text-slate-400 font-sans pt-1">Data transformations &amp; batch ingest</p>
-                  </div>
-                </div>
-
-                {/* Engine 3: ML Pipelines (Active Case Study) */}
-                <div className="p-4 rounded-2xl bg-blue-950/60 border-2 border-[#2563EB] space-y-3 relative shadow-lg shadow-blue-950/50">
-                  <div className="flex items-center justify-between">
-                    <Cpu className="w-5 h-5 text-blue-400" />
-                    <span className="px-2 py-0.5 rounded bg-[#2563EB] text-white font-mono text-[9px] font-bold uppercase">
-                      THIS CASE STUDY
-                    </span>
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-sm text-white">ML Pipelines</h4>
-                    <p className="text-[11px] text-blue-200 font-sans pt-1">Kubeflow / Tekton / Elyra runtimes</p>
-                  </div>
-                  <div className="pt-2 border-t border-blue-800/60 font-mono text-[10px] text-blue-400 font-bold">
-                    ★ Core Lifecycle Focus
-                  </div>
-                </div>
-
-                {/* Engine 4: LLM */}
-                <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/60 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Sparkles className="w-5 h-5 text-slate-400" />
-                    <span className="text-[10px] font-mono text-slate-500 uppercase">LangChain / AutoGen</span>
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-sm text-slate-200">LLM &amp; Agent Workflows</h4>
-                    <p className="text-[11px] text-slate-400 font-sans pt-1">Prompt chains &amp; RAG vectors</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Lifecycle Step Sequence Infographic */}
-              <div className="pt-4 border-t border-slate-800 space-y-3">
-                <span className="font-mono text-xs font-bold text-blue-400 uppercase tracking-wider block">
-                  ML ENGINEER LIFECYCLE FLOW IN UNIFIED CANVAS
-                </span>
-                <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-slate-300">
-                  <span className="px-2.5 py-1 bg-slate-800 rounded-lg border border-slate-700">01 Create Node</span>
-                  <span className="text-slate-600">➔</span>
-                  <span className="px-2.5 py-1 bg-slate-800 rounded-lg border border-slate-700">02 Config Schema</span>
-                  <span className="text-slate-600">➔</span>
-                  <span className="px-2.5 py-1 bg-slate-800 rounded-lg border border-slate-700">03 Write Logic</span>
-                  <span className="text-slate-600">➔</span>
-                  <span className="px-2.5 py-1 bg-slate-800 rounded-lg border border-slate-700">04 Save Version</span>
-                  <span className="text-slate-600">➔</span>
-                  <span className="px-2.5 py-1 bg-slate-800 rounded-lg border border-slate-700">05 Build DAG</span>
-                  <span className="text-slate-600">➔</span>
-                  <span className="px-2.5 py-1 bg-blue-600 text-white font-bold rounded-lg shadow-xs">06 Run &amp; Telemetry</span>
-                </div>
+            <div className="space-y-3">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">How an ML engineer moves through the product</span>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-200 pb-4 font-sans text-xs font-bold text-slate-700 sm:justify-between">
+                {['Create a node','Set it up','Build the pipeline','Run it','Find and fix issues'].map((step, index) => <React.Fragment key={step}><span>{step}</span>{index < 4 && <ArrowRight size={13} className="text-slate-300" />}</React.Fragment>)}
               </div>
             </div>
           </motion.section>
@@ -852,10 +705,10 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
           >
             <div className="space-y-3">
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Watching Them Panic — The Fragmented Legacy Toolchain
+                The Old Workflow Broke Their Focus
               </h2>
               <p className="text-slate-600 font-sans text-base sm:text-lg leading-relaxed">
-                I started by observing how ML engineers were actually creating and running pipelines. The workflow was fragmented across 3 separate products: authoring visually in Elyra, manually exporting static KFP YAML parameters, and monitoring runs inside Kubeflow terminal logs.
+                I watched ML engineers build and run pipelines across three products. They designed the flow in Elyra, exported a YAML configuration file, then opened Kubeflow to read technical run logs. Every switch made them rebuild context.
               </p>
             </div>
 
@@ -1002,31 +855,33 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
           >
             <div className="space-y-3">
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Three Breaks in One Workflow
+                Three Places Where Work Broke Down
               </h2>
               <p className="text-slate-600 font-sans text-base sm:text-lg leading-relaxed">
-                The research pointed to three points where the system was making engineers do manual work the product could handle for them.
+                Research showed three moments where the product could remove repetitive work and help engineers stay focused.
               </p>
             </div>
+
+            <MobiusMetrics />
 
             {/* 3 Bottleneck Columns */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
               <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-1">
-                <span className="font-mono text-xs font-bold text-slate-900 block uppercase">YAML + Python Split</span>
-                <p className="text-xs text-slate-800 font-bold font-sans">Two different responsibilities treated as one coding task</p>
-                <p className="text-xs text-slate-500 font-sans">Predictable metadata and actual program logic were authored the same way.</p>
+                <span className="font-mono text-xs font-bold text-slate-900 block uppercase">Configuration + Code</span>
+                <p className="text-xs text-slate-800 font-bold font-sans">Simple setup and real programming were treated as the same task</p>
+                <p className="text-xs text-slate-500 font-sans">Engineers had to write predictable setup details by hand before writing useful code.</p>
               </div>
 
               <div className="border-l-2 border-slate-200 pl-4 py-1 space-y-1">
-                <span className="font-mono text-xs font-bold text-slate-900 block uppercase">Repeated Node Creation</span>
-                <p className="text-xs text-slate-800 font-bold font-sans">Iteration had no clear version model</p>
-                <p className="text-xs text-slate-500 font-sans">Changing a component produced another node instead of preserving evolution.</p>
+                <span className="font-mono text-xs font-bold text-slate-900 block uppercase">Too Many Copies</span>
+                <p className="text-xs text-slate-800 font-bold font-sans">Every experiment created another node</p>
+                <p className="text-xs text-slate-500 font-sans">People could not see how one version had changed from the last.</p>
               </div>
 
               <div className="border-l-2 border-[#2563EB] pl-4 py-1 space-y-1">
-                <span className="font-mono text-xs font-bold text-[#2563EB] block uppercase">4+ Tool Context Switches</span>
-                <p className="text-xs text-slate-800 font-bold font-sans">Execution broke away from authoring</p>
-                <p className="text-xs text-slate-500 font-sans">Built visually but required separate environments to understand runtime.</p>
+                <span className="font-mono text-xs font-bold text-[#2563EB] block uppercase">4+ Tool Switches</span>
+                <p className="text-xs text-slate-800 font-bold font-sans">Running the pipeline meant leaving the canvas</p>
+                <p className="text-xs text-slate-500 font-sans">People built visually, then moved elsewhere to understand what happened.</p>
               </div>
             </div>
 
@@ -1213,10 +1068,10 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
           >
             <div className="space-y-3">
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Before &amp; After: Eliminating the Tooling Seam
+                Before &amp; After: Keeping Work in One Place
               </h2>
               <p className="text-slate-600 font-sans text-base sm:text-lg leading-relaxed">
-                Comparing how nodes were authored and pipelines executed before vs how the structured form and continuous canvas unified the experience.
+                Here is how creating a pipeline step and fixing a failed run changed after the redesign.
               </p>
             </div>
 
@@ -1224,7 +1079,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
             <div className="space-y-4 pt-2">
               <div className="flex items-center justify-between border-b border-slate-200 pb-2">
                 <span className="font-mono text-xs font-bold text-slate-900 uppercase tracking-wider">
-                  01 · NODE ANATOMY — RAW SCRIPT VS STRUCTURED CREATION FORM
+                  01 · CREATING A PIPELINE STEP
                 </span>
                 <span className="font-mono text-[11px] text-blue-600 font-bold">LEGACY ELYRA CODE VS UNIFIED FORM</span>
               </div>
@@ -1233,7 +1088,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 {/* Before: Raw Elyra Script */}
                 <div className="border-l-2 border-slate-300 pl-5 py-1 space-y-3">
                   <span className="font-mono text-xs font-bold text-slate-900 uppercase block">
-                    BEFORE — RAW UNGUIDED ELYRA SCRIPT (PANDA.PY)
+                  BEFORE — SETUP AND LOGIC MIXED IN ONE SCRIPT
                   </span>
                   <div
                     onClick={() => setLegacyModalImage({
@@ -1241,12 +1096,12 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                       title: "Legacy Elyra Node Code (panda.py)",
                       desc: "Manual script authoring in JupyterLab/Elyra containing hardcoded S3 URLs, manual delays, un-validated requests, and zero typed input/output schemas."
                     })}
-                    className="rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-900 cursor-pointer group relative"
+                    className="aspect-[16/10] rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-950 cursor-pointer group relative flex items-center justify-center p-2"
                   >
                     <img
                       src="/images/case-study/unified-canvas/legacy_elyra_node_code.png"
                       alt="Legacy Elyra Node Code Script UI"
-                      className="w-full h-auto object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
+                      className="w-full h-full object-contain opacity-95 group-hover:opacity-100 transition-opacity duration-300"
                     />
                     <div className="absolute bottom-3 right-3 p-1.5 bg-black/60 rounded-lg text-white opacity-0 group-hover:opacity-100 transition-opacity">
                       <ZoomIn className="w-4 h-4" />
@@ -1254,12 +1109,12 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                   </div>
                   <div className="space-y-2 font-sans text-xs text-slate-600">
                     <p className="leading-relaxed">
-                      <strong>How it worked before:</strong> Engineers wrote raw unguided Python scripts (`panda.py`) containing hardcoded S3 dataset URLs (`http://samplecsvs.s3.amazonaws.com/...`), manual delays (`time.sleep`), and inline file logic without parameter typing or shape contracts.
+                      <strong>Before:</strong> Engineers placed storage links, timing rules and file handling directly inside the Python code. The product could not check these details before a run.
                     </p>
                     <div className="space-y-1 font-mono text-[11px] text-red-600">
-                      <div>✖ No parameter shape validation</div>
-                      <div>✖ Hardcoded S3 storage URIs in code</div>
-                      <div>✖ No typed input/output port bindings</div>
+                      <div>✖ Input problems appeared only after running</div>
+                      <div>✖ Storage links were buried inside code</div>
+                      <div>✖ Connections between steps were not checked</div>
                     </div>
                   </div>
                 </div>
@@ -1267,7 +1122,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 {/* After: Structured Wizard Form */}
                 <div className="border-l-2 border-[#2563EB] pl-5 py-1 space-y-3">
                   <span className="font-mono text-xs font-bold text-[#2563EB] uppercase block">
-                    AFTER — STRUCTURED SCHEMA FORM &amp; AUTO-GENERATED CODE
+                    AFTER — GUIDED SETUP, THEN EDITABLE CODE
                   </span>
                   <div
                     onClick={() => setLegacyModalImage({
@@ -1275,12 +1130,12 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                       title: "Unified Canvas Inputs & Outputs Schema Form",
                       desc: "Structured wizard form enforcing parameter types (Parameter, Artifact, Tensor, String) and auto-injecting variable contracts into Python logic."
                     })}
-                    className="rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-900 cursor-pointer group relative"
+                    className="aspect-[16/10] rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-950 cursor-pointer group relative flex items-center justify-center p-2"
                   >
                     <img
                       src="/images/case-study/unified-canvas/04_inputs_outputs_step2.png"
                       alt="Unified Canvas Structured Node Creation Form"
-                      className="w-full h-auto object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
+                      className="w-full h-full object-contain opacity-95 group-hover:opacity-100 transition-opacity duration-300"
                     />
                     <div className="absolute bottom-3 right-3 p-1.5 bg-black/60 rounded-lg text-white opacity-0 group-hover:opacity-100 transition-opacity">
                       <ZoomIn className="w-4 h-4" />
@@ -1288,12 +1143,12 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                   </div>
                   <div className="space-y-2 font-sans text-xs text-slate-700">
                     <p className="leading-relaxed">
-                      <strong>How my form changed it:</strong> A 4-step structured wizard separates metadata configuration from Python logic. Engineers declare explicit typed inputs (`Parameter`, `Artifact`, `Tensor`, `String`) via a clean UI table, and the system auto-injects variables so engineers only write domain algorithms.
+                      <strong>After:</strong> A four-step form handles repeatable setup first. Engineers define what goes in and what comes out, then focus the code editor on the logic that matters.
                     </p>
                     <div className="space-y-1 font-mono text-[11px] text-emerald-700 font-bold">
-                      <div>✓ Explicit typed schema contract (Parameter / Artifact)</div>
-                      <div>✓ Automatic variable injection &amp; port wiring</div>
-                      <div>✓ Prevents 68% of first-run runtime shape crashes</div>
+                      <div>✓ Clear rules for every input and output</div>
+                      <div>✓ Connections are created automatically</div>
+                      <div>✓ Catches common mistakes before the first run</div>
                     </div>
                   </div>
                 </div>
@@ -1304,7 +1159,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
             <div className="space-y-4 pt-4">
               <div className="flex items-center justify-between border-b border-slate-200 pb-2">
                 <span className="font-mono text-xs font-bold text-slate-900 uppercase tracking-wider">
-                  02 · PIPELINE RUNTIME — FRAGMENTED KUBEFLOW VS SPATIAL COCKPIT
+                  02 · RUNNING AND FIXING THE PIPELINE
                 </span>
                 <span className="font-mono text-[11px] text-blue-600 font-bold">0 ALT-TABS DIAGNOSIS</span>
               </div>
@@ -1313,7 +1168,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 {/* Before Column with Legacy Screenshot */}
                 <div className="border-l-2 border-slate-300 pl-5 py-1 space-y-3">
                   <span className="font-mono text-xs font-bold text-slate-900 uppercase">
-                    BEFORE — FRAGMENTED TOOLCHAIN (ELYRA + KUBEFLOW)
+                    BEFORE — BUILD IN ONE TOOL, DEBUG IN ANOTHER
                   </span>
                   <div
                     onClick={() => setLegacyModalImage({
@@ -1321,12 +1176,12 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                       title: "Legacy Kubeflow Execution & Terminal Logs",
                       desc: "Moving from Elyra to Kubeflow destroyed spatial DAG context, forcing users to read unanchored terminal stdout logs."
                     })}
-                    className="rounded-2xl overflow-hidden border border-slate-200 shadow-2xs cursor-pointer group relative"
+                    className="aspect-[16/10] rounded-2xl overflow-hidden border border-slate-200 shadow-2xs bg-slate-950 cursor-pointer group relative flex items-center justify-center p-2"
                   >
                     <img
                       src="/images/case-study/unified-canvas/legacy_kubeflow_logs.png"
                       alt="Legacy Kubeflow Logs Screen"
-                      className="w-full h-auto object-cover opacity-90 group-hover:opacity-100 transition-opacity"
+                      className="w-full h-full object-contain opacity-95 group-hover:opacity-100 transition-opacity"
                     />
                     <div className="absolute bottom-3 right-3 p-1.5 bg-black/60 rounded-lg text-white opacity-0 group-hover:opacity-100 transition-opacity">
                       <ZoomIn className="w-4 h-4" />
@@ -1344,7 +1199,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                 {/* After Column with Production Screen */}
                 <div className="border-l-2 border-[#2563EB] pl-5 py-1 space-y-3">
                   <span className="font-mono text-xs font-bold text-[#2563EB] uppercase">
-                    AFTER — CONTINUOUS SPATIAL CANVAS &amp; COCKPIT TELEMETRY
+                    AFTER — RUN DETAILS STAY BESIDE THE CANVAS
                   </span>
                   <div
                     onClick={() => setLegacyModalImage({
@@ -1352,12 +1207,12 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
                       title: "Unified Canvas Live Cockpit Telemetry",
                       desc: "Pinned Cockpit telemetry panel streams logs, metrics, artifacts, and issues alongside the visual graph without replacing spatial context."
                     })}
-                    className="rounded-2xl overflow-hidden border border-slate-200 shadow-2xs cursor-pointer group relative"
+                    className="aspect-[16/10] rounded-2xl overflow-hidden border border-slate-200 shadow-2xs bg-slate-950 cursor-pointer group relative flex items-center justify-center p-2"
                   >
                     <img
                       src="/images/case-study/unified-canvas/10_cockpit_live_runtime.png"
                       alt="Unified Canvas Cockpit Screen"
-                      className="w-full h-auto object-cover opacity-90 group-hover:opacity-100 transition-opacity"
+                      className="w-full h-full object-contain opacity-95 group-hover:opacity-100 transition-opacity"
                     />
                     <div className="absolute bottom-3 right-3 p-1.5 bg-black/60 rounded-lg text-white opacity-0 group-hover:opacity-100 transition-opacity">
                       <ZoomIn className="w-4 h-4" />
@@ -1385,7 +1240,7 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
             className="space-y-6"
           >
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              Building the Cockpit: Spatial Canvas + Live Telemetry
+              The Live Run Panel: See Problems Without Leaving the Canvas
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -1563,50 +1418,6 @@ export const UnifiedCanvasCaseStudy: React.FC<UnifiedCanvasCaseStudyProps> = ({ 
               </div>
             </div>
 
-            {/* SVG Live DAG Topology */}
-            <div className="p-6 rounded-3xl bg-[#090D16] border border-slate-800 text-white space-y-6 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3 text-xs font-mono text-slate-400">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                  <span className="text-white font-bold">LIVE DAG TOPOLOGY</span>
-                </div>
-                <span>Selecting any node moves into detail without losing graph</span>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 relative">
-                <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 space-y-2">
-                  <div className="flex items-center justify-between text-[11px] font-mono">
-                    <span className="text-blue-400 font-bold">01 INGEST</span>
-                    <span className="text-emerald-400">✓ Done</span>
-                  </div>
-                  <strong className="text-sm text-white block font-sans">S3 Parquet Reader</strong>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 space-y-2">
-                  <div className="flex items-center justify-between text-[11px] font-mono">
-                    <span className="text-blue-400 font-bold">02 NORMALIZE</span>
-                    <span className="text-emerald-400">✓ Done</span>
-                  </div>
-                  <strong className="text-sm text-white block font-sans">Tokenizer &amp; Scale</strong>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-blue-950/40 border-2 border-blue-500 space-y-2">
-                  <div className="flex items-center justify-between text-[11px] font-mono">
-                    <span className="text-blue-300 font-bold">03 TRAIN</span>
-                    <span className="text-blue-400 animate-pulse">● Running</span>
-                  </div>
-                  <strong className="text-sm text-white block font-sans">Transformer A100</strong>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-slate-900/40 border border-slate-800 space-y-2 opacity-60">
-                  <div className="flex items-center justify-between text-[11px] font-mono">
-                    <span className="text-slate-400 font-bold">04 REGISTER</span>
-                    <span className="text-slate-500">Queued</span>
-                  </div>
-                  <strong className="text-sm text-white block font-sans">ML Flow Registry</strong>
-                </div>
-              </div>
-            </div>
           </motion.section>
 <motion.section
             id="key-screens"
@@ -3132,7 +2943,7 @@ outputs:
             className="space-y-6"
           >
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              Eight Decisions That Changed the Workflow
+              Eight Choices That Made the Workflow Easier
             </h2>
 
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
@@ -3179,7 +2990,7 @@ outputs:
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-3">
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Designing Beyond the Happy Path
+                Designing for Errors, Waiting and Recovery
               </h2>
 
               <div className="flex items-center gap-1 overflow-x-auto font-mono text-xs">
@@ -3227,7 +3038,7 @@ outputs:
             className="space-y-6"
           >
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              The Interface Explains What the System Knows
+              Clear Messages for Every Product State
             </h2>
 
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
@@ -3271,7 +3082,7 @@ outputs:
             className="space-y-6"
           >
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              Visual Density Followed the Task
+              Showing the Right Amount of Detail
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">

@@ -4,6 +4,7 @@ import { Lock, ArrowUpRight } from "lucide-react";
 import { Project } from "../types/portfolio";
 import { ProjectSlideshow } from "../components/ui/ProjectSlideshow";
 import { AnimatedMetricValue } from "../components/ui/AnimatedMetricValue";
+import { WashiTape } from "../components/ui/WashiTape";
 
 interface ProjectCardProps {
   project: Project;
@@ -77,93 +78,70 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onInsp
           style={{ y: yLeft }}
           className={["space-y-5 lg:col-span-5", isEven ? "lg:order-1" : "lg:order-2"].join(" ")}
         >
-          
-          {/* 1. Header Meta Line */}
-          <div className="flex items-center gap-2 font-mono text-xs flex-wrap">
-            <span className="font-bold text-[#2563EB] tracking-wider text-xs">
+          {/* 1. Quiet Header Metadata */}
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[10.5px]">
+            <span className="font-bold tracking-wider text-[#2563EB]">
               {project.number}
             </span>
             <span className="text-slate-300">/</span>
-            <span className="font-semibold uppercase tracking-wider text-[10px] text-slate-500">
-              {project.client ? `${project.client} // ` : ""}{project.category}
+            <span className="font-semibold uppercase tracking-wider text-slate-500">
+              {project.client || project.category}
             </span>
             {project.id === "cms-dita" && (
-              <span className="text-[10px] font-mono font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200/80">
-                COMING SOON
+              <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[9.5px] font-semibold text-amber-700">
+                2026
               </span>
             )}
             {(project.id === "mobius-canvas" || project.id === "unified-canvas") && (
-              <span className="text-[10px] font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200/80 inline-flex items-center gap-1">
-                <Lock size={10} />
+              <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[9.5px] font-semibold text-slate-500">
+                <Lock size={9} />
                 <span>NDA</span>
               </span>
             )}
           </div>
 
-          {/* 2. Bold Title & Core Principle + Hover Arrow */}
-          <div className="space-y-1.5">
-            <h3 className="font-sans font-black text-2xl sm:text-3xl lg:text-4xl text-[#0F172A] group-hover:text-[#2563EB] tracking-tight leading-tight flex items-center gap-2 transition-colors">
-              <span>{project.title}</span>
-              <ArrowUpRight
-                size={24}
-                className="opacity-70 group-hover:opacity-100 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all text-[#2563EB] shrink-0"
-              />
-            </h3>
-            {project.id === "paisapop" ? (
-              <p className="font-handwriting font-bold text-xl sm:text-2xl text-slate-600">
-                Deal before data.
-              </p>
-            ) : (
-              <p className="font-handwriting text-lg sm:text-xl text-slate-500">
-                “{project.subtitle}”
-              </p>
-            )}
-          </div>
+          {/* 2. Clear Outcome Headline */}
+          <h3 className="flex items-start gap-2 font-sans text-xl font-extrabold leading-snug tracking-tight text-[#0F172A] transition-colors group-hover:text-[#2563EB] sm:text-2xl">
+            <span>{project.title}</span>
+            <ArrowUpRight
+              size={19}
+              className="mt-1 shrink-0 text-[#2563EB] opacity-65 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
+            />
+          </h3>
 
+          {/* 3. Unboxed, Non-Wrapping Numbers Row */}
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.7 }}
+            viewport={{ once: true, amount: 0.1 }}
             variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.065 } } }}
-            className="grid grid-cols-3 border-y border-slate-200 py-4"
+            className="flex flex-wrap items-baseline gap-x-7 gap-y-3 border-y border-slate-200/80 py-4"
           >
-            {project.metrics.slice(0, 3).map((metric, i) => (
+            {project.metrics.slice(0, 3).map((metric) => (
               <motion.div
                 key={`${metric.value}-${metric.label}`}
-                variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className={`min-w-0 px-3 first:pl-0 last:pr-0 ${i > 0 ? "border-l border-slate-200" : ""}`}
+                variants={{ hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0 } }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="min-w-0"
               >
-                <div className="font-sans text-base font-black tracking-tight text-slate-950 sm:text-lg"><AnimatedMetricValue value={metric.value} /></div>
-                <div className="mt-1 font-sans text-[10px] font-semibold leading-tight text-slate-500 sm:text-[11px]">{metric.label}</div>
+                <div className="whitespace-nowrap font-sans text-xl font-black leading-none tracking-[-0.03em] text-[#0F172A] tabular-nums sm:text-[22px]">
+                  <AnimatedMetricValue value={metric.value} />
+                </div>
+                <div className="mt-1.5 font-sans text-[11px] font-medium text-slate-500">
+                  {metric.label}
+                </div>
               </motion.div>
             ))}
           </motion.div>
 
-          {/* 4. Skill Tag Pills */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-1">
-            {project.tags.slice(0, 4).map((tag, i) => (
-              <motion.span
-                key={i}
-                initial={{ opacity: 0, y: 6 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.3, delay: i * 0.055 }}
-                className="px-2.5 py-1 bg-slate-100/80 text-slate-600 text-[11px] font-sans font-medium rounded-lg"
-              >
-                {tag}
-              </motion.span>
-            ))}
-          </div>
+          {/* 4. Concise 2-Line Summary + Clean Action Link */}
+          <p className="line-clamp-2 max-w-[46ch] font-sans text-sm leading-relaxed text-slate-500">
+            {project.howISolved || project.solution}
+          </p>
 
-          {/* 5. Direct Action CTA Button */}
-          <div className="pt-2">
-            <span className="inline-flex items-center gap-2 px-4 py-2 bg-[#0F172A] group-hover:bg-[#2563EB] text-white text-xs font-mono font-bold rounded-lg shadow-xs group-hover:shadow-md transition-all active:scale-95">
-              <span>EXPLORE CASE STUDY</span>
-              <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-            </span>
+          <div className="pt-0.5 font-mono text-[11px] font-semibold text-[#2563EB] group-hover:underline">
+            Read case study →
           </div>
-
         </motion.div>
 
         {/* ─────────────────────────────────────────────────────────────
@@ -171,23 +149,31 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onInsp
             ───────────────────────────────────────────────────────────── */}
         <motion.div
           style={{ y: yPolaroid, rotate: rotatePolaroid }}
-          className={["lg:col-span-7 relative", isEven ? "lg:order-2" : "lg:order-1"].join(" ")}
+          className={["lg:col-span-7 relative w-full max-w-[760px] justify-self-center", isEven ? "lg:order-2" : "lg:order-1"].join(" ")}
         >
           {/* Main Polaroid Photo Frame Container */}
           <motion.div
             whileHover={{ scale: 1.018, y: -4 }}
             transition={{ type: "spring", stiffness: 260, damping: 24 }}
-            className="relative overflow-hidden rounded-xl border border-slate-200/80 bg-[#FCFCFA] p-2.5 pb-5 shadow-[0_12px_40px_rgba(15,23,42,0.08)] transition-shadow duration-300 group-hover:shadow-[0_20px_55px_rgba(15,23,42,0.14)] sm:p-3"
+            className="relative overflow-visible rounded-xl border border-slate-200/80 bg-white shadow-[0_12px_40px_rgba(15,23,42,0.08)] transition-shadow duration-300 group-hover:shadow-[0_20px_55px_rgba(15,23,42,0.14)]"
           >
-            {/* Real project screens with restrained, user-controlled motion */}
-            <ProjectSlideshow project={project} isHovered={isHovered} onOpen={() => onInspect(project)} />
-
-            {/* Handwritten Script Caption at Bottom Center */}
-            <div className="mt-3 text-center">
-              <span className="block font-handwriting text-xl lowercase tracking-wide text-slate-500">
-                {(project.client || project.id).toLowerCase().replace("-", " ")}
-              </span>
+            <WashiTape
+              color={isEven ? "yellow" : "pink"}
+              size="lg"
+              rotation={isEven ? -14 : -10}
+              className="absolute -left-4 -top-2.5"
+            />
+            <WashiTape
+              color={isEven ? "pink" : "yellow"}
+              size="lg"
+              rotation={isEven ? 12 : 16}
+              className="absolute -right-4 -top-2.5"
+            />
+            <div className="overflow-hidden rounded-xl">
+              {/* Real project screens with restrained, user-controlled motion */}
+              <ProjectSlideshow project={project} isHovered={isHovered} onOpen={() => onInspect(project)} />
             </div>
+
           </motion.div>
         </motion.div>
       </motion.div>

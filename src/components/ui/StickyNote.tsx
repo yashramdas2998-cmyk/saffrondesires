@@ -46,6 +46,10 @@ export const StickyNote: React.FC<StickyNoteProps> = ({
         window.dispatchEvent(
           new CustomEvent("portfolio_achievement", { detail: { achievementId: "drag_note" } })
         );
+        if (typeof window !== "undefined" && !window.localStorage.getItem("portfolio-canvas-discovered")) {
+          window.localStorage.setItem("portfolio-canvas-discovered", "true");
+          window.dispatchEvent(new CustomEvent("canvas_note_dragged"));
+        }
       }}
       whileHover={{ scale: 1.04, rotate: 0, zIndex: 40 }}
       whileTap={{ scale: 0.98 }}

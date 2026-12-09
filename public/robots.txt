@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://yashramdas.site/sitemap.xml
+Sitemap: https://yashramdas.website/sitemap.xml

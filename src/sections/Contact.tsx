@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Copy, Mail, Phone, Globe, Linkedin, FileText, Sparkles, X } from "lucide-react";
+import { Copy, Mail, Phone, Globe, Linkedin, FileText, X, CalendarDays, ArrowUpRight, Download } from "lucide-react";
+import { CraftStickers } from "../components/ui/CraftStickers";
 
 interface ContactProps {
   onCopyEmail: () => void;
@@ -14,7 +15,13 @@ export const Contact: React.FC<ContactProps> = ({ onCopyEmail }) => {
       {/* ─────────────────────────────────────────────────────────────
           BOLD COBALT BLUE CANVAS FOOTER (EXACT 16PX LEFT, RIGHT & BOTTOM MARGINS)
           ───────────────────────────────────────────────────────────── */}
-      <div className="relative bg-[#2563EB] text-white rounded-3xl p-7 sm:p-10 md:p-12 lg:p-14 shadow-2xl overflow-hidden border border-blue-400/40 w-full">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.975, y: 24 }}
+        whileInView={{ opacity: 1, scale: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.12 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="relative bg-[#2563EB] text-white rounded-3xl p-7 sm:p-10 md:p-12 lg:p-14 shadow-2xl overflow-hidden border border-blue-400/40 w-full"
+      >
         {/* Subtle Canvas Dot Grid Background */}
         <div
           className="absolute inset-0 opacity-10 pointer-events-none"
@@ -88,7 +95,7 @@ export const Contact: React.FC<ContactProps> = ({ onCopyEmail }) => {
               <button
                 onClick={onCopyEmail}
                 data-cursor="copy"
-                className="font-mono text-xs font-bold text-white hover:bg-white/25 flex items-center gap-1.5 px-3.5 py-1.5 bg-white/15 border border-white/25 rounded-full transition-all active:scale-95 cursor-pointer shadow-xs"
+                className="flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-black bg-black px-3.5 py-1.5 font-mono text-xs font-bold text-white shadow-xs transition-all hover:bg-slate-950 active:scale-95"
               >
                 <Copy size={12} />
                 <span>Copy Email</span>
@@ -96,7 +103,7 @@ export const Contact: React.FC<ContactProps> = ({ onCopyEmail }) => {
               <button
                 onClick={() => setShowResumeModal(true)}
                 data-cursor="link"
-                className="font-mono text-xs font-bold text-white hover:bg-white/25 flex items-center gap-1.5 px-3.5 py-1.5 bg-white/15 border border-white/25 rounded-full transition-all active:scale-95 cursor-pointer shadow-xs"
+                className="flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-black bg-black px-3.5 py-1.5 font-mono text-xs font-bold text-white shadow-xs transition-all hover:bg-slate-950 active:scale-95"
               >
                 <FileText size={12} />
                 <span>Resume (PDF)</span>
@@ -119,7 +126,7 @@ export const Contact: React.FC<ContactProps> = ({ onCopyEmail }) => {
                 <Linkedin size={14} />
               </a>
               <a
-                href="http://yashramdas.site"
+                href="https://yashramdas.website"
                 target="_blank"
                 rel="noreferrer"
                 data-cursor="link"
@@ -140,6 +147,35 @@ export const Contact: React.FC<ContactProps> = ({ onCopyEmail }) => {
           </div>
         </div>
 
+        <motion.a
+          href="https://cal.com/productdesignwithyash"
+          target="_blank"
+          rel="noreferrer"
+          data-cursor-action="OPEN"
+          whileHover={{ x: 4 }}
+          whileTap={{ scale: 0.985 }}
+          className="group relative z-10 mt-7 sm:mt-9 flex items-center justify-between gap-5 border-y border-white/30 py-4 text-white"
+          aria-label="Book a design conversation with Yash"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <motion.span
+              animate={{ rotate: [0, -3, 3, 0] }}
+              transition={{ duration: 4, repeat: Infinity, repeatDelay: 3 }}
+              className="w-10 h-10 shrink-0 bg-white text-[#2563EB] rounded-full grid place-items-center shadow-md"
+            >
+              <CalendarDays size={18} />
+            </motion.span>
+            <span className="min-w-0">
+              <span className="block font-sans font-black text-lg sm:text-xl tracking-tight transition-transform duration-200 group-hover:translate-x-0.5">Have a gnarly product problem?</span>
+              <span className="block font-mono text-[11px] text-white/75 mt-0.5">Pick a time. Bring the messy workflow.</span>
+            </span>
+          </div>
+          <span className="flex items-center gap-2 font-mono text-xs font-black uppercase tracking-wider whitespace-nowrap">
+            <span className="hidden sm:inline">Find a time</span>
+            <ArrowUpRight size={18} className="transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" />
+          </span>
+        </motion.a>
+
         {/* ─────────────────────────────────────────────────────────────
             SIGNATURE WORDMARK + TACTILE CRAFT STICKERS OVERLAY
             ───────────────────────────────────────────────────────────── */}
@@ -149,67 +185,7 @@ export const Contact: React.FC<ContactProps> = ({ onCopyEmail }) => {
             yash ramdas
           </div>
 
-          {/* 1. Starburst "BAM!" Sticker */}
-          <motion.div
-            whileHover={{ scale: 1.15, rotate: -8 }}
-            className="absolute left-1 sm:left-4 top-2 sm:top-4 z-20 cursor-pointer select-none"
-          >
-            <div className="px-3 py-1 bg-[#EA580C] text-white font-black font-mono text-xs sm:text-sm rounded-lg shadow-lg border-2 border-white -rotate-12 flex items-center gap-1">
-              <span>💥 BAM!</span>
-            </div>
-          </motion.div>
-
-          {/* 2. Blue Smiley Face Sticker */}
-          <motion.div
-            whileHover={{ scale: 1.2, rotate: 12 }}
-            className="absolute left-[24%] sm:left-[26%] -top-2 sm:top-1 z-20 cursor-pointer select-none"
-          >
-            <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-[#60A5FA] border-2 sm:border-3 border-white shadow-xl flex items-center justify-center text-white text-base sm:text-xl font-black rotate-6">
-              <span>😊</span>
-            </div>
-          </motion.div>
-
-          {/* 3. Crimson Heart with Sparkle Sticker */}
-          <motion.div
-            whileHover={{ scale: 1.2, rotate: -12 }}
-            className="absolute left-[44%] sm:left-[46%] top-2 sm:top-4 z-20 cursor-pointer select-none"
-          >
-            <div className="px-2.5 sm:px-3 py-1 bg-[#E11D48] text-white rounded-full border-2 border-white shadow-xl flex items-center gap-1 rotate-[-8deg]">
-              <span className="text-xs sm:text-sm">❤️</span>
-              <Sparkles size={12} className="text-yellow-300" />
-            </div>
-          </motion.div>
-
-          {/* 4. 100% Craft Pink Badge Sticker */}
-          <motion.div
-            whileHover={{ scale: 1.2, rotate: 15 }}
-            className="absolute right-[28%] sm:right-[30%] -top-2 sm:top-0 z-20 cursor-pointer select-none"
-          >
-            <div className="px-2.5 sm:px-3 py-1 bg-[#E62E9B] text-white font-mono font-black text-xs sm:text-sm rounded-md border-2 border-white shadow-xl rotate-[12deg] tracking-wider">
-              <span>💯 CRAFT</span>
-            </div>
-          </motion.div>
-
-          {/* 5. Green Hand-Heart Sticker */}
-          <motion.div
-            whileHover={{ scale: 1.2, rotate: -15 }}
-            className="absolute right-[16%] sm:right-[18%] top-5 sm:top-8 z-20 cursor-pointer select-none"
-          >
-            <div className="px-2 py-1 bg-[#059669] text-white rounded-full border-2 border-white shadow-xl flex items-center gap-1 -rotate-6 text-sm">
-              <span>🫶</span>
-            </div>
-          </motion.div>
-
-          {/* 6. Retro Camera Doodle Sticker */}
-          <motion.div
-            whileHover={{ scale: 1.2, rotate: 10 }}
-            className="absolute right-2 sm:right-6 top-1 sm:top-4 z-20 cursor-pointer select-none"
-          >
-            <div className="px-2.5 sm:px-3 py-1 bg-[#0F172A] text-white rounded-xl border-2 border-white shadow-xl flex items-center gap-1.5 rotate-12">
-              <span className="text-xs sm:text-sm">📸</span>
-              <span className="font-mono text-[10px] font-bold">PIXELS</span>
-            </div>
-          </motion.div>
+          <CraftStickers />
 
           {/* 7. Bottom Right Credits Pill */}
           <div className="absolute right-0 bottom-0 z-20">
@@ -218,7 +194,7 @@ export const Contact: React.FC<ContactProps> = ({ onCopyEmail }) => {
             </span>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* ─────────────────────────────────────────────────────────────
           FULL RESUME (PDF) PREVIEW & DOWNLOAD MODAL
@@ -233,7 +209,7 @@ export const Contact: React.FC<ContactProps> = ({ onCopyEmail }) => {
                   YASH RAMDAS · RESUME DOSSIER
                 </div>
                 <h3 className="font-sans font-extrabold text-2xl text-[#0F172A] tracking-tight">
-                  Senior Product Designer
+                  Product Designer
                 </h3>
               </div>
               <button
@@ -247,7 +223,7 @@ export const Contact: React.FC<ContactProps> = ({ onCopyEmail }) => {
             {/* Quick Summary Highlights */}
             <div className="space-y-3 font-sans text-sm text-slate-700 leading-relaxed">
               <p>
-                <strong>Senior Product Designer</strong> with 3+ years of experience leading UX across Enterprise SaaS, AI-native platforms, and visual workflow builders.
+                <strong>Product Designer</strong> specialising in enterprise B2B SaaS, AI products and low-code tools — Mobius (Unified Canvas, Vinci, MAC), SocialX, and Acuity Knowledge Partners.
               </p>
               <div className="grid grid-cols-2 gap-3 pt-2 font-mono text-xs">
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg">
@@ -260,29 +236,39 @@ export const Contact: React.FC<ContactProps> = ({ onCopyEmail }) => {
                 </div>
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg">
                   <div className="text-slate-400">LOCATION</div>
-                  <div className="font-bold text-slate-900">Hyderabad, India</div>
+                  <div className="font-bold text-slate-900">Raipur, India</div>
                 </div>
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg">
                   <div className="text-slate-400">AVAILABILITY</div>
-                  <div className="font-bold text-emerald-600">Immediate / Remote</div>
+                  <div className="font-bold text-emerald-600">Immediate · Open to remote</div>
                 </div>
               </div>
             </div>
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
               <button
                 onClick={() => setShowResumeModal(false)}
-                className="px-4 py-2 border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-full font-mono text-xs font-bold uppercase transition-colors"
+                className="rounded-[2px] border border-slate-300 bg-white px-4 py-2 font-mono text-xs font-bold uppercase text-slate-700 transition-colors hover:border-slate-950 hover:text-slate-950"
               >
                 Close
               </button>
               <a
-                href="mailto:Yash.ramdas2998@gmail.com?subject=Product%20Design%20Opportunity%20-%20Yash%20Ramdas&body=Hi%20Yash,%0A%0AWe%20loved%20your%20portfolio%20and%20would%20like%20to%20chat%20about%20a%20Product%20Design%20role.%0A%0ABest,"
-                className="px-5 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-full font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-md"
+                href="/Yash_Ramdas_Resume.pdf?v=3"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-1.5 rounded-[2px] border border-slate-300 bg-slate-50 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-slate-900 transition-colors hover:border-slate-950 hover:bg-white"
               >
-                <Mail size={13} />
-                <span>Contact Yash Directly</span>
+                <span>View PDF</span>
+                <ArrowUpRight size={13} />
+              </a>
+              <a
+                href="/Yash_Ramdas_Resume.pdf?v=3"
+                download="Yash_Ramdas_Product_Designer_Resume.pdf"
+                className="flex items-center gap-1.5 rounded-[2px] border border-black bg-black px-5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-md transition-colors hover:bg-slate-950"
+              >
+                <Download size={13} />
+                <span>Download PDF</span>
               </a>
             </div>
           </div>

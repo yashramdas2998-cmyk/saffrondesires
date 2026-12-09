@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { motion, AnimatePresence, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, AnimatePresence, MotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { experiences } from "../data/experiences";
 import { HandDrawnUnderline, HandDrawnScribbleKnot } from "../components/ui/HandDoodles";
 import { ChevronDown, Sparkles, CheckCircle2, FileDown, ArrowUpRight } from "lucide-react";
@@ -8,17 +8,18 @@ import { CanvasElement } from "../components/canvas/InteractiveCanvasProvider";
 export const ExperienceSection: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
+  const reduceMotion = useReducedMotion();
 
   // Track scroll progress strictly within the experience container
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start 80%", "end 65%"],
+    offset: ["start 55%", "end 55%"],
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 90,
-    damping: 26,
-    mass: 0.6,
+    stiffness: 170,
+    damping: 32,
+    mass: 0.1,
     restDelta: 0.001,
   });
 
@@ -70,14 +71,14 @@ export const ExperienceSection: React.FC = () => {
 
         <div className="flex items-center gap-3">
           <a
-            href="/resume.pdf"
+            href="/Yash_Ramdas_Resume.pdf?v=3"
             download="Yash_Ramdas_Product_Designer_Resume.pdf"
             target="_blank"
             rel="noopener noreferrer"
             data-cursor="link"
-            className="px-4 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 hover:text-[#2563EB] hover:border-slate-300 text-xs font-mono font-bold flex items-center gap-1.5 shadow-2xs hover:shadow-xs transition-all cursor-pointer whitespace-nowrap active:scale-95 group"
+            className="group flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-black bg-black px-4 py-1.5 font-mono text-xs font-bold text-white shadow-2xs transition-all hover:bg-slate-950 hover:shadow-xs active:scale-95"
           >
-            <FileDown size={14} className="text-[#2563EB] group-hover:translate-y-0.5 transition-transform" />
+            <FileDown size={14} className="text-white transition-transform group-hover:translate-y-0.5" />
             <span>Download My Resume</span>
           </a>
         </div>
@@ -86,7 +87,7 @@ export const ExperienceSection: React.FC = () => {
       {/* ─────────────────────────────────────────────────────────────
           UNBOXED SEAMLESS CONNECTED TIMELINE WITH HAND-DRAWN PENCIL SCRIBBLE SPINE
           ───────────────────────────────────────────────────────────── */}
-      <div className="relative pl-7 sm:pl-9 space-y-6 sm:space-y-8">
+      <div className="relative pl-7 sm:pl-9 space-y-8 sm:space-y-10">
         {/* Hand-Drawn Wobbly Pencil Scribble Timeline Track & Scroll Animator */}
         <div className="absolute left-3.5 sm:left-4.5 top-3 bottom-4 -translate-x-1/2 w-6 pointer-events-none z-0 overflow-visible">
           <svg
@@ -123,7 +124,7 @@ export const ExperienceSection: React.FC = () => {
               strokeWidth="3.2"
               strokeLinecap="round"
               strokeLinejoin="round"
-              style={{ pathLength: smoothProgress }}
+              style={{ pathLength: reduceMotion ? 1 : smoothProgress }}
             />
           </svg>
         </div>
@@ -133,6 +134,9 @@ export const ExperienceSection: React.FC = () => {
             key={exp.id}
             exp={exp}
             idx={idx}
+            total={experiences.length}
+            progress={smoothProgress}
+            reduceMotion={Boolean(reduceMotion)}
             isOpen={expandedIds.has(exp.id)}
             onToggle={() => toggleExp(exp.id)}
           />
@@ -145,31 +149,37 @@ export const ExperienceSection: React.FC = () => {
 const MilestoneRow: React.FC<{
   exp: (typeof experiences)[0];
   idx: number;
+  total: number;
+  progress: MotionValue<number>;
+  reduceMotion: boolean;
   isOpen: boolean;
   onToggle: () => void;
-}> = ({ exp, idx, isOpen, onToggle }) => {
+}> = ({ exp, idx, total, progress, reduceMotion, isOpen, onToggle }) => {
   const rowRef = useRef<HTMLDivElement>(null);
-
-  // Parallax subtle vertical offset linked to viewport entry
-  const { scrollYProgress: rowScroll } = useScroll({
-    target: rowRef,
-    offset: ["start end", "end start"],
-  });
-
-  const rowY = useTransform(rowScroll, [0, 1], [10, -10]);
-
-  // Curate top 2 most impactful metric chips to keep row super clean & uncluttered
-  const primaryChips = exp.metricChips?.slice(0, 2) || [];
+  const nodeProgress = idx / Math.max(total - 1, 1);
+  const revealStart = idx === 0 ? -0.1 : Math.max(0, nodeProgress - 0.16);
+  const rowOpacity = useTransform(progress, [revealStart, nodeProgress], [0.24, 1]);
+  const rowX = useTransform(progress, [revealStart, nodeProgress], [-8, 0]);
+  const rowScale = useTransform(progress, [revealStart, nodeProgress], [0.985, 1]);
+  const rowFilter = useTransform(progress, [revealStart, nodeProgress], ["grayscale(0.78) saturate(0.55)", "grayscale(0) saturate(1)"]);
+  const nodeOpacity = useTransform(progress, [revealStart, nodeProgress], [0.32, 1]);
+  const nodeScale = useTransform(progress, [revealStart, nodeProgress], [0.72, 1]);
+  const nodeColor = useTransform(progress, [revealStart, nodeProgress], ["#334155", "#2563EB"]);
+  const nodeShadow = useTransform(
+    progress,
+    [revealStart, nodeProgress],
+    ["0 0 0 2px rgba(203,213,225,0.65)", "0 0 0 5px rgba(37,99,235,0.20), 0 0 22px rgba(37,99,235,0.42)"]
+  );
+  const haloOpacity = useTransform(progress, [revealStart, nodeProgress], [0, 0.42]);
+  const haloScale = useTransform(progress, [revealStart, nodeProgress], [0.65, 1.65]);
 
   return (
-    <div ref={rowRef} className="relative z-10 group">
+    <div ref={rowRef} className="relative z-10 group lg:min-h-[34vh]">
         {/* ─── Timeline Spine Milestone Node ─── */}
         <div className="absolute -left-7 sm:-left-9 top-1.5 w-7 sm:w-9 flex items-center justify-center z-20 pointer-events-none">
           {exp.current ? (
             <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              whileInView={{ scale: 1, opacity: 1 }}
-              viewport={{ once: true }}
+              style={reduceMotion ? undefined : { scale: nodeScale, opacity: nodeOpacity }}
               className="relative flex items-center justify-center"
             >
               {/* Hand-Drawn Brainstorm Scribble Knot radiating around the top active node */}
@@ -181,48 +191,52 @@ const MilestoneRow: React.FC<{
                 <HandDrawnScribbleKnot color="#2563EB" className="w-full h-full" strokeWidth={2.4} />
               </motion.div>
 
-              <span className="w-5 h-5 rounded-full bg-emerald-400/40 animate-ping absolute" />
-              <span className="w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white shadow-md ring-2 ring-emerald-300/90 relative z-20" />
+              <motion.span
+                style={reduceMotion ? undefined : { opacity: haloOpacity, scale: haloScale }}
+                className="absolute w-5 h-5 rounded-full bg-[#2563EB]/25"
+              />
+              <motion.span
+                style={reduceMotion ? undefined : { backgroundColor: nodeColor, boxShadow: nodeShadow }}
+                className="w-4 h-4 rounded-full border-2 border-white relative z-20"
+              />
             </motion.div>
           ) : (
             <motion.div
-              initial={{ scale: 0.6, opacity: 0 }}
-              whileInView={{ scale: 1, opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: idx * 0.08, type: "spring", stiffness: 350, damping: 25 }}
+              style={reduceMotion ? undefined : { scale: nodeScale, opacity: nodeOpacity, backgroundColor: nodeColor, boxShadow: nodeShadow }}
               whileHover={{ scale: 1.3 }}
-              className="w-3 h-3 rounded-full bg-slate-900 border-2 border-white shadow-xs ring-2 ring-slate-200 group-hover:ring-[#2563EB]/40 group-hover:bg-[#2563EB] transition-all"
-            />
+              className="relative w-4 h-4 rounded-full bg-[#2563EB] border-2 border-white"
+            >
+              <motion.span
+                style={reduceMotion ? undefined : { opacity: haloOpacity, scale: haloScale }}
+                className="absolute inset-[-4px] rounded-full bg-[#2563EB]/25 -z-10"
+              />
+            </motion.div>
           )}
         </div>
 
         {/* ─── Open Milestone Content (Clean Minimal Editorial Hierarchy) ─── */}
         <motion.div
-          style={{ y: rowY }}
-          initial={{ opacity: 0, x: -10 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, margin: "-40px" }}
-          transition={{ duration: 0.35, delay: idx * 0.05, ease: [0.25, 1, 0.5, 1] }}
-          className="space-y-2 pb-6 border-b border-slate-100 last:border-b-0"
+          style={reduceMotion ? undefined : { opacity: rowOpacity, x: rowX, scale: rowScale, filter: rowFilter }}
+          className="space-y-3 pb-8 sm:pb-10 border-b border-slate-100 last:border-b-0 origin-left"
         >
           {/* Header Row: Company, Role & Quick Expand */}
           <div
-            className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 cursor-pointer select-none group/title"
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 cursor-pointer select-none group/title"
             onClick={onToggle}
           >
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="min-w-0 flex flex-wrap items-center gap-2 pr-1">
               {/* Company Name */}
-              <h3 className="font-sans font-bold text-xl sm:text-2xl text-[#0F172A] tracking-tight group-hover/title:text-[#2563EB] transition-colors">
+              <h3 className="font-sans font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-tight group-hover/title:text-[#2563EB] transition-colors">
                 {exp.company}
               </h3>
 
               {/* Role Pill */}
-              <span className="px-2.5 py-0.5 bg-white text-slate-800 rounded-full font-sans text-xs font-semibold border border-slate-200 shadow-2xs">
+              <span className="px-3 py-1 bg-white text-slate-800 rounded-full font-sans text-sm font-semibold border border-slate-200 shadow-2xs">
                 {exp.role}
               </span>
 
               {/* Year/Period Tag */}
-              <span className="font-mono text-xs text-slate-400 font-medium">
+              <span className="font-mono text-[13px] text-slate-400 font-medium">
                 · {exp.period}
               </span>
 
@@ -232,7 +246,7 @@ const MilestoneRow: React.FC<{
                   href="#contact"
                   onClick={(e) => e.stopPropagation()}
                   data-cursor="link"
-                  className="px-3 py-0.5 rounded-full bg-[#0F172A] hover:bg-[#2563EB] text-white font-mono text-[11px] font-bold inline-flex items-center gap-1 transition-all shadow-2xs hover:scale-105 active:scale-95 ml-auto sm:ml-0"
+                  className="cta-primary cta-compact ml-auto sm:ml-0"
                 >
                   <span>Get in Touch</span>
                   <ArrowUpRight size={11} />
@@ -241,41 +255,40 @@ const MilestoneRow: React.FC<{
             </div>
 
             {/* Right Side: Subtle Expand Chevron */}
-            <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto">
+            <div className="flex items-center gap-1.5 shrink-0 pt-1 justify-self-end">
               <span className="font-mono text-[11px] text-slate-400 font-medium hidden sm:inline">
                 {isOpen ? "Less" : "Details"}
               </span>
               <motion.div
                 animate={{ rotate: isOpen ? 180 : 0 }}
                 transition={{ duration: 0.2 }}
-                className="w-5 h-5 rounded-full bg-white border border-slate-200 group-hover/title:border-slate-300 flex items-center justify-center transition-colors shadow-2xs"
+                className="w-7 h-7 rounded-full bg-white border border-slate-200 group-hover/title:border-[#2563EB]/40 flex items-center justify-center transition-colors shadow-2xs"
               >
                 <ChevronDown size={13} className="text-slate-500" />
               </motion.div>
             </div>
           </div>
 
-          {/* ─── Concise 1-Line Overview Description ─── */}
-          <p className="font-sans text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl">
-            {exp.description}
-          </p>
-
-          {/* ─── Curated High-Signal Metric Pills (Max 2, Clean White Pills) ─── */}
-          {primaryChips.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 pt-0.5">
-              {primaryChips.map((chip, ci) => (
-                <motion.span
-                  key={ci}
-                  whileHover={{ y: -1, scale: 1.02 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                  className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-white border border-slate-200 text-slate-700 shadow-2xs flex items-center gap-1 cursor-default"
-                >
-                  <span className="font-bold text-slate-900">{chip.value}</span>
-                  <span className="text-[10px] text-slate-400">({chip.label})</span>
-                </motion.span>
+          {/* ─── Unboxed Inline Impact Numbers (Clean & Scannable) ─── */}
+          {exp.metricChips && exp.metricChips.length > 0 && (
+            <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1.5 pt-0.5">
+              {exp.metricChips.slice(0, 3).map((chip, ci) => (
+                <div key={ci} className="flex items-baseline gap-1.5">
+                  <span className="font-sans text-sm font-black text-[#0F172A] tracking-tight tabular-nums">
+                    {chip.value.replace(/^[\p{Extended_Pictographic}\u200d\ufe0f\s]+/u, "")}
+                  </span>
+                  <span className="font-mono text-[10.5px] text-slate-400">
+                    {chip.label}
+                  </span>
+                </div>
               ))}
             </div>
           )}
+
+          {/* ─── Concise 1-Line Scope Summary ─── */}
+          <p className="font-sans text-sm text-slate-600 leading-relaxed max-w-2xl">
+            {exp.description}
+          </p>
 
           {/* ─── Expanded Clean Highlights & Skill Tags (Zero Clutter) ─── */}
           <AnimatePresence>

@@ -52,10 +52,12 @@ export const StampBadge: React.FC<StampBadgeProps> = ({
   return (
     <div className="inline-flex items-center gap-1.5 select-none">
       <button
+        type="button"
         onClick={onClick}
-        data-cursor="inspect"
+        aria-pressed={selected}
+        data-cursor-action="EXPLORE"
         className={[
-          "px-5 py-2 rounded-[6px] font-sans font-bold text-sm shadow-sm transition-all duration-200 border-b-2 hover:-translate-y-0.5 hover:shadow-md relative overflow-hidden",
+          "px-5 py-2 rounded-[6px] font-sans font-bold text-sm shadow-sm transition-all duration-200 border-b-2 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-3",
           badgeColors[color],
           selected ? "ring-2 ring-[#121316] ring-offset-2 ring-offset-[#FAF8F5] -translate-y-0.5 shadow-md" : ""
         ].filter(Boolean).join(" ")}

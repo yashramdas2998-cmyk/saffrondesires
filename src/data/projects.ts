@@ -5,7 +5,7 @@ export const PROJECTS: Project[] = [
   {
     id: "paisapop",
     number: "01",
-    title: "Redesigning the Loan Journey for PaisaPop — Deal Before Data in Consumer Lending",
+    title: "See the Loan Offer Before Sharing Sensitive Data",
     client: "PAISAPOP",
     year: "2024",
     role: "Product Designer",
@@ -36,7 +36,7 @@ export const PROJECTS: Project[] = [
     ],
     tags: ["Product Design", "Consumer Lending", "Fintech UX", "Information Architecture", "DigiLocker", "RBI Compliance"],
     figmaLink: "https://www.figma.com/@yashramdas",
-    liveUrl: "https://www.yashramdas.site/article/paisapop",
+    liveUrl: "https://yashramdas.website/article/paisapop",
     story: {
       messyMiddle:
         "Credit Risk wanted strict binary gating, while compliance warned that 15–20% of banks lacked Account Aggregator support. I designed a 3-tier eligibility model (Pre-approved, Likely eligible, Not eligible) and built a dual-track income verification with automated OCR fallback.",
@@ -64,7 +64,7 @@ export const PROJECTS: Project[] = [
   {
     id: "mobius-canvas",
     number: "02",
-    title: "Mobius // Unified Canvas — ML Pipeline Execution & Telemetry Cockpit",
+    title: "Run and Debug ML Pipelines Without Leaving the Canvas",
     client: "MOBIUS // UNIFIED CANVAS",
     year: "2024–2025",
     role: "Senior Product Designer",
@@ -95,7 +95,7 @@ export const PROJECTS: Project[] = [
     ],
     tags: ["ML Tooling", "Product Design", "AI Platforms", "Information Architecture", "Telemetry UX", "Systems Design"],
     figmaLink: "https://www.figma.com/@yashramdas",
-    liveUrl: "https://www.yashramdas.site/article/uc-ml",
+    liveUrl: "https://yashramdas.website/article/uc-ml",
     story: {
       messyMiddle:
         "Every existing tool had made execution a separate page, and there was strong pressure to follow that convention. Testing confirmed the panel was the right instinct: users didn't leave the canvas, and selecting a brick filtered every tab automatically.",
@@ -123,7 +123,7 @@ export const PROJECTS: Project[] = [
   {
     id: "finova",
     number: "03",
-    title: "FinovaERP — Designing the Approval Layer for Enterprise Payments",
+    title: "Approve High-Value Payments Without Chasing Context",
     client: "FINOVAERP",
     year: "2024–2025",
     role: "Senior Product Designer",
@@ -154,7 +154,7 @@ export const PROJECTS: Project[] = [
     ],
     tags: ["Enterprise Finance", "Treasury Workflow", "Accounts Payable", "AI Risk Signals", "Audit Trail", "Fintech UX"],
     figmaLink: "https://www.figma.com/@yashramdas",
-    liveUrl: "https://www.yashramdas.site/article/finova",
+    liveUrl: "https://yashramdas.website/article/finova",
     story: {
       messyMiddle:
         "Approvers distrusted numeric risk scores ('7.2/10') and bulk approval lacked safety guardrails. I redesigned AI signals into plain-language categorized warnings with exact data citations, and restricted bulk approval to AI-verified low-risk payments.",
@@ -182,7 +182,7 @@ export const PROJECTS: Project[] = [
   {
     id: "lucio-legal",
     number: "04",
-    title: "Lucio AI — Making 90-Page Contract Audits Feel Like a Breeze",
+    title: "Verify AI Contract Findings Against the Source",
     client: "LUCIO",
     year: "2024",
     role: "UX/UI Designer",
@@ -213,7 +213,7 @@ export const PROJECTS: Project[] = [
     ],
     tags: ["Legal Tech", "Document Analysis", "AI-Powered Review", "Case Management", "Compliance Tracking"],
     figmaLink: "https://www.figma.com/@yashramdas",
-    liveUrl: "https://www.yashramdas.site/article/lucio",
+    liveUrl: "https://yashramdas.website/article/lucio",
     story: {
       messyMiddle:
         "Attorneys distrusted black-box AI summaries and refused to rely on unverified claims. We pivoted from generating automated summaries to creating clickable citation pins that anchor every AI recommendation directly to the exact page, line, and paragraph in the original PDF source.",
@@ -236,7 +236,7 @@ export const PROJECTS: Project[] = [
   {
     id: "cms-dita",
     number: "05",
-    title: "Ved — Enterprise CMS · DITA Builder · Prompt-as-a-Service",
+    title: "Author Structured Content Without Writing XML",
     client: "VED",
     year: "2025–2026",
     role: "Product Designer",
@@ -267,7 +267,7 @@ export const PROJECTS: Project[] = [
     ],
     tags: ["Enterprise CMS", "DITA XML", "Prompt-as-a-Service", "Ask Aeon AI", "No-Code Conditionals", "Marketplace"],
     figmaLink: "https://www.figma.com/@yashramdas",
-    liveUrl: "https://www.yashramdas.site/article/ved",
+    liveUrl: "https://yashramdas.website/article/ved",
     story: {
       messyMiddle:
         "Technical writers wanted deep XML specialization trees, while department authors needed intuitive Notion-style writing. I designed a 3-way viewport toggle (Author / XML / Radial Relationship Graph) with 5-step visual conditional content selection.",
@@ -292,4 +292,23 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-export const projects = PROJECTS;
+const HOMEPAGE_PROJECT_ORDER = [
+  "mobius-canvas",
+  "cms-dita",
+  "paisapop",
+  "finova",
+  "lucio-legal",
+];
+
+export const projects = HOMEPAGE_PROJECT_ORDER.map((id, index) => {
+  const project = PROJECTS.find((item) => item.id === id);
+
+  if (!project) {
+    throw new Error(`Missing project configuration for ${id}`);
+  }
+
+  return {
+    ...project,
+    number: String(index + 1).padStart(2, "0"),
+  };
+});

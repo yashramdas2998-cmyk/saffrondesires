@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { GridBackground } from "./components/canvas/GridBackground";
 import { CustomCursor } from "./components/canvas/CustomCursor";
 import { CanvasPlayground } from "./components/canvas/CanvasPlayground";
-import { Header } from "./components/layout/Header";
 import { Hero } from "./sections/Hero";
 import { TechStack } from "./sections/TechStack";
 import { ProjectList } from "./sections/ProjectList";
@@ -17,7 +16,7 @@ import { Project } from "./types/portfolio";
 import { PaisaPopCaseStudy } from "./components/case-study/PaisaPopCaseStudy";
 import { UnifiedCanvasCaseStudy } from "./components/case-study/UnifiedCanvasCaseStudy";
 import { LucioCaseStudy } from "./components/case-study/LucioCaseStudy";
-import { CmsDitaCaseStudy } from "./components/case-study/CmsDitaCaseStudy";
+import { VedReferenceCaseStudy } from "./components/case-study/VedReferenceCaseStudy";
 import { FinovaCaseStudy } from "./components/case-study/FinovaCaseStudy";
 import { UniversalCaseStudy } from "./components/case-study/UniversalCaseStudy";
 import { InteractiveCanvasProvider } from "./components/canvas/InteractiveCanvasProvider";
@@ -50,11 +49,6 @@ export const App: React.FC = () => {
       if (hideTimer) clearTimeout(hideTimer);
       document.documentElement.classList.remove("is-scrolling");
     };
-  }, []);
-
-  // Track initial page view & route changes
-  React.useEffect(() => {
-    trackPageView(window.location.pathname + window.location.hash);
   }, []);
 
   // Sync hash routing for all projects
@@ -209,7 +203,7 @@ export const App: React.FC = () => {
   if (activeCaseStudyId === "cms-dita") {
     return (
       <InteractiveCanvasProvider>
-        <CmsDitaCaseStudy onBack={handleCloseCaseStudy} />
+        <VedReferenceCaseStudy onBack={handleCloseCaseStudy} />
       </InteractiveCanvasProvider>
     );
   }
@@ -232,22 +226,21 @@ export const App: React.FC = () => {
 
   return (
     <InteractiveCanvasProvider>
-      <div className="relative min-h-screen bg-white text-[#0F172A] font-sans">
-        {/* 1. Dynamic Water-Touch Cursor-Flow High-Density Figma Dot Grid (14px Spacing) */}
-        <GridBackground gridSize={14} />
+      <div className="relative min-h-screen bg-transparent text-[#0F172A] font-sans">
+        {/* 1. Persistent light-grey canvas grid with a subtle cursor response. */}
+        <GridBackground gridSize={24} />
 
-        {/* 2. Precision Section-Aware Custom Cursor & Collaborator Squad */}
+        {/* 2. Precision Section-Aware Custom Cursor & Collaborator Squad (active in About) */}
         <CustomCursor />
 
         {/* 3. FigJam Canvas Tools */}
         <CanvasPlayground />
 
-        {/* 4. Minimal Single-Font Header */}
-        <Header />
-
         {/* 5. Main Canvas Content */}
         <main className="relative z-10 bg-transparent">
           <Hero
+            projects={projects}
+            onInspectProject={handleInspectProject}
             onExploreWork={() => handleScrollToSection("work")}
             onOpenContact={() => handleScrollToSection("contact")}
           />

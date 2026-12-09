@@ -580,7 +580,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         primaryMonitor: {
           id: 101,
           name: "Yash Ramdas Edge",
-          url: "https://www.yashramdas.site",
+          url: "https://yashramdas.website",
           status: 2,
           statusCode: "UP",
           statusLabel: "Operational",

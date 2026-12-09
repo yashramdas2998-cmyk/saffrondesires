@@ -206,73 +206,111 @@ export const CmsDitaCaseStudy: React.FC<CmsDitaCaseStudyProps> = ({ onBack }) =>
     },
   ];
 
-  // 6 Authentic Production Workflow Screens
+  // Authentic production surfaces supplied from the shipped Ved product.
   const workflowScreens = [
     {
       step: "01",
-      title: "The Authoring Canvas & Progressive Disclosure",
+      title: "Structured Authoring Canvas",
       route: "ved.app/editor/authoring-canvas",
-      headline: "Two Opposed Authors, One Single Surface",
+      headline: "Write visually. Keep the DITA structure intact.",
       description:
-        "A single surface with progressive disclosure: clean WYSIWYG for department authors, full XML control for power users, and a radial relationship graph connecting topics and DITA maps in real time.",
+        "The main authoring workspace keeps the DITA outline, WYSIWYG document, and reusable content blocks visible in one view. Power users can switch to XML or inspect relationships without leaving the document.",
       researchAnchor: "DITA's power lived in developer-grade tools; department authors who owned the content couldn't touch it.",
-      whyThisDesign: "3-way toggle (Author / XML / Relationship) with drag-and-drop Topic, Content, and Layout Blocks.",
+      whyThisDesign: "A three-mode workspace (Author, XML, Relationship) reveals complexity only when the author needs it.",
       whatItAvoids: "Forcing writers to choose between underpowered rich-text editors and impenetrable code editors.",
+      image: "/images/case-study/ved/01-authoring-canvas.png",
+      imageAlt: "Ved DITA authoring canvas with outline, WYSIWYG editor, and reusable content blocks",
     },
     {
       step: "02",
-      title: "No-Code Conditional Content Flow",
-      route: "ved.app/editor/conditionals",
-      headline: "3-Tier Conditional Logic Without a Single XML Rule",
+      title: "Multi-Format Media Library",
+      route: "ved.app/library/media-assets",
+      headline: "One library for every asset the document depends on.",
       description:
-        "Mark a variable non-mandatory, choose what to include or exclude right on the canvas, preview it live, and confirm — conditional logic at the Map, Topic, and Variable level without writing DITAVAL files.",
-      researchAnchor: "Maintaining separate user and admin manuals led to 35% copy-paste drift and dangerous documentation contradictions.",
-      whyThisDesign: "5-step visual flow with live highlighted preview chips directly in the active paragraph.",
-      whatItAvoids: "Requiring developers to write custom profiling scripts for every minor audience variant.",
+        "Writers can upload, group, rename, download, or publish DITA documents and other media without moving between separate asset tools.",
+      researchAnchor: "Videos, HTML, fonts, and structured documents were managed in separate places with inconsistent version histories.",
+      whyThisDesign: "Format filters, collections, and contextual actions keep a large asset library fast to scan.",
+      whatItAvoids: "Broken references, duplicate files, and hunting through detached storage tools.",
+      image: "/images/case-study/ved/02-media-library.png",
+      imageAlt: "Ved media library with format filters, upload area, collections, and asset actions",
     },
     {
       step: "03",
-      title: "Ask Aeon: Governed Conversational AI",
-      route: "ved.app/ai/ask-aeon",
-      headline: "Sessionized Chat with Tappable Variable Chips",
+      title: "Operations Dashboard",
+      route: "ved.app/operations/governance",
+      headline: "See content activity across the whole workspace.",
       description:
-        "Ask in plain language, steer responses with interactive parameter chips, navigate entity links back to your content, and act on suggested next steps — with every prompt saved as a rateable asset.",
-      researchAnchor: "Side-panel generic AI chatbots lacked access to enterprise terminology and generated ungrounded hallucinations.",
-      whyThisDesign: "Entity-linked answers with quality scoring (4.5/5), artifacts-produced count, and trend metrics.",
-      whatItAvoids: "Disposable, unversioned chat interactions that lose context between documentation sprints.",
+        "Document, topic, map, content-block, and template counts sit above activity views so operations teams can spot changes without opening every project.",
+      researchAnchor: "Governance teams needed a workspace-level view instead of checking authoring projects one by one.",
+      whyThisDesign: "Category tabs preserve context while the dashboard keeps the core inventory visible at the top.",
+      whatItAvoids: "Manual reporting and disconnected spreadsheets for content operations.",
+      image: "/images/case-study/ved/03-operations-dashboard.png",
+      imageAlt: "Ved operations dashboard showing content inventory and activity breakdowns",
     },
     {
       step: "04",
-      title: "Prompt-as-a-Service (PaaS) Governance",
-      route: "ved.app/governance/paas",
-      headline: "Prompts as First-Class, Governed & Versioned Assets",
+      title: "Content Analytics",
+      route: "ved.app/analytics/content",
+      headline: "Find reuse, quality, and validation problems early.",
       description:
-        "Enterprise prompt governance suite: versioned prompt templates, automated quality benchmarks, role-based access control, and cross-team sharing across the entire agent ecosystem.",
-      researchAnchor: "Enterprise teams ran hundreds of unversioned prompts across Slack and local docs with zero audit trails.",
-      whyThisDesign: "Centralized prompt registry with regression testing, token efficiency scoring, and 1-click deployment.",
-      whatItAvoids: "Token bill shocks and silent prompt regressions in production documentation generation.",
+        "The analytics view brings topic counts, reuse rate, growth, completed work, authors, validation errors, AI-detected gaps, and content quality into one reporting surface.",
+      researchAnchor: "Teams could publish content, but they could not see where reuse, validation, or quality was slipping.",
+      whyThisDesign: "Each metric is paired with a trend and time range, making the dashboard useful for both scanning and investigation.",
+      whatItAvoids: "Discovering content debt only after a failed release or a manual audit.",
+      image: "/images/case-study/ved/04-content-analytics.png",
+      imageAlt: "Ved content analytics dashboard with reuse, quality, growth, and validation metrics",
     },
     {
       step: "05",
-      title: "Media Library & 7 Managed Asset Formats",
-      route: "ved.app/library/media-assets",
-      headline: "Multi-Format Assets, HTML Editor & PDF Themes",
+      title: "HTML Editor",
+      route: "ved.app/library/html-editor",
+      headline: "Edit code and check the result in the same workspace.",
       description:
-        "Manages 7 asset formats (DITA, Video, Audio, 3D, Fonts, HTML, and JSON/YAML PDF themes) with built-in in-context video editing, playback controls, and rich technical metadata.",
-      researchAnchor: "Writers juggled 4 separate asset management tools for videos, fonts, and styling stylesheets.",
-      whyThisDesign: "Unified card language with thumbnail, format badge, version history, and direct canvas embed.",
-      whatItAvoids: "Broken media links and unversioned typography files causing PDF styling build failures.",
+        "The built-in editor combines a file tree, syntax-aware code surface, browser preview, and console for HTML assets linked to the CMS.",
+      researchAnchor: "HTML assets had to be edited outside the CMS, which broke ownership and version context.",
+      whyThisDesign: "A resizable split view keeps source and output visible at the same time.",
+      whatItAvoids: "Downloading, editing, previewing, and uploading the same asset across multiple tools.",
+      image: "/images/case-study/ved/05-html-editor.png",
+      imageAlt: "Ved HTML editor with file tree, code editor, live browser preview, and console",
     },
     {
       step: "06",
-      title: "DRM, Dynamic Watermarking & Marketplace",
-      route: "ved.app/marketplace/publish",
-      headline: "Cryptographic Protection & Holacracy Marketplace",
+      title: "In-Context Video Editor",
+      route: "ved.app/library/video-editor",
+      headline: "Make small media edits without leaving the CMS.",
       description:
-        "Enterprise governance meeting GDPR, ISO 27001, and NIST: AES-256 encryption, dynamic user-email watermarks on exports, pre-signed URLs, and 1-click publishing to the Holacracy asset marketplace.",
-      researchAnchor: "Security officers blocked cloud CMS adoption over risks of unreleased product spec leaks.",
-      whyThisDesign: "Tamper-proof watermarking injection with automated retention policies and marketplace monetization.",
-      whatItAvoids: "Uncontrolled manual downloads and untraced confidential document distribution.",
+        "Authors can trim clips, arrange tracks, add text and audio, tune playback, and apply simple transitions inside the asset workflow.",
+      researchAnchor: "Small editorial changes were bouncing between the CMS and a separate video tool.",
+      whyThisDesign: "The timeline stays central while adjustment controls remain in a predictable right panel.",
+      whatItAvoids: "A heavyweight export-edit-upload loop for routine documentation media changes.",
+      image: "/images/case-study/ved/06-video-editor.png",
+      imageAlt: "Ved video editor with preview, timeline, audio tracks, and animation controls",
+    },
+    {
+      step: "07",
+      title: "PDF Theme Configuration",
+      route: "ved.app/publishing/pdf-theme",
+      headline: "Configure the document theme and see the output before export.",
+      description:
+        "Teams can start from a theme, upload a custom file, switch between YAML and JSON, and inspect a live document preview before publishing.",
+      researchAnchor: "PDF styling changes were hard to verify until the full document build completed.",
+      whyThisDesign: "Theme selection and preview share the same screen, so every choice has immediate visual feedback.",
+      whatItAvoids: "Blind configuration changes and repeated full-build checks.",
+      image: "/images/case-study/ved/07-pdf-theme.png",
+      imageAlt: "Ved PDF theme configuration with theme choices, YAML and JSON modes, and live preview",
+    },
+    {
+      step: "08",
+      title: "Asset Metadata & History",
+      route: "ved.app/library/asset-overview",
+      headline: "Keep ownership, versions, access, and performance together.",
+      description:
+        "Every asset has an overview with authorship, sharing, tags, technical details, CMS metadata, version history, access rules, and optimization status.",
+      researchAnchor: "Teams could find the file but not the operational context needed to reuse or govern it safely.",
+      whyThisDesign: "Metadata is grouped by the decision it supports instead of appearing as one long technical list.",
+      whatItAvoids: "Guessing which version is current, who owns it, or where the asset is used.",
+      image: "/images/case-study/ved/08-asset-metadata.png",
+      imageAlt: "Ved asset overview with tags, technical metadata, CMS metadata, and version history",
     },
   ];
 
@@ -1539,7 +1577,7 @@ export const CmsDitaCaseStudy: React.FC<CmsDitaCaseStudyProps> = ({ onBack }) =>
             </div>
           </motion.section>
 
-          {/* ─── 18. 6-STAGE PRODUCTION WORKFLOW SHOWCASE ─── */}
+          {/* ─── 18. SHIPPED PRODUCT SURFACES ─── */}
           <motion.section
             id="key-screens"
             variants={fadeUpVariant}
@@ -1553,11 +1591,11 @@ export const CmsDitaCaseStudy: React.FC<CmsDitaCaseStudyProps> = ({ onBack }) =>
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 bg-[#EA580C] rounded-full animate-pulse" />
                   <h2 className="font-mono text-xs font-bold text-slate-900 uppercase tracking-wider">
-                    18 // 6-Stage Production Workflow
+                    18 // Shipped Product Surfaces
                   </h2>
                 </div>
                 <p className="text-xs text-slate-500 font-sans">
-                  The end-to-end user journey across Ved: Authoring, No-Code Conditionals, Ask Aeon, PaaS, Media Library, and DRM Publishing.
+                  Eight real screens showing how Ved connects structured authoring, asset management, publishing, and content operations.
                 </p>
               </div>
 
@@ -1598,7 +1636,7 @@ export const CmsDitaCaseStudy: React.FC<CmsDitaCaseStudyProps> = ({ onBack }) =>
               <div className="lg:col-span-5 space-y-5">
                 <div className="flex items-center gap-2 font-mono text-xs text-slate-500">
                   <span className="font-bold text-slate-900 px-2.5 py-0.5 rounded-full bg-slate-100 text-[11px]">
-                    Stage {workflowScreens[activeWorkflowIndex].step} of 06
+                    Surface {workflowScreens[activeWorkflowIndex].step} of {String(workflowScreens.length).padStart(2, "0")}
                   </span>
                 </div>
 
@@ -1639,16 +1677,16 @@ export const CmsDitaCaseStudy: React.FC<CmsDitaCaseStudyProps> = ({ onBack }) =>
                 </div>
               </div>
 
-              {/* Right Viewport */}
+              {/* Right Viewport: real shipped product screen */}
               <div className="lg:col-span-7 space-y-3">
                 <div
-                  className="relative rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all bg-white border border-slate-200 group cursor-pointer p-6"
+                  className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-xs transition-all hover:shadow-md group cursor-zoom-in"
                   onClick={() => {
                     setZoomModalMode("workflow");
                     setIsZoomModalOpen(true);
                   }}
                 >
-                  <div className="bg-slate-100/90 -m-6 mb-4 h-9 px-4 flex items-center justify-between border-b border-slate-200/80 font-mono text-[11px] text-slate-500 select-none">
+                  <div className="flex h-10 items-center justify-between border-b border-slate-200 bg-white/95 px-4 font-mono text-[11px] text-slate-500 select-none">
                     <div className="flex items-center gap-3 min-w-0 pr-2">
                       <div className="flex items-center gap-1.5 shrink-0">
                         <span className="w-2.5 h-2.5 rounded-full bg-slate-300" />
@@ -1662,31 +1700,25 @@ export const CmsDitaCaseStudy: React.FC<CmsDitaCaseStudyProps> = ({ onBack }) =>
                     <ZoomIn className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-800 transition-colors" />
                   </div>
 
-                  {/* Stage Showcase Viewport */}
-                  <div className="space-y-4 py-4 font-mono text-xs">
-                    <div className="flex justify-between items-center border-b border-slate-100 pb-2">
-                      <span className="font-bold text-slate-900">STAGE {workflowScreens[activeWorkflowIndex].step}: {workflowScreens[activeWorkflowIndex].title.toUpperCase()}</span>
-                      <span className="text-[#EA580C] font-bold">Ved Production Cockpit</span>
-                    </div>
-
-                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 font-sans">
-                      <strong className="text-sm font-bold text-slate-900 block font-mono">
-                        {workflowScreens[activeWorkflowIndex].headline}
-                      </strong>
-                      <p className="text-xs text-slate-600 leading-relaxed">
-                        {workflowScreens[activeWorkflowIndex].description}
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3 text-[11px] font-sans">
-                      <div className="p-3 bg-orange-50/70 border border-orange-200/60 rounded-lg text-orange-950">
-                        <strong className="font-mono block text-orange-950 font-bold mb-1">Architecture Rationale:</strong>
-                        {workflowScreens[activeWorkflowIndex].whyThisDesign}
-                      </div>
-                      <div className="p-3 bg-slate-100 rounded-lg text-slate-800">
-                        <strong className="font-mono block text-slate-900 font-bold mb-1">Eliminated Failure Mode:</strong>
-                        {workflowScreens[activeWorkflowIndex].whatItAvoids}
-                      </div>
+                  <div className="relative aspect-[4/3] overflow-hidden bg-[#F5F7FB]">
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.img
+                        key={workflowScreens[activeWorkflowIndex].image}
+                        src={workflowScreens[activeWorkflowIndex].image}
+                        alt={workflowScreens[activeWorkflowIndex].imageAlt}
+                        initial={{ opacity: 0, scale: 1.015 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.995 }}
+                        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                        className="h-full w-full object-contain"
+                        loading="lazy"
+                      />
+                    </AnimatePresence>
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent px-4 pb-4 pt-14 text-white">
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-[0.08em]">
+                        {workflowScreens[activeWorkflowIndex].title}
+                      </span>
+                      <span className="shrink-0 font-mono text-[10px] text-white/70">Click to inspect</span>
                     </div>
                   </div>
                 </div>
@@ -1820,7 +1852,7 @@ export const CmsDitaCaseStudy: React.FC<CmsDitaCaseStudyProps> = ({ onBack }) =>
                 <span className="bg-[#EA580C] text-white px-2.5 py-1 rounded font-bold">
                   {zoomModalMode === "iteration"
                     ? `Iteration ${initialIterations[activeIterationIndex].round} / 03`
-                    : `Stage ${workflowScreens[activeWorkflowIndex].step} / 06`}
+                    : `Surface ${workflowScreens[activeWorkflowIndex].step} / ${String(workflowScreens.length).padStart(2, "0")}`}
                 </span>
                 <span className="text-white font-bold text-sm hidden sm:inline">
                   {zoomModalMode === "iteration"
@@ -1841,38 +1873,48 @@ export const CmsDitaCaseStudy: React.FC<CmsDitaCaseStudyProps> = ({ onBack }) =>
             </div>
 
             {/* Modal Content Viewport */}
-            <div className="flex-1 flex items-center justify-center my-4 relative max-h-[82vh]">
-              <div className="max-w-3xl w-full bg-white rounded-2xl p-8 space-y-6 shadow-2xl text-slate-900 font-sans">
+            <div className="flex-1 flex items-center justify-center my-4 relative min-h-0">
+              <div className={`w-full overflow-hidden rounded-2xl bg-white shadow-2xl text-slate-900 font-sans ${zoomModalMode === "workflow" ? "max-w-6xl" : "max-w-3xl p-8 space-y-6"}`}>
+                {zoomModalMode === "workflow" ? (
+                  <div className="flex max-h-[78vh] flex-col">
+                    <div className="flex items-center justify-between gap-4 border-b border-slate-200 px-4 py-3 font-mono text-xs">
+                      <span className="font-bold text-slate-900">{workflowScreens[activeWorkflowIndex].headline}</span>
+                      <span className="shrink-0 text-slate-400">{workflowScreens[activeWorkflowIndex].route}</span>
+                    </div>
+                    <div className="min-h-0 flex-1 overflow-auto bg-[#F5F7FB] p-2 sm:p-4">
+                      <img
+                        src={workflowScreens[activeWorkflowIndex].image}
+                        alt={workflowScreens[activeWorkflowIndex].imageAlt}
+                        className="mx-auto h-auto max-h-[68vh] w-auto max-w-full rounded-lg border border-slate-200 bg-white object-contain"
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <>
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3 font-mono text-xs">
                   <span className="text-[#EA580C] font-bold">VED FULLSCREEN ARCHITECTURE</span>
                   <span className="text-slate-400">
-                    {zoomModalMode === "iteration"
-                      ? initialIterations[activeIterationIndex].route
-                      : workflowScreens[activeWorkflowIndex].route}
+                    {initialIterations[activeIterationIndex].route}
                   </span>
                 </div>
 
                 <div className="space-y-3">
                   <h3 className="text-2xl font-black text-slate-900">
-                    {zoomModalMode === "iteration"
-                      ? initialIterations[activeIterationIndex].name
-                      : workflowScreens[activeWorkflowIndex].headline}
+                    {initialIterations[activeIterationIndex].name}
                   </h3>
                   <p className="text-sm text-slate-600 leading-relaxed">
-                    {zoomModalMode === "iteration"
-                      ? initialIterations[activeIterationIndex].description
-                      : workflowScreens[activeWorkflowIndex].description}
+                    {initialIterations[activeIterationIndex].description}
                   </p>
                 </div>
 
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs space-y-2">
                   <span className="text-slate-400 font-bold uppercase block text-[10px]">Technical Rationale</span>
                   <p className="text-slate-700 font-sans">
-                    {zoomModalMode === "iteration"
-                      ? initialIterations[activeIterationIndex].thePivot
-                      : workflowScreens[activeWorkflowIndex].whyThisDesign}
+                    {initialIterations[activeIterationIndex].thePivot}
                   </p>
                 </div>
+                  </>
+                )}
               </div>
             </div>
 

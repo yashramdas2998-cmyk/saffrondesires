@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import {
   MousePointer,
   Pencil,
@@ -11,11 +11,13 @@ import {
   Sparkles,
   Trash2,
   EyeOff,
-  Eye,
   Undo2,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { useMousePosition } from "../../hooks/useMousePosition";
 import { useCanvasInteract } from "./InteractiveCanvasProvider";
+import { soundManager } from "../../utils/sound";
 
 type ActiveTool = "select" | "draw" | "rect" | "circle" | "arrow" | "star";
 
@@ -55,15 +57,65 @@ export const CanvasPlayground: React.FC = () => {
   const [isToolbarHidden, setIsToolbarHidden] = useState<boolean>(true);
   const [hoveredTool, setHoveredTool] = useState<string | null>(null);
   const [showHideTooltip, setShowHideTooltip] = useState<boolean>(false);
-  const [showDoodlePrompt, setShowDoodlePrompt] = useState<boolean>(true);
+  const [showDoodlePrompt, setShowDoodlePrompt] = useState<boolean>(false);
+  const [showWelcomeTip, setShowWelcomeTip] = useState<boolean>(false);
+  const [showCanvasSuccess, setShowCanvasSuccess] = useState<boolean>(false);
   const [doodleQuoteIndex, setDoodleQuoteIndex] = useState<number>(0);
+  const [isSoundMuted, setIsSoundMuted] = useState<boolean>(() => soundManager.getMuted());
+
+  useEffect(() => {
+    const handleGlobalClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target?.closest("a, button, [role='button']") || target.closest("#hero")) return;
+      soundManager.playClick();
+    };
+    const handleGlobalHover = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      const from = event.relatedTarget as Node | null;
+      const interactive = target?.closest("a, button, [role='button']");
+      if (!interactive || (from && interactive.contains(from))) return;
+      soundManager.playHover();
+    };
+    document.addEventListener("click", handleGlobalClick);
+    document.addEventListener("mouseover", handleGlobalHover);
+    return () => {
+      document.removeEventListener("click", handleGlobalClick);
+      document.removeEventListener("mouseover", handleGlobalHover);
+    };
+  }, []);
+  const toolbarInteractedRef = useRef(false);
+
+  // Introduce the canvas affordance when someone enters the portfolio:
+  // compact pill first, then the complete dock with an anchored prompt.
+  useEffect(() => {
+    const expandTimer = window.setTimeout(() => {
+      setIsToolbarHidden(false);
+      setActiveTool("draw");
+      setShowWelcomeTip(true);
+      setShowHideTooltip(false);
+    }, 1100);
+    const tipTimer = window.setTimeout(() => setShowWelcomeTip(false), 6500);
+    const collapseTimer = window.setTimeout(() => {
+      if (!toolbarInteractedRef.current) {
+        setShowWelcomeTip(false);
+        setShowPaletteMenu(false);
+        setActiveTool("select");
+        setIsToolbarHidden(true);
+      }
+    }, 8200);
+    return () => {
+      window.clearTimeout(expandTimer);
+      window.clearTimeout(tipTimer);
+      window.clearTimeout(collapseTimer);
+    };
+  }, []);
 
   const FUNNY_DOODLE_QUOTES = [
     "Bored? Enter Canvas Editor to sketch neon annotations 🎨",
     "Secret FigJam mode: Draw ideas & flows live on canvas ✍️",
     "Productivity break: Annotate & remix right on screen 🖍️",
     "Zero UI debt: Freehand sketches auto-clean in 6s 🧼",
-    "Toggle between View & Edit mode anytime [V] / [E] ✨",
+    "Press E anytime to reopen the pencil and keep sketching ✨",
   ];
 
   // Rotate funny doodle tooltip quotes every 6 seconds when toolbar is hidden
@@ -72,6 +124,17 @@ export const CanvasPlayground: React.FC = () => {
       setDoodleQuoteIndex((prev) => (prev + 1) % FUNNY_DOODLE_QUOTES.length);
     }, 6000);
     return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const handleDiscovery = () => {
+      setShowCanvasSuccess(true);
+      setIsToolbarHidden(false);
+      setActiveTool("draw");
+      window.setTimeout(() => setShowCanvasSuccess(false), 3600);
+    };
+    window.addEventListener("canvas_note_dragged", handleDiscovery);
+    return () => window.removeEventListener("canvas_note_dragged", handleDiscovery);
   }, []);
 
   // Auto-hide the doodle tooltip after a 6.5s delay so it doesn't linger indefinitely
@@ -428,7 +491,7 @@ export const CanvasPlayground: React.FC = () => {
   };
 
   return (
-    <>
+    <LayoutGroup id="canvas-editor-toolbar">
       {/* Dynamic Overlay Canvas for Freehand Ink & Shapes */}
       <canvas
         ref={canvasRef}
@@ -444,9 +507,9 @@ export const CanvasPlayground: React.FC = () => {
       {isToolbarHidden && (
         <div className="fixed bottom-6 left-0 right-0 z-40 flex justify-center pointer-events-none select-none">
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.9 }}
+            layout
+            layoutId="canvas-editor-shell"
+            transition={{ layout: { type: "spring", stiffness: 260, damping: 28, mass: 0.72 } }}
             className="pointer-events-auto relative flex flex-col items-center"
           >
             {/* Funny Doodle Prompt Tooltip - Centered via Framer Motion x: "-50%" */}
@@ -485,7 +548,9 @@ export const CanvasPlayground: React.FC = () => {
 
             <button
               onClick={() => {
+                toolbarInteractedRef.current = true;
                 setIsToolbarHidden(false);
+                setActiveTool("draw");
                 setShowDoodlePrompt(false);
                 setShowHideTooltip(false);
               }}
@@ -503,76 +568,78 @@ export const CanvasPlayground: React.FC = () => {
         </div>
       )}
 
+      <AnimatePresence>
+        {showCanvasSuccess && (
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-[#0F172A] text-white px-4 py-2 rounded-full font-sans text-xs font-bold shadow-xl pointer-events-none"
+          >
+            Nice. This portfolio is a canvas.
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* ─────────────────────────────────────────────────────────────
           3. FIGJAM / LINEAR FLOATING DOCK TOOLBAR (REFINED HIGH CRAFT UX)
           ───────────────────────────────────────────────────────────── */}
       {!isToolbarHidden && (
         <div className="fixed bottom-6 left-0 right-0 z-40 flex justify-center pointer-events-none select-none">
           <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ type: "spring", stiffness: 300, damping: 26 }}
-            className="pointer-events-auto no-draw"
+            onPointerDown={() => { toolbarInteractedRef.current = true; }}
+            layout
+            layoutId="canvas-editor-shell"
+            transition={{ layout: { type: "spring", stiffness: 260, damping: 28, mass: 0.72 } }}
+            style={{ transformOrigin: "50% 100%" }}
+            className="pointer-events-auto no-draw relative"
           >
+            <AnimatePresence>
+              {showWelcomeTip && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10, scale: 0.92 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                  transition={{ type: "spring", stiffness: 320, damping: 25, delay: 0.2 }}
+                  className="absolute bottom-[calc(100%+14px)] left-1/2 z-50 flex w-max max-w-[min(360px,calc(100vw-32px))] -translate-x-1/2 items-start gap-2 rounded-lg border border-slate-700/80 bg-slate-950 px-3.5 py-2.5 text-left text-white shadow-2xl"
+                >
+                  <Pencil size={15} className="mt-0.5 shrink-0 text-blue-300" />
+                  <div>
+                    <div className="font-sans text-[11px] font-extrabold">This portfolio is a canvas.</div>
+                    <div className="mt-0.5 font-sans text-[10px] leading-relaxed text-slate-300">
+                      Scribble around the website if you feel like it—the pencil is ready, so draw anywhere.
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setShowWelcomeTip(false)}
+                    aria-label="Dismiss canvas editor introduction"
+                    className="ml-1 grid h-5 w-5 shrink-0 place-items-center text-slate-400 transition-colors hover:text-white"
+                  >
+                    ×
+                  </button>
+                  <span className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b border-r border-slate-700/80 bg-slate-950" />
+                </motion.div>
+              )}
+            </AnimatePresence>
             <div className="relative flex items-center gap-1 p-1.5 bg-white/95 backdrop-blur-2xl border border-slate-200/90 shadow-[0_20px_50px_-8px_rgba(15,23,42,0.16),0_4px_16px_rgba(15,23,42,0.06)] rounded-2xl ring-1 ring-slate-100">
               
-              {/* ─── GROUP 1: VIEW & EDIT MODES ─── */}
-              <div className="flex items-center gap-0.5 p-0.5 bg-slate-100/90 rounded-xl">
-                {/* View Mode */}
-                <button
-                  onClick={() => setActiveTool("select")}
-                  onMouseEnter={() => setHoveredTool("View Mode (V) · Browse & Interact")}
-                  onMouseLeave={() => setHoveredTool(null)}
-                  data-cursor="link"
-                  aria-label="View Mode (V)"
-                  className={`relative px-3 py-1.5 rounded-lg font-sans text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
-                    activeTool === "select"
-                      ? "text-white"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
-                  }`}
-                >
-                  {activeTool === "select" && (
-                    <motion.div
-                      layoutId="activeToolPill"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                      className="absolute inset-0 bg-[#0F172A] rounded-lg shadow-sm"
-                    />
-                  )}
-                  <Eye size={13} className="relative z-10" />
-                  <span className="relative z-10">View</span>
-                </button>
-
-                {/* Canvas Editor */}
+              {/* ─── DRAWING TOOLS ─── */}
+              <div className="flex items-center gap-0.5">
+                {/* Freehand Pencil */}
                 <button
                   onClick={() => setActiveTool("draw")}
-                  onMouseEnter={() => setHoveredTool("Canvas Editor (E) · Draw & Annotate · Fades in 6s")}
+                  onMouseEnter={() => setHoveredTool("Freehand Pencil (E)")}
                   onMouseLeave={() => setHoveredTool(null)}
                   data-cursor="link"
-                  aria-label="Canvas Editor (E)"
-                  className={`relative px-3 py-1.5 rounded-lg font-sans text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  aria-label="Freehand Pencil (E)"
+                  className={`p-2 rounded-xl transition-all cursor-pointer ${
                     activeTool === "draw"
-                      ? "text-white"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
+                      ? "bg-[#2563EB] text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
                   }`}
                 >
-                  {activeTool === "draw" && (
-                    <motion.div
-                      layoutId="activeToolPill"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                      style={{ backgroundColor: activeColor }}
-                      className="absolute inset-0 rounded-lg shadow-sm"
-                    />
-                  )}
-                  <Sparkles size={13} className="relative z-10" />
-                  <span className="relative z-10">Edit</span>
+                  <Pencil size={14} />
                 </button>
-              </div>
-
-              {/* Group Divider */}
-              <div className="w-[1px] h-5 bg-slate-200/80 mx-1" />
-
-              {/* ─── GROUP 2: SHAPES & STAMPS ─── */}
-              <div className="flex items-center gap-0.5">
                 {/* Rectangle */}
                 <button
                   onClick={() => setActiveTool("rect")}
@@ -660,6 +727,23 @@ export const CanvasPlayground: React.FC = () => {
               {/* Group Divider */}
               <div className="w-[1px] h-5 bg-slate-200/80 mx-1" />
 
+              <button
+                onClick={() => {
+                  const muted = soundManager.toggleMute();
+                  setIsSoundMuted(muted);
+                  if (!muted) soundManager.playSnap();
+                }}
+                onMouseEnter={() => setHoveredTool(isSoundMuted ? "Enable interface sounds" : "Mute interface sounds")}
+                onMouseLeave={() => setHoveredTool(null)}
+                aria-label={isSoundMuted ? "Enable interface sounds" : "Mute interface sounds"}
+                className={`p-2 rounded-xl transition-colors cursor-pointer ${isSoundMuted ? "text-slate-400 hover:bg-slate-100 hover:text-slate-700" : "bg-blue-50 text-blue-600"}`}
+              >
+                {isSoundMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+              </button>
+
+              {/* Group Divider */}
+              <div className="w-[1px] h-5 bg-slate-200/80 mx-1" />
+
               {/* ─── GROUP 4: UNDO & CANVAS ACTIONS ─── */}
               <div className="flex items-center gap-1">
                 {/* Undo Button */}
@@ -695,6 +779,7 @@ export const CanvasPlayground: React.FC = () => {
                 <div className="relative">
                   <button
                     onClick={() => {
+                      setActiveTool("select");
                       setIsToolbarHidden(true);
                       setShowHideTooltip(false);
                     }}
@@ -796,6 +881,6 @@ export const CanvasPlayground: React.FC = () => {
           </motion.div>
         </div>
       )}
-    </>
+    </LayoutGroup>
   );
 };

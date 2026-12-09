@@ -256,7 +256,11 @@ export const Testimonials: React.FC = () => {
       {/* ─────────────────────────────────────────────────────────────
           SCROLL-DRIVEN + VELOCITY-BASED INFINITE MARQUEE (COHESIVE COLOR PALETTE)
           ───────────────────────────────────────────────────────────── */}
-      <div
+      <motion.div
+        initial={{ opacity: 0, x: 56 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        viewport={{ once: true, amount: 0.14 }}
+        transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         className="relative w-full overflow-hidden pt-8 pb-12 sm:pt-10 sm:pb-16"
@@ -355,7 +359,7 @@ export const Testimonials: React.FC = () => {
             </div>
           ))}
         </motion.div>
-      </div>
+      </motion.div>
     </section>
   );
 };

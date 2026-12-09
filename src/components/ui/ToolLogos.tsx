@@ -1,8 +1,7 @@
-import React, { useState, useRef } from "react";
-import { motion, AnimatePresence, useScroll, useSpring, useTransform } from "framer-motion";
+import React, { useState, useRef, useLayoutEffect, useCallback } from "react";
+import { motion, AnimatePresence, MotionValue, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { WashiTape } from "./WashiTape";
-import { HandDrawnSparkle } from "./HandDoodles";
-import { Palette, Cpu, Code2, Rocket, HelpCircle, Clock, Sparkles } from "lucide-react";
+import { Palette, Cpu, Code2, Rocket, HelpCircle, Clock } from "lucide-react";
 
 interface ScatterTool {
   id: string;
@@ -20,29 +19,180 @@ interface ScatterTool {
   icon: React.ReactNode;
 }
 
+interface StackRevealCardProps {
+  tool: ScatterTool;
+  index: number;
+  progress: MotionValue<number>;
+  stageRef: React.RefObject<HTMLDivElement>;
+  dragConstraints: React.RefObject<HTMLDivElement>;
+  isHovered: boolean;
+  onHover: (tool: ScatterTool | null) => void;
+}
+
+const SettlingToolName: React.FC<{
+  name: string;
+  index: number;
+  progress: MotionValue<number>;
+}> = ({ name, index, progress }) => {
+  const reduceMotion = useReducedMotion();
+  const fadeAt = 0.64 + (index % 3) * 0.025;
+  const opacity = useTransform(progress, [0, fadeAt, fadeAt + 0.12, 1], [0, 0, 1, 1]);
+  const y = useTransform(progress, [0, fadeAt, fadeAt + 0.12, 1], [6, 6, 0, 0]);
+
+  return (
+    <motion.div
+      style={reduceMotion ? undefined : { opacity, y }}
+      className="mt-1 w-[56px] sm:mt-1.5 sm:w-20 text-center"
+    >
+      <span className="block whitespace-normal font-sans text-[8px] sm:text-[11px] font-bold leading-[1.15] text-slate-800 transition-colors group-hover:text-[#2563EB]">
+        {name}
+      </span>
+    </motion.div>
+  );
+};
+
+const StackRevealCard: React.FC<React.PropsWithChildren<StackRevealCardProps>> = ({
+  tool, index, progress, stageRef, dragConstraints, isHovered, onHover, children,
+}) => {
+  // Measure the static slot, never the animated card. Measuring the motion
+  // element itself creates a feedback loop because getBoundingClientRect()
+  // includes its current transform.
+  const slotRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const originRef = useRef({ x: 0, y: 0 });
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  const releaseAt = 0.14 + (index % 5) * 0.015;
+  const fanAt = 0.46 + (index % 4) * 0.015;
+  const settleAt = 0.78 + (index % 3) * 0.015;
+  // Route lower-row cards outward around the center title during mid-scatter.
+  const sideBias = tool.category === "design" || tool.category === "coding" ? -28 : 28;
+  const lateralDrift = ((index % 5) - 2) * 14 + (tool.category === "coding" || tool.category === "deployment" ? sideBias * 2.2 : sideBias * 0.6);
+  const lift = tool.category === "coding" || tool.category === "deployment" ? 12 + (index % 3) * 6 : 28 + (index % 3) * 10;
+
+  const syncPosition = useCallback((p: number) => {
+    const ease = (value: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, value)), 3);
+    const ox = originRef.current.x;
+    const oy = originRef.current.y;
+    if (p <= releaseAt) {
+      x.set(ox);
+      y.set(oy);
+      return;
+    }
+    if (p <= fanAt) {
+      const t = ease((p - releaseAt) / (fanAt - releaseAt));
+      x.set(ox + (ox * 0.56 + lateralDrift - ox) * t);
+      y.set(oy + (oy * 0.48 - lift - oy) * t);
+      return;
+    }
+    if (p >= settleAt) {
+      x.set(0);
+      y.set(0);
+      return;
+    }
+    const t = ease((p - fanAt) / (settleAt - fanAt));
+    x.set((ox * 0.56 + lateralDrift) * (1 - t));
+    y.set((oy * 0.48 - lift) * (1 - t));
+  }, [fanAt, lateralDrift, lift, releaseAt, settleAt, x, y]);
+
+  useMotionValueEvent(progress, "change", syncPosition);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      if (!slotRef.current || !stageRef.current) return;
+      const card = slotRef.current.getBoundingClientRect();
+      const stage = stageRef.current.getBoundingClientRect();
+      // Start as one unmistakable pile above the headline. Tiny offsets keep
+      // the individual card edges readable without giving away the grouping.
+      const stackColumn = (index % 3) - 1;
+      const stackRow = (Math.floor(index / 3) % 3) - 1;
+      originRef.current = {
+        x: stage.left + stage.width / 2 - (card.left + card.width / 2) + stackColumn * 8,
+        y: stage.top + stage.height * 0.21 - (card.top + card.height / 2) + stackRow * 7,
+      };
+      syncPosition(progress.get());
+    };
+    measure();
+    const frameOne = window.requestAnimationFrame(measure);
+    const frameTwo = window.requestAnimationFrame(() =>
+      window.requestAnimationFrame(measure)
+    );
+    const settleTimer = window.setTimeout(measure, 180);
+    const observer = new ResizeObserver(measure);
+    if (stageRef.current) observer.observe(stageRef.current);
+    if (slotRef.current) observer.observe(slotRef.current);
+    window.addEventListener("resize", measure);
+    return () => {
+      window.cancelAnimationFrame(frameOne);
+      window.cancelAnimationFrame(frameTwo);
+      window.clearTimeout(settleTimer);
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [index, progress, stageRef, syncPosition]);
+
+  const stackedRotate = ((index * 11) % 35) - 17;
+  const fanRotate = ((index * 13) % 39) - 19;
+  const rotate = useTransform(
+    progress,
+    [0, releaseAt, fanAt, settleAt, 1],
+    [stackedRotate, stackedRotate, fanRotate, tool.rotation, tool.rotation]
+  );
+  const scale = useTransform(progress, [0, releaseAt, fanAt, settleAt, 1], [1.34, 1.34, 1.12, 1, 1]);
+
+  return (
+    <div ref={slotRef} className={`relative shrink-0 ${isHovered ? "z-[100]" : "z-10"}`}>
+      {/* Outer wrapper drives scroll choreography; inner wrapper handles drag/hover
+          independently so Framer Motion drag does not fight derived transforms. */}
+      <motion.div
+        style={reduceMotion ? { rotate: tool.rotation, opacity: 1, scale: 1 } : { x, y, rotate, scale, opacity: 1 }}
+        className="relative will-change-transform"
+      >
+        <motion.div
+          drag
+          dragConstraints={dragConstraints}
+          dragElastic={0.2}
+          whileHover={{ scale: 1.12, rotate: -tool.rotation, zIndex: 100 }}
+          whileDrag={{ scale: 1.2, rotate: -tool.rotation, zIndex: 100, cursor: "grabbing" }}
+          onMouseEnter={() => onHover(tool)}
+          onMouseLeave={() => onHover(null)}
+          className="relative cursor-grab active:cursor-grabbing group"
+        >
+          {children}
+        </motion.div>
+      </motion.div>
+    </div>
+  );
+};
+
 export const ToolLogos: React.FC = () => {
   const [hoveredTool, setHoveredTool] = useState<ScatterTool | null>(null);
+  const sceneRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const reduceMotion = useReducedMotion();
 
   const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"],
+    target: sceneRef,
+    // Start tracking while the section enters the viewport so the stacked
+    // card deck is already alive before pinning, then complete and hold before
+    // the sticky container releases.
+    offset: ["start 40%", "end end"],
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 90,
+    stiffness: 110,
     damping: 24,
-    mass: 0.15,
+    mass: 0.35,
+    restDelta: 0.0005,
+    restSpeed: 0.0005,
   });
 
-  // Dynamic Multi-Plane Parallax for the 4 Column Clusters & Header
-  const yHeader = useTransform(smoothProgress, [0, 1], [-20, 20]);
-  const yCol1 = useTransform(smoothProgress, [0, 1], [40, -45]);
-  const yCol2 = useTransform(smoothProgress, [0, 1], [-35, 45]);
-  const yCol3 = useTransform(smoothProgress, [0, 1], [45, -40]);
-  const yCol4 = useTransform(smoothProgress, [0, 1], [-30, 40]);
+  const storyProgress = useTransform(smoothProgress, [0.08, 0.82], [0, 1], { clamp: true });
 
-  const colParallaxes = [yCol1, yCol2, yCol3, yCol4];
+  const headerY = useTransform(storyProgress, [0, 0.5, 1], [8, 0, 0]);
+  const headerScale = useTransform(storyProgress, [0, 0.3, 0.72, 1], [1, 0.96, 0.98, 1]);
+  const groupLabelOpacity = useTransform(storyProgress, [0, 0.62, 0.78, 1], [0, 0, 1, 1]);
 
   const categories = [
     {
@@ -377,60 +527,54 @@ export const ToolLogos: React.FC = () => {
     },
   ];
 
+  const clusterStyles: Record<ScatterTool["category"], React.CSSProperties> = {
+    design: { position: "absolute", left: 0, top: 0, width: "min(48%, 460px)" },
+    ai: { position: "absolute", right: 0, top: 0, width: "min(48%, 460px)" },
+    coding: { position: "absolute", left: "clamp(0px, 6vw, 72px)", bottom: 0, width: "min(47%, 320px)" },
+    deployment: { position: "absolute", right: "clamp(0px, 6vw, 72px)", bottom: 0, width: "min(47%, 280px)" },
+  };
+
   return (
-    <div ref={containerRef} className="w-full max-w-5xl mx-auto select-none space-y-10 flex flex-col items-center justify-center relative overflow-visible">
+    <div ref={sceneRef} className="relative w-full overflow-visible" style={{ height: "220vh" }}>
+      <div ref={containerRef} className="sticky top-0 min-h-screen w-full max-w-5xl mx-auto select-none flex flex-col items-center justify-center overflow-visible py-4 lg:py-8">
+      <div className="relative w-full h-[640px] sm:h-[640px] overflow-visible">
       {/* ─── SECTION HEADER WITH PARALLAX ─── */}
       <motion.div
-        style={{ y: yHeader }}
-        className="w-full flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-100 pb-4"
+        style={reduceMotion ? undefined : { y: headerY, scale: headerScale }}
+        className="pointer-events-none absolute z-30 inset-x-3 top-1/2 -translate-y-1/2 mx-auto text-center sm:inset-x-0 sm:w-[520px]"
       >
-        <div>
-          <div className="flex items-center gap-2 mb-1.5 font-mono text-xs text-[#2563EB] font-bold uppercase tracking-wider">
-            <span className="px-3 py-0.5 bg-white border border-slate-200 text-[#2563EB] rounded-full font-mono text-[11px] font-bold flex items-center gap-1.5 shadow-2xs">
-              <Sparkles size={12} className="text-[#2563EB]" />
-              <span>STACK &amp; TOOLING // 4 SPATIAL CLUSTERS</span>
-            </span>
-            <span className="text-slate-400">· DESIGN · AI · CODE · PROD</span>
-          </div>
-          <h2 className="font-sans font-black text-3xl sm:text-4xl text-[#0F172A] tracking-tight">
-            Primary Weapons &amp; Vibe{" "}
+          <h2 className="font-sans font-black text-2xl sm:text-5xl text-[#0F172A] tracking-tight leading-[0.98]">
+            The Stack Behind the{" "}
             <span className="inline-flex items-center whitespace-nowrap">
-              Stack
+              Work
               <motion.img
                 src="/pixel-lightning-sticker.png"
                 alt="Pixel Lightning"
                 whileHover={{ scale: 1.25, rotate: 12 }}
                 whileTap={{ scale: 0.95 }}
-                className="inline-block h-[1.1em] w-auto ml-1.5 align-middle object-contain cursor-pointer drop-shadow-xs select-none -mt-1"
+                className="pointer-events-auto inline-block h-[1.1em] w-auto ml-1.5 align-middle object-contain cursor-pointer drop-shadow-xs select-none -mt-1"
               />
             </span>
           </h2>
-        </div>
-
-        <div className="flex items-center gap-2 font-handwriting text-base text-slate-500">
-          <span>(hover for &quot;Why &amp; When&quot; rationale · drag anywhere!)</span>
-          <HandDrawnSparkle color="#E62E9B" className="w-4 h-4" />
-        </div>
       </motion.div>
 
       {/* ─── 4 CATEGORIZED ORGANIC CLUSTERS WITH SPRING PARALLAX ─── */}
-      <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 items-start justify-center pt-2">
-        {categories.map((cat, catIdx) => {
+      <div className="absolute inset-0 z-40 w-full overflow-visible">
+        {categories.map((cat) => {
           const categoryTools = tools.filter((t) => t.category === cat.id);
           const CatIcon = cat.icon;
-          const colParallax = colParallaxes[catIdx % colParallaxes.length];
-
+          const isTopRow = cat.id === "design" || cat.id === "ai";
           return (
             <motion.div
               key={cat.id}
-              style={{ y: colParallax }}
-              className={`relative space-y-6 flex flex-col items-center sm:items-start ${
+              style={clusterStyles[cat.id]}
+              className={`space-y-3 sm:space-y-5 flex flex-col items-center sm:items-start ${
                 hoveredTool?.category === cat.id ? "z-50" : "z-10"
               }`}
             >
               {/* Category Header Banner */}
-              <div className="relative inline-block">
-                <div className="flex items-center gap-2 px-3 py-1 bg-white border border-slate-200 shadow-2xs rounded-lg font-mono text-xs font-bold text-slate-900 uppercase tracking-wider">
+              <motion.div style={reduceMotion ? undefined : { opacity: groupLabelOpacity }} className="relative inline-block">
+                <div className="flex items-center gap-1.5 px-2 sm:px-3 py-1 bg-white border border-slate-200 shadow-2xs rounded-lg font-mono text-[9px] sm:text-xs font-bold text-slate-900 uppercase tracking-wider whitespace-nowrap">
                   <div
                     className="w-4 h-4 rounded flex items-center justify-center text-white shrink-0"
                     style={{ backgroundColor: cat.accent }}
@@ -440,28 +584,38 @@ export const ToolLogos: React.FC = () => {
                   <span>{cat.num} · {cat.title}</span>
                 </div>
 
-                <div className="absolute -bottom-4 right-0 font-handwriting text-xs text-slate-400 whitespace-nowrap">
+                <div className="hidden sm:block absolute -bottom-4 right-0 font-handwriting text-xs text-slate-400 whitespace-nowrap">
                   {cat.doodleNote}
                 </div>
-              </div>
+              </motion.div>
 
-              {/* Draggable Tool Cards with Straight Level Tooltips */}
-              <div className="flex flex-wrap gap-4 sm:gap-5 justify-center sm:justify-start items-center pt-4 w-full min-h-[170px]">
-                {categoryTools.map((tool) => {
+              {/* Draggable Tool Cards with Unclipped Level Tooltips */}
+              <div className={`flex flex-wrap gap-x-1.5 gap-y-4 sm:gap-x-2.5 sm:gap-y-4 justify-center sm:justify-start items-center pt-3 sm:pt-4 w-full min-h-[140px] sm:min-h-[170px] ${isTopRow ? "sm:flex-nowrap" : ""}`}>
+                {categoryTools.map((tool, toolIdx) => {
                   const isHovered = hoveredTool?.id === tool.id;
+                  const horizontalAlign =
+                    toolIdx === 0 && (cat.id === "design" || cat.id === "coding")
+                      ? "left-0"
+                      : toolIdx === categoryTools.length - 1 && (cat.id === "ai" || cat.id === "deployment")
+                        ? "right-0"
+                        : "left-1/2 -translate-x-1/2";
+                  const arrowHorizontal =
+                    toolIdx === 0 && (cat.id === "design" || cat.id === "coding")
+                      ? "left-6"
+                      : toolIdx === categoryTools.length - 1 && (cat.id === "ai" || cat.id === "deployment")
+                        ? "right-6"
+                        : "left-1/2 -translate-x-1/2";
 
                   return (
-                    <motion.div
+                    <StackRevealCard
                       key={tool.id}
-                      drag
+                      tool={tool}
+                      index={tools.findIndex((item) => item.id === tool.id)}
+                      progress={storyProgress}
+                      stageRef={containerRef}
                       dragConstraints={containerRef}
-                      dragElastic={0.2}
-                      whileHover={{ scale: 1.12, rotate: 0, zIndex: 100 }}
-                      whileDrag={{ scale: 1.2, rotate: 0, zIndex: 100, cursor: "grabbing" }}
-                      onMouseEnter={() => setHoveredTool(tool)}
-                      onMouseLeave={() => setHoveredTool(null)}
-                      style={{ rotate: tool.rotation, zIndex: isHovered ? 100 : undefined }}
-                      className={`relative cursor-grab active:cursor-grabbing group ${isHovered ? "z-[100]" : "z-10"}`}
+                      isHovered={isHovered}
+                      onHover={setHoveredTool}
                     >
                       {/* Washi Tape Pin on Icon Corner */}
                       {tool.hasTape && (
@@ -469,44 +623,56 @@ export const ToolLogos: React.FC = () => {
                           <WashiTape
                             color={tool.tapeColor || "cream"}
                             rotation={tool.tapeRotation || 10}
-                            className="w-10 h-3.5"
+                            className="w-9 sm:w-10 h-3 sm:h-3.5"
                           />
                         </div>
                       )}
 
                       {/* App Icon Tile */}
-                      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden shadow-md border border-slate-200/80 bg-white group-hover:border-[#2563EB] group-hover:shadow-xl transition-all flex items-center justify-center">
+                      <div className="w-10 h-10 sm:w-16 sm:h-16 rounded-[0.8rem] sm:rounded-[1.2rem] overflow-hidden shadow-lg border border-slate-200/80 bg-white group-hover:border-[#2563EB] group-hover:shadow-xl transition-all flex items-center justify-center">
                         {tool.icon}
                       </div>
 
                       {/* Mini Name Badge */}
-                      <div className="text-center mt-1.5">
-                        <span className="font-sans text-[11px] font-bold text-slate-800 group-hover:text-[#2563EB] transition-colors block truncate max-w-[70px]">
-                          {tool.name}
-                        </span>
-                      </div>
+                      <SettlingToolName
+                        name={tool.name}
+                        index={tools.findIndex((item) => item.id === tool.id)}
+                        progress={storyProgress}
+                      />
 
                       {/* ─────────────────────────────────────────────────────────────
-                          WHY & WHEN HOVER TOOLTIP (100% CENTERED & LEVEL POPOVER)
+                          WHY & WHEN HOVER TOOLTIP (SMART PLACEMENT ABOVE OR BELOW)
                           ───────────────────────────────────────────────────────────── */}
                       <AnimatePresence>
                         {isHovered && (
                           <motion.div
-                            initial={{ opacity: 0, y: 8, scale: 0.95, x: "-50%" }}
-                            animate={{ opacity: 1, y: 0, scale: 1, x: "-50%" }}
-                            exit={{ opacity: 0, y: 8, scale: 0.95, x: "-50%" }}
+                            initial={{ opacity: 0, y: isTopRow ? -8 : 8, scale: 0.95 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: isTopRow ? -8 : 8, scale: 0.95 }}
                             transition={{ duration: 0.15, ease: "easeOut" }}
                             style={{ rotate: 0 }}
-                            className="absolute bottom-full left-1/2 mb-3.5 w-72 sm:w-80 p-3.5 bg-slate-950/95 text-white rounded-xl shadow-2xl border border-slate-700/80 backdrop-blur-md z-[110] pointer-events-none text-left font-sans"
+                            className={`absolute ${
+                              isTopRow ? "top-full mt-3.5" : "bottom-full mb-3.5"
+                            } ${horizontalAlign} w-72 sm:w-80 p-3.5 bg-slate-950/95 text-white rounded-xl shadow-2xl border border-slate-700/80 backdrop-blur-md z-[110] pointer-events-none text-left font-sans`}
                           >
-                            {/* Pixel-Perfect Downward Pointer Arrow */}
-                            <svg
-                              className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-2 overflow-visible pointer-events-none"
-                              viewBox="0 0 16 8"
-                            >
-                              <polygon points="0,0 8,8 16,0" fill="#020617" />
-                              <polyline points="0,0 8,8 16,0" fill="none" stroke="#334155" strokeWidth="1.2" />
-                            </svg>
+                            {/* Pixel-Perfect Pointer Arrow */}
+                            {isTopRow ? (
+                              <svg
+                                className={`absolute -top-2 ${arrowHorizontal} w-4 h-2 overflow-visible pointer-events-none`}
+                                viewBox="0 0 16 8"
+                              >
+                                <polygon points="0,8 8,0 16,8" fill="#020617" />
+                                <polyline points="0,8 8,0 16,8" fill="none" stroke="#334155" strokeWidth="1.2" />
+                              </svg>
+                            ) : (
+                              <svg
+                                className={`absolute -bottom-2 ${arrowHorizontal} w-4 h-2 overflow-visible pointer-events-none`}
+                                viewBox="0 0 16 8"
+                              >
+                                <polygon points="0,0 8,8 16,0" fill="#020617" />
+                                <polyline points="0,0 8,8 16,0" fill="none" stroke="#334155" strokeWidth="1.2" />
+                              </svg>
+                            )}
 
                             {/* Tooltip Header */}
                             <div className="flex items-center justify-between pb-2 border-b border-slate-800 font-mono text-[10px]">
@@ -541,13 +707,15 @@ export const ToolLogos: React.FC = () => {
                           </motion.div>
                         )}
                       </AnimatePresence>
-                    </motion.div>
+                    </StackRevealCard>
                   );
                 })}
               </div>
             </motion.div>
           );
         })}
+      </div>
+      </div>
       </div>
     </div>
   );

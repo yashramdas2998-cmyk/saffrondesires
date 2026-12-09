@@ -43,6 +43,29 @@ export const GridBackground: React.FC<GridBackgroundProps> = ({
     const loop = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+      // Persistent low-contrast canvas grid. This remains intentionally
+      // quieter than borders and typography so it structures the page
+      // without competing with the work.
+      ctx.save();
+      ctx.lineWidth = 0.6;
+      for (let gx = 0; gx <= canvas.width; gx += gridSize) {
+        const major = Math.round(gx / gridSize) % 4 === 0;
+        ctx.strokeStyle = major ? "rgba(148, 163, 184, 0.14)" : "rgba(148, 163, 184, 0.075)";
+        ctx.beginPath();
+        ctx.moveTo(gx + 0.5, 0);
+        ctx.lineTo(gx + 0.5, canvas.height);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy <= canvas.height; gy += gridSize) {
+        const major = Math.round(gy / gridSize) % 4 === 0;
+        ctx.strokeStyle = major ? "rgba(148, 163, 184, 0.14)" : "rgba(148, 163, 184, 0.075)";
+        ctx.beginPath();
+        ctx.moveTo(0, gy + 0.5);
+        ctx.lineTo(canvas.width, gy + 0.5);
+        ctx.stroke();
+      }
+      ctx.restore();
+
       const targetAlpha = !reducedMotion && mouse.isInsideWindow ? 1 : 0;
       currentAlpha += (targetAlpha - currentAlpha) * 0.12;
 
@@ -70,7 +93,7 @@ export const GridBackground: React.FC<GridBackgroundProps> = ({
 
               if (intensity > 0.01) {
                 // Crisp 1.0px Figma/Stitch dot
-                ctx.fillStyle = `rgba(15, 23, 42, ${intensity * 0.38})`;
+                ctx.fillStyle = `rgba(71, 85, 105, ${intensity * 0.28})`;
                 ctx.beginPath();
                 ctx.arc(gx, gy, 1.0, 0, Math.PI * 2);
                 ctx.fill();

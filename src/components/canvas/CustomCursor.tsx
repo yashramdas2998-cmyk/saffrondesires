@@ -22,13 +22,15 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
   });
 
   useEffect(() => {
-    if (!isTouchDevice) {
+    if (!isTouchDevice && !reducedMotion) {
       document.body.classList.add("custom-cursor-active");
+    } else {
+      document.body.classList.remove("custom-cursor-active");
     }
     return () => {
       document.body.classList.remove("custom-cursor-active");
     };
-  }, [isTouchDevice]);
+  }, [isTouchDevice, reducedMotion]);
 
   // Fully Autonomous Unanchored Yash Position
   const [yashPos, setYashPos] = useState({ x: 180, y: 140 });
@@ -56,6 +58,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
   const [hoverContextLabel, setHoverContextLabel] = useState<string | null>(null);
   const [heroCursorPos, setHeroCursorPos] = useState({ x: 0, y: 0, rotate: 0, active: false });
   const [isInHeroSection, setIsInHeroSection] = useState<boolean>(true);
+  const [isInAboutSection, setIsInAboutSection] = useState<boolean>(false);
 
   useEffect(() => {
     const handlePointerOver = (e: MouseEvent) => {
@@ -66,12 +69,17 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
         return;
       }
 
+      const explicitAction = target.closest<HTMLElement>("[data-cursor-action]")?.dataset.cursorAction;
+      if (explicitAction) {
+        setHoverContextLabel(explicitAction.toUpperCase());
+        setIsHoveringLink(true);
+        return;
+      }
+
       // 1. Case Study / Project Cards
       const projectCard = target.closest("article, [data-project-id], [id^='project-']");
       if (projectCard) {
-        const cardTitle = projectCard.querySelector("h3, h2")?.textContent?.trim() || "Case Study";
-        const cleanTitle = cardTitle.replace(/[\n\r]+/g, " ").slice(0, 22);
-        setHoverContextLabel(`Open ${cleanTitle} 🍿`);
+        setHoverContextLabel("READ CASE STUDY");
         setIsHoveringLink(true);
         return;
       }
@@ -94,7 +102,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
         text.includes("resume") ||
         Boolean(target.closest("a[target='_blank']"))
       ) {
-        setHoverContextLabel("Open External Link ↗️");
+        setHoverContextLabel("OPEN");
         setIsHoveringLink(true);
         return;
       }
@@ -107,7 +115,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
         text.includes("send") ||
         text.includes("connect")
       ) {
-        setHoverContextLabel("Click to Connect ✉️");
+        setHoverContextLabel(text.includes("copy") || aria.includes("copy") ? "COPY" : "OPEN");
         setIsHoveringLink(true);
         return;
       }
@@ -119,14 +127,14 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
         text.includes("grid") ||
         text.includes("editor")
       ) {
-        setHoverContextLabel("Interact with Canvas 🎨");
+        setHoverContextLabel("DRAG");
         setIsHoveringLink(true);
         return;
       }
 
       // 6. Navigation items
       if (target.closest("nav a, nav button, [role='navigation'] a")) {
-        setHoverContextLabel("Jump to Section ⚓");
+        setHoverContextLabel("VIEW");
         setIsHoveringLink(true);
         return;
       }
@@ -136,9 +144,9 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
       if (interactive) {
         const rawBtnText = (interactive.textContent || "").trim().replace(/[\n\r]+/g, " ");
         if (rawBtnText && rawBtnText.length > 0 && rawBtnText.length < 22) {
-          setHoverContextLabel(`Click to ${rawBtnText} ✨`);
+          setHoverContextLabel("VIEW");
         } else {
-          setHoverContextLabel("Click to Interact ✨");
+          setHoverContextLabel("VIEW");
         }
         setIsHoveringLink(true);
         return;
@@ -152,11 +160,65 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
     return () => window.removeEventListener("mouseover", handlePointerOver);
   }, []);
 
+  const prevInAboutRef = useRef<boolean>(false);
+  const aboutCycleRef = useRef<number>(0);
+  const snapAboutPosRef = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    if (isInAboutSection && !prevInAboutRef.current) {
+      activeSectionRef.current = "about";
+      const aboutEl = document.getElementById("about");
+      const r = aboutEl?.getBoundingClientRect();
+      if (r) {
+        const cx = Math.max(220, Math.min(window.innerWidth - 320, r.left + r.width * 0.45));
+        const cy = Math.max(170, Math.min(window.innerHeight - 190, Math.max(window.innerHeight * 0.46, r.top + r.height * 0.52)));
+        snapAboutPosRef.current = { x: cx, y: cy };
+      }
+      if (scriptTimeoutRef.current) clearTimeout(scriptTimeoutRef.current);
+      isPlayingScript.current = false;
+      const script =
+        aboutCycleRef.current === 0
+          ? SECTION_CONVERSATIONS.about
+          : COLLABORATION_SCRIPTS[(aboutCycleRef.current - 1) % COLLABORATION_SCRIPTS.length];
+      aboutCycleRef.current += 1;
+      playConversationChain(script);
+    } else if (!isInAboutSection && prevInAboutRef.current) {
+      if (scriptTimeoutRef.current) clearTimeout(scriptTimeoutRef.current);
+      isPlayingScript.current = false;
+      setPmSpeech("");
+      setDevSpeech("");
+      setBackendSpeech("");
+      setYashSpeech("");
+    }
+    prevInAboutRef.current = isInAboutSection;
+  }, [isInAboutSection]);
+
+  useEffect(() => {
+    if (!isInAboutSection) return;
+    const interval = setInterval(() => {
+      if (!isPlayingScript.current) {
+        const nextScript =
+          COLLABORATION_SCRIPTS[aboutCycleRef.current % COLLABORATION_SCRIPTS.length];
+        aboutCycleRef.current += 1;
+        playConversationChain(nextScript);
+      }
+    }, 6500);
+    return () => clearInterval(interval);
+  }, [isInAboutSection]);
+
   useEffect(() => {
     const handleScroll = () => {
-      const heroHeight = window.innerHeight * 2.2;
+      const heroHeight = window.innerHeight * 0.9;
       const isHero = window.scrollY < heroHeight;
       setIsInHeroSection(isHero);
+      const aboutRect = document.getElementById("about")?.getBoundingClientRect();
+      const inAbout = Boolean(
+        aboutRect && aboutRect.top < window.innerHeight * 0.65 && aboutRect.bottom > window.innerHeight * 0.35
+      );
+      setIsInAboutSection(inAbout);
+      if (inAbout) {
+        activeSectionRef.current = "about";
+      }
 
       if (isHero) {
         const progress = Math.min(1, Math.max(0, window.scrollY / heroHeight));
@@ -376,43 +438,43 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
 
   // Comedy dialogue banks for collaborator cursors (SHORT & PUNCHY)
   const pmJokes = [
-    "Quick 5-min sync? 📅",
-    "AI toggle by Thursday? 🤖",
-    "Is this a blocker or vibe? 🤔",
-    "Will this move North Star? 📊",
-    "Figma: +48 unread notes 😂",
-    "Can we add a quick pivot? 🍕",
-    "It's just a 20-min toggle right? 🙃",
-    "Let's circle back offline ⭕",
-    "Ship before board meeting! ⏱️",
-    "Team bonus: 1 samosa 🥟",
+    "Yash turned my vague brief into an actual product. Rude. 🎯",
+    "I said ‘make it pop.’ He brought metrics. Show-off. 📊",
+    "His edge-case list has edge cases. We are safe. 🛡️",
+    "Quick 5-min sync? Yash already solved it. 📅",
+    "He asks ‘why’ until the roadmap develops self-awareness. 😂",
+    "Figma: +48 notes. Somehow all of them useful. ✨",
+    "I brought scope creep. Yash brought information architecture. 🧭",
+    "The board loved it. I will accept partial credit. 🏆",
+    "He made the complex flow look obvious again. Suspicious. 🤨",
+    "Team bonus: one samosa and a flawless handoff. 🥟",
   ];
 
   const devJokes = [
-    "No 7.5px radius please 😭",
-    "Who hardcoded hex in CSS? 🚨",
-    "18 new spring animations?! 💥",
-    "Safari CSS broke again 🦁",
-    "Tailwind > my resume 📜",
-    "Friday 5PM deploy is crime 🛑",
-    "Works on my machine™ 💻",
-    "npm install fixed it 🤫",
-    "WCAG AAA compliant? 🎨",
-    "Vite built in 2.5s 🔥",
-    "console.log('pls work') 🐛",
+    "Yash named every state. I had nothing to complain about. 😭",
+    "His handoff was so clean I checked the wrong file twice. 🧼",
+    "No 7.5px radius. He respects engineers and integers. 🤝",
+    "He prototypes the edge cases before I can say ‘later.’ ⚡",
+    "The Figma tokens matched production. Actual witchcraft. 🪄",
+    "Safari broke it. Yash had already designed the fallback. 🦁",
+    "I opened Dev Mode and briefly felt unemployed. 😂",
+    "The animation has reduced motion too. Of course it does. ♿",
+    "Zero mystery spacing. My debugger misses him. 📐",
+    "Vite built in 2.5s; Yash reviewed it in 2.4. 🔥",
+    "He can read console errors. Designer DLC unlocked. 💻",
   ];
 
   const backendJokes = [
-    "That click ran 4k queries 🗄️",
-    "Returned 200 OK (empty array) 🤡",
-    "Redis carrying startup 🔥",
-    "Latency: 8ms. You're welcome ⚡",
-    "Migration didn't fail! 🎉",
-    "LLM: 4s vs SQL: 2ms 📈",
-    "I only know 200 and 500 😂",
-    "Chai break time ☕",
-    "AWS bill > office rent 💸",
-    "Zero rollback today 🛡️",
+    "Yash designed the empty state before my API had data. Respect. 🗄️",
+    "Returned 200 OK. His UX even made empty arrays useful. 🤡",
+    "He asked about latency before the PM asked about gradients. ⚡",
+    "The error copy is clearer than my logs. Slightly offended. 😂",
+    "Yash mapped permissions. Security finally smiled. 🔐",
+    "LLM: 4s. His loading state: somehow worth waiting for. ✨",
+    "He understands 200, 400, 500—and stakeholder emotions. 🧠",
+    "AWS bill is scary. His flows are not. 💸",
+    "Zero rollback today. Credit to the annoyingly thorough designer. 🛡️",
+    "Even the webhook failure has a pleasant recovery path. Show-off. 🔁",
   ];
 
   const pmTimeout = useRef<any>(null);
@@ -551,6 +613,33 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
       { speaker: "pm", text: "Dark mode looks sick, ship it! 🌓", durationMs: 4200 },
       { speaker: "dev", text: "Merged cleanly to main 🚀", durationMs: 4000 },
     ],
+
+    // 9. The suspiciously clean handoff
+    [
+      { speaker: "dev", text: "Where are the missing states? I need drama. 🔍", durationMs: 4200 },
+      { speaker: "yash", text: "Page 47. Empty, error, loading, success. ✨", durationMs: 4400 },
+      { speaker: "backend", text: "He even designed the timeout I denied existed. 😶", durationMs: 4300 },
+      { speaker: "pm", text: "Great. I will present this as alignment. 😂", durationMs: 4200 },
+      { speaker: "dev", text: "Annoyingly excellent handoff, Yash. 🚀", durationMs: 4200 },
+    ],
+
+    // 10. Pixel perfection versus reality
+    [
+      { speaker: "pm", text: "Can anyone see that 2px gap? 🤏", durationMs: 4100 },
+      { speaker: "dev", text: "Yash can. From Hyderabad. With one eye closed. 👁️", durationMs: 4400 },
+      { speaker: "backend", text: "He also found my 2-second API gap. Rude, but useful. ⚡", durationMs: 4400 },
+      { speaker: "yash", text: "Details are where trust hides. 🎯", durationMs: 4200 },
+      { speaker: "pm", text: "Fine. The pixels and the metrics both improved. 🏆", durationMs: 4200 },
+    ],
+
+    // 11. Designer who reads the logs
+    [
+      { speaker: "backend", text: "Why is the designer reading my logs? 🫣", durationMs: 4200 },
+      { speaker: "yash", text: "Because 'something went wrong' is not UX. 😌", durationMs: 4300 },
+      { speaker: "dev", text: "He fixed the flow before I finished reproducing it. 💀", durationMs: 4300 },
+      { speaker: "pm", text: "Cross-functional collaboration, sponsored by Yash. 🤝", durationMs: 4200 },
+      { speaker: "backend", text: "Keep him. He makes our errors look intentional. ✨", durationMs: 4200 },
+    ],
   ];
 
   const triggerPmTalk = (phrase?: string, durationMs: number = 4600) => {
@@ -558,7 +647,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
     const p = phrase || pmJokes[Math.floor(Math.random() * pmJokes.length)];
     setPmSpeech(p);
     pmTimeout.current = setTimeout(() => {
-      setPmSpeech("PM");
+      setPmSpeech("");
     }, durationMs);
   };
 
@@ -567,7 +656,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
     const p = phrase || devJokes[Math.floor(Math.random() * devJokes.length)];
     setDevSpeech(p);
     devTimeout.current = setTimeout(() => {
-      setDevSpeech("Frontend Dev");
+      setDevSpeech("");
     }, durationMs);
   };
 
@@ -576,7 +665,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
     const p = phrase || backendJokes[Math.floor(Math.random() * backendJokes.length)];
     setBackendSpeech(p);
     backendTimeout.current = setTimeout(() => {
-      setBackendSpeech("Backend Dev");
+      setBackendSpeech("");
     }, durationMs);
   };
 
@@ -584,7 +673,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
     if (speechTimeout.current) clearTimeout(speechTimeout.current);
     setYashSpeech(phrase);
     speechTimeout.current = setTimeout(() => {
-      setYashSpeech("Yash (Me) ✨");
+      setYashSpeech("");
     }, durationMs);
   };
 
@@ -885,6 +974,16 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
           targetY = 120 + Math.random() * (Math.min(vh, 620) - 200);
         }
       }
+      else if (sec === "about") {
+        const aboutEl = document.getElementById("about");
+        const rect = aboutEl?.getBoundingClientRect();
+        const left = rect ? Math.max(70, rect.left + 70) : 90;
+        const right = rect ? Math.min(vw - 180, rect.right - 180) : vw - 180;
+        const top = rect ? Math.max(vh * 0.58, rect.top + 360) : vh * 0.58;
+        const bottom = rect ? Math.min(vh - 100, rect.bottom - 90) : vh - 120;
+        targetX = left + Math.random() * Math.max(80, right - left);
+        targetY = top + Math.random() * Math.max(80, bottom - top);
+      }
       // ─────────────────────────────────────────────────────────────
       // 2. FOOTER / CONTACT SECTION: Cursors come together & gather!
       // ─────────────────────────────────────────────────────────────
@@ -933,6 +1032,17 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
     const updateLoop = () => {
       const now = Date.now();
 
+      if (snapAboutPosRef.current) {
+        curX = snapAboutPosRef.current.x;
+        curY = snapAboutPosRef.current.y;
+        curPm = { x: curX - 180, y: curY - 100 };
+        curDev = { x: curX + 210, y: curY - 30 };
+        curBackend = { x: curX + 35, y: curY + 110 };
+        isMoving = false;
+        nextDecisionTime = now + 500;
+        snapAboutPosRef.current = null;
+      }
+
       setIsFrameToolActive(false);
       setCursorScale(1);
 
@@ -959,33 +1069,33 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
         }
       }
 
-      // Final strict viewport protection for Yash cursor
-      curX = Math.max(16, Math.min(window.innerWidth - 220, curX));
-      curY = Math.max(20, Math.min(window.innerHeight - 55, curY));
+      // Final strict viewport protection for Yash cursor (leaving room for right-orbit Dev bubble)
+      curX = Math.max(240, Math.min(window.innerWidth - 360, curX));
+      curY = Math.max(120, Math.min(window.innerHeight - 150, curY));
 
       setYashPos({ x: curX, y: curY });
 
       // ─────────────────────────────────────────────────────────────
-      // TEAM CURSORS (TIGHTLY ORBIT YASH IN NATURAL COLLABORATOR SQUAD)
+      // TEAM CURSORS (ORBIT YASH WITH CLEAR BUBBLE SEPARATION)
       // ─────────────────────────────────────────────────────────────
       const time = now / 1000;
 
-      // 1. PM: Upper-left orbit (placed safely above and to the left of Yash's badge)
+      // 1. PM: Upper-left orbit
       const pmTarget = {
-        x: curX + Math.cos(time * 0.9) * 35 - 75,
-        y: curY + Math.sin(time * 0.9) * 22 - 60,
+        x: curX + Math.cos(time * 0.9) * 28 - 220,
+        y: curY + Math.sin(time * 0.9) * 18 - 105,
       };
 
-      // 2. Frontend Dev: Right-side orbit (placed clearly beyond Yash's 140px-wide badge)
+      // 2. Frontend Dev: Right-upper orbit
       const devTarget = {
-        x: curX + Math.cos(time * 0.85 + 1.8) * 35 + 145,
-        y: curY + Math.sin(time * 0.85 + 1.8) * 25 + 5,
+        x: curX + Math.cos(time * 0.85 + 1.8) * 28 + 255,
+        y: curY + Math.sin(time * 0.85 + 1.8) * 20 - 85,
       };
 
-      // 3. Backend Dev: Bottom-left/bottom-center orbit (placed safely below Yash's badge)
+      // 3. Backend Dev: Lower-left orbit
       const backendTarget = {
-        x: curX + Math.cos(time * 0.95 + 3.6) * 40 - 25,
-        y: curY + Math.sin(time * 0.95 + 3.6) * 25 + 75,
+        x: curX + Math.cos(time * 0.95 + 3.6) * 32 - 140,
+        y: curY + Math.sin(time * 0.95 + 3.6) * 20 + 108,
       };
 
       // Clamping teammate targets strictly within the viewport
@@ -1018,6 +1128,10 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
     return null;
   }
 
+  // Show the PM, Frontend Dev, Backend Dev, and Yash collaborator cast once
+  // the user enters the About Me section (keeping the Hero clear for construction).
+  const collaboratorsVisible = isInAboutSection;
+
   return (
     <>
       {/* ─────────────────────────────────────────────────────────────
@@ -1030,7 +1144,10 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
             className="fixed top-0 left-0 z-[9997] select-none pointer-events-none hidden md:flex items-start"
             style={{
               transform: `translate3d(${pmPos.x}px, ${pmPos.y}px, 0)`,
-              transition: "transform 0.32s cubic-bezier(0.16, 1, 0.3, 1)",
+              opacity: collaboratorsVisible ? 1 : 0,
+              scale: collaboratorsVisible ? 1 : 0.92,
+              pointerEvents: collaboratorsVisible ? "auto" : "none",
+              transition: "transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease, scale 0.32s cubic-bezier(0.16, 1, 0.3, 1)",
             }}
           >
             <div className="flex items-start -translate-x-[1px] -translate-y-[1px]">
@@ -1063,7 +1180,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
                   {pmSpeech && pmSpeech.trim() !== "" ? (
                     <>
                       <span className="text-[10px] font-sans font-medium text-purple-200 leading-tight">PM 💬</span>
-                      <span className="text-[12px] font-sans font-bold text-white leading-snug mt-0.5 truncate max-w-full">
+                      <span className="text-[12px] font-sans font-bold text-white leading-snug mt-0.5">
                         {pmSpeech}
                       </span>
                     </>
@@ -1082,7 +1199,10 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
             className="fixed top-0 left-0 z-[9997] select-none pointer-events-none hidden md:flex items-start"
             style={{
               transform: `translate3d(${devPos.x}px, ${devPos.y}px, 0)`,
-              transition: "transform 0.32s cubic-bezier(0.16, 1, 0.3, 1)",
+              opacity: collaboratorsVisible ? 1 : 0,
+              scale: collaboratorsVisible ? 1 : 0.92,
+              pointerEvents: collaboratorsVisible ? "auto" : "none",
+              transition: "transform 0.46s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.36s ease 0.04s, scale 0.36s cubic-bezier(0.16, 1, 0.3, 1)",
             }}
           >
             <div className="flex items-start -translate-x-[1px] -translate-y-[1px]">
@@ -1115,7 +1235,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
                   {devSpeech && devSpeech.trim() !== "" ? (
                     <>
                       <span className="text-[10px] font-sans font-medium text-emerald-200 leading-tight">Frontend Dev ⚡</span>
-                      <span className="text-[12px] font-sans font-bold text-white leading-snug mt-0.5 truncate max-w-full">
+                      <span className="text-[12px] font-sans font-bold text-white leading-snug mt-0.5">
                         {devSpeech}
                       </span>
                     </>
@@ -1134,7 +1254,10 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
             className="fixed top-0 left-0 z-[9997] select-none pointer-events-none hidden md:flex items-start"
             style={{
               transform: `translate3d(${backendPos.x}px, ${backendPos.y}px, 0)`,
-              transition: "transform 0.32s cubic-bezier(0.16, 1, 0.3, 1)",
+              opacity: collaboratorsVisible ? 1 : 0,
+              scale: collaboratorsVisible ? 1 : 0.92,
+              pointerEvents: collaboratorsVisible ? "auto" : "none",
+              transition: "transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease 0.08s, scale 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
             }}
           >
             <div className="flex items-start -translate-x-[1px] -translate-y-[1px]">
@@ -1167,7 +1290,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
                   {backendSpeech && backendSpeech.trim() !== "" ? (
                     <>
                       <span className="text-[10px] font-sans font-medium text-orange-200 leading-tight">Backend Dev 🛡️</span>
-                      <span className="text-[12px] font-sans font-bold text-white leading-snug mt-0.5 truncate max-w-full">
+                      <span className="text-[12px] font-sans font-bold text-white leading-snug mt-0.5">
                         {backendSpeech}
                       </span>
                     </>
@@ -1189,14 +1312,14 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
       <div
         className="fixed top-0 left-0 z-[9999] pointer-events-none select-none transition-opacity duration-200"
         style={{
-          transform: `translate3d(${heroCursorPos.active ? heroCursorPos.x : mouse.x}px, ${heroCursorPos.active ? heroCursorPos.y : mouse.y}px, 0) rotate(${heroCursorPos.active ? heroCursorPos.rotate : 0}deg)`,
+          transform: `translate3d(${mouse.x}px, ${mouse.y}px, 0)`,
           opacity: mouse.isInsideWindow ? 1 : 0,
         }}
       >
         <div className="relative flex items-start -translate-x-[1px] -translate-y-[1px]">
           {/* Royal Blue Figma Chevron Pointer */}
           <svg
-            className="w-4 h-4 drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)] shrink-0 z-10"
+            className="w-[18px] h-[18px] drop-shadow-[0_2px_5px_rgba(0,0,0,0.4)] shrink-0 z-10"
             viewBox="0 0 16 16"
             fill="none"
           >
@@ -1213,7 +1336,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
             className="ml-1.5 mt-1 px-3.5 py-1 bg-[#1E60FF] text-white rounded-r-2xl rounded-bl-2xl rounded-tl-none shadow-md transition-all flex items-center"
           >
             <span className="font-sans font-bold text-[12px] leading-snug tracking-tight">
-              {hoverContextLabel && !heroCursorPos.active ? hoverContextLabel : cursorLabel}
+              {hoverContextLabel || "You"}
             </span>
           </div>
         </div>
@@ -1256,7 +1379,9 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
         className="fixed top-0 left-0 z-[9998] select-none pointer-events-none origin-top-left"
         style={{
           transform: `translate3d(${yashPos.x}px, ${yashPos.y}px, 0) scale(${cursorScale})`,
-          transition: "transform 0.16s cubic-bezier(0.16, 1, 0.3, 1)",
+          opacity: collaboratorsVisible ? 1 : 0,
+          pointerEvents: collaboratorsVisible ? "auto" : "none",
+          transition: "transform 0.34s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease 0.12s",
         }}
       >
         <div className="relative flex items-start -translate-x-[1px] -translate-y-[1px]">
@@ -1316,7 +1441,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ hideCollaborators = 
                 {displayedSpeech && displayedSpeech.trim() !== "" ? (
                   <>
                     <span className="text-[10px] font-sans font-medium text-white/85 leading-tight">Yash</span>
-                    <span className="text-[12.5px] font-sans font-bold text-white leading-snug mt-0.5 truncate max-w-full">
+                    <span className="text-[12.5px] font-sans font-bold text-white leading-snug mt-0.5">
                       {displayedSpeech}
                       {isTyping && (
                         <span className="inline-block w-[1.5px] h-3 bg-white ml-0.5 animate-pulse align-middle" />
