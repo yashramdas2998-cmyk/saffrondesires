@@ -1,9 +1,15 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { animate, useReducedMotion, type AnimationPlaybackControls } from "framer-motion";
-import { ArrowDown, MousePointer2, RotateCcw, SkipForward, Sparkles } from "lucide-react";
-import { WashiTape } from "../ui/WashiTape";
-import { HeroPortraitCutout } from "../ui/HeroPortraitCutout";
+import {
+  ArrowDown,
+  ChevronLeft,
+  ChevronRight,
+  MousePointer2,
+  RotateCcw,
+  SkipForward,
+} from "lucide-react";
 import { soundManager } from "../../utils/sound";
+import { WashiTape } from "../ui/WashiTape";
 import {
   type AgentState,
   clamp01,
@@ -12,10 +18,18 @@ import {
   type Geometry,
   lerp,
   type Rect,
+  type ShowcaseCardMeta,
   type TextBoxMeta,
 } from "./heroTimeline";
 
 const SESSION_KEY = "hero-construction-seen-v6";
+
+const DECK_STACK_BACK = [
+  { x: 10, y: -8, rotate: -2.4, scale: 0.965, zIndex: 24, opacity: 0.95 },
+  { x: -10, y: 9, rotate: 4.1, scale: 0.93, zIndex: 18, opacity: 0.88 },
+  { x: 14, y: 12, rotate: -4.4, scale: 0.895, zIndex: 12, opacity: 0.78 },
+  { x: -6, y: 14, rotate: 2.2, scale: 0.865, zIndex: 6, opacity: 0.66 },
+];
 
 function AgentCursor({ agent, compact }: { agent: AgentState; compact: boolean }) {
   if (!agent.visible) return null;
@@ -105,8 +119,6 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
   const lastSoundSecRef = useRef<number>(-1);
   const lastKeyCharRef = useRef<number>(0);
 
-  const totalDuration = compact ? 5.3 : 8.0;
-
   const measureGeometry = useCallback((): Geometry | null => {
     const root = rootRef.current;
     if (!root) return null;
@@ -125,7 +137,7 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
       };
     };
 
-    // Recover exact unrotated layout rect around CSS-rotated element's true visual center
+    // Recover unrotated layout bounds centered around CSS-transformed element
     const toUnrotatedLocal = (el: HTMLElement | null): Rect | null => {
       if (!el) return null;
       const r = el.getBoundingClientRect();
@@ -158,6 +170,24 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
       const maxY = Math.max(buttonPrimary.y + buttonPrimary.height, buttonSecondary.y + buttonSecondary.height);
       ctaGroup = { x: minX - 4, y: minY - 4, width: maxX - minX + 8, height: maxY - minY + 8 };
     }
+
+    // Read active deck card metadata dynamically from DOM so card content matches 1:1
+    const showcaseEl = root.querySelector<HTMLElement>("[data-hero-construct='showcase-frame']");
+    const showcaseImgEl = root.querySelector<HTMLImageElement>("[data-hero-construct='showcase-img']");
+    const activeArticle =
+      showcaseEl?.querySelector<HTMLElement>("article[aria-hidden='false']") ??
+      showcaseEl?.querySelector<HTMLElement>("article");
+    const headerSpans = activeArticle?.querySelectorAll("div.mb-2 span");
+    const footerBtn = activeArticle?.querySelector("button[aria-label^='Open '] div");
+    const footerSub = activeArticle?.querySelectorAll("button[aria-label^='Open '] div")?.[1];
+
+    const showcaseMeta: ShowcaseCardMeta = {
+      src: showcaseImgEl?.getAttribute("src") || "/images/project-thumbnails/paisapop-v1.png",
+      headerLeft: headerSpans?.[0]?.textContent?.trim() || "Shipped system / 01",
+      headerRight: headerSpans?.[1]?.textContent?.trim() || "Fintech app",
+      title: footerBtn?.textContent?.trim() || "See the Loan Offer Before Sharing Sensitive Data",
+      subtitle: footerSub?.textContent?.trim() || "PAISAPOP — 2024",
+    };
 
     const texts: TextBoxMeta[] = Array.from(
       root.querySelectorAll<HTMLElement>("[data-hero-construct='text']")
@@ -205,8 +235,9 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
       },
       contentFrame,
       ctaGroup,
-      showcaseFrame: toUnrotatedLocal(root.querySelector<HTMLElement>("[data-hero-construct='showcase-frame']")),
-      showcaseImg: toUnrotatedLocal(root.querySelector<HTMLElement>("[data-hero-construct='showcase-img']")),
+      showcaseFrame: toUnrotatedLocal(showcaseEl),
+      showcaseImg: toUnrotatedLocal(showcaseImgEl),
+      showcaseMeta,
       profileFrame: toUnrotatedLocal(root.querySelector<HTMLElement>("[data-hero-construct='profile-frame']")),
       profileImg: toUnrotatedLocal(root.querySelector<HTMLElement>("[data-hero-construct='profile-img']")),
       stickyFrame: toUnrotatedLocal(root.querySelector<HTMLElement>("[data-hero-construct='sticky-frame']")),
@@ -277,11 +308,11 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
         ease: "linear",
         onUpdate: (sec) => {
           const prev = lastSoundSecRef.current;
-          if (prev < 1.12 && sec >= 1.12) soundManager.playSnap();
-          if (prev < 1.54 && sec >= 1.54) soundManager.playClick();
+          if (prev < 1.06 && sec >= 1.06) soundManager.playSnap();
+          if (prev < 1.50 && sec >= 1.50) soundManager.playClick();
           if (prev < 3.16 && sec >= 3.16) soundManager.playClick();
-          if (prev < 4.58 && sec >= 4.58) soundManager.playClick();
-          if (prev < 6.05 && sec >= 6.05) soundManager.playSnap();
+          if (prev < 4.60 && sec >= 4.60) soundManager.playClick();
+          if (prev < 6.01 && sec >= 6.01) soundManager.playSnap();
           lastSoundSecRef.current = sec;
           setElapsedSec(sec);
         },
@@ -311,7 +342,6 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
       };
 
       if (typeof document !== "undefined" && "fonts" in document) {
-        // Wait for custom web fonts (with quick fallback timeout) so DOM measurements match 1:1
         Promise.race([
           document.fonts.ready,
           new Promise((resolve) => setTimeout(resolve, 140)),
@@ -338,12 +368,11 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
     return evaluateHeroTimeline(geo, elapsedSec, compact);
   }, [compact, elapsedSec, geo, playing]);
 
-  // Subtle opt-in keystroke click when character count advances
   useEffect(() => {
     if (!timelineState) return;
     const totalChars =
       timelineState.textStates.reduce((acc, st) => acc + st.typedString.length, 0) +
-      timelineState.polaroidQuoteTyped.length;
+      timelineState.showcaseTitleTyped.length;
     if (totalChars > lastKeyCharRef.current && totalChars % 4 === 0) {
       soundManager.playKeyClick();
     }
@@ -370,9 +399,9 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
       {/* Live Multi-Agent Construction Canvas (hidden from assistive tech) */}
       {showLiveCanvas && timelineState && geo && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-40 overflow-visible">
-          {/* Temporary Canvas Grid & Alignment Tools (dissolves cleanly in final ~0.7s) */}
+          {/* Temporary Canvas Grid & Alignment Tools (dissolves smoothly in final 0.7s) */}
           <div style={{ opacity: timelineState.toolOverlayOpacity }} className="absolute inset-0 overflow-visible">
-            {/* Subtle Google Stitch design canvas blueprint grid */}
+            {/* Subtle Stitch blueprint canvas grid */}
             <div
               className="absolute inset-0 rounded-[4px] opacity-65"
               style={{
@@ -382,7 +411,7 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
               }}
             />
 
-            {/* 1. Main Hero Frame Blueprint Border & Dimension Tag */}
+            {/* 1. Main Hero Frame Blueprint */}
             {timelineState.heroVisible && (
               <div
                 style={{
@@ -477,10 +506,10 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
             )}
           </div>
 
-          {/* ─── CONSTRUCTED UI LAYER (Hidden only after identical real hero takes over) ─── */}
+          {/* ─── CONSTRUCTED UI LAYER (Hidden once identical real hero takes over) ─── */}
           {showConstructedElements && (
             <div className="pointer-events-none absolute inset-0 overflow-visible">
-              {/* 1. Desktop Showcase Frame & Drag-Drop-Crop Asset */}
+              {/* 1. Desktop Stacked Project Deck (`HeroProjectDeck`) */}
               {!compact && timelineState.showcaseVisible && geo.showcaseFrame && (
                 <div
                   style={{
@@ -488,64 +517,142 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
                     top: geo.showcaseFrame.y,
                     width: geo.showcaseFrame.width * timelineState.showcaseDrawU,
                     height: geo.showcaseFrame.height * timelineState.showcaseDrawU,
-                    backgroundColor: timelineState.showcaseFillApplied ? "#f8fafc" : "rgba(255,255,255,0.22)",
-                    borderColor: timelineState.showcaseStrokeApplied ? "#cbd5e1" : "#94a3b8",
-                    borderStyle: timelineState.showcaseStrokeApplied ? "solid" : "dashed",
-                    boxShadow: timelineState.showcaseShadowApplied ? "8px 10px 0 #dbeafe" : "none",
-                    transform: `rotate(${timelineState.showcaseShadowApplied ? 1.5 : 0}deg)`,
                   }}
-                  className="absolute z-0 border p-2 transition-[background-color,border-color,box-shadow,transform] duration-150"
+                  className="absolute z-10 overflow-visible"
                 >
                   <span
                     style={{ opacity: timelineState.toolOverlayOpacity }}
                     className="absolute -top-5 left-0 font-mono text-[8px] font-bold text-purple-600"
                   >
-                    Showcase / 01
+                    Project Deck / 01–05
                   </span>
-                  {timelineState.showcaseImgPlaced && (
-                    <>
-                      <WashiTape color="yellow" size="md" rotation={-12} className="absolute -left-2 -top-2.5" />
-                      <WashiTape color="pink" size="md" rotation={14} className="absolute -right-2 -top-2.5" />
-                    </>
-                  )}
-                  {timelineState.showcaseDrawU > 0.88 && (
-                    <>
-                      <div className="mb-2 flex items-center justify-between border-b border-slate-200 px-1 pb-2 font-mono text-[8px] font-bold uppercase tracking-[0.12em] text-slate-500">
-                        <span>{timelineState.showcaseHeaderTyped1 || "\u00A0"}</span>
-                        <span className={timelineState.showcaseFillApplied ? "text-blue-600" : "text-slate-400"}>
-                          {timelineState.showcaseHeaderTyped2}
-                        </span>
-                      </div>
-                      <div className="relative aspect-[1.38/1] w-full overflow-hidden border border-dashed border-slate-300 bg-slate-100/70">
-                        {timelineState.showcaseImgPlaced ? (
-                          <>
-                            <img
-                              src="/case-studies/unified-canvas-cover.png"
-                              alt=""
-                              style={{ transform: `scale(${timelineState.showcaseCropScale})` }}
-                              className="h-full w-full object-cover object-center transition-transform duration-100"
-                            />
-                            {timelineState.showcaseCropAdjusting && (
-                              <div className="pointer-events-none absolute inset-0 border-2 border-[#059669]">
-                                <CornerHandles color="#059669" />
-                                <span className="absolute right-1.5 top-1.5 rounded bg-[#059669] px-1.5 py-0.5 font-mono text-[7.5px] font-bold text-white">
-                                  Crop {timelineState.showcaseCropScale.toFixed(2)}×
-                                </span>
-                              </div>
-                            )}
-                          </>
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center font-mono text-[8px] uppercase text-slate-400">
-                            Image Drop Slot
+
+                  {/* Background Stacked Deck Cards Fanning Out */}
+                  {timelineState.showcaseStackU > 0.02 &&
+                    DECK_STACK_BACK.map((pose, idx) => (
+                      <div
+                        key={idx}
+                        style={{
+                          zIndex: pose.zIndex,
+                          opacity: pose.opacity * timelineState.showcaseStackU,
+                          transform: `translate(${pose.x * timelineState.showcaseStackU}px, ${
+                            pose.y * timelineState.showcaseStackU
+                          }px) rotate(${pose.rotate * timelineState.showcaseStackU}deg) scale(${lerp(
+                            0.98,
+                            pose.scale,
+                            timelineState.showcaseStackU
+                          )})`,
+                          borderColor: timelineState.showcaseStrokeApplied ? "#cbd5e1" : "#94a3b8",
+                          borderStyle: timelineState.showcaseStrokeApplied ? "solid" : "dashed",
+                          backgroundColor: timelineState.showcaseFillApplied
+                            ? "rgba(255,255,255,0.95)"
+                            : "rgba(255,255,255,0.35)",
+                          boxShadow: timelineState.showcaseShadowApplied ? "4px 6px 0 #e2e8f0" : "none",
+                        }}
+                        className="absolute inset-0 border p-2 transition-[background-color,border-color,box-shadow] duration-150"
+                      />
+                    ))}
+
+                  {/* Front Interactive Deck Card */}
+                  <div
+                    style={{
+                      zIndex: 30,
+                      backgroundColor: timelineState.showcaseFillApplied ? "#f8fafc" : "rgba(255,255,255,0.24)",
+                      borderColor: timelineState.showcaseStrokeApplied ? "#cbd5e1" : "#94a3b8",
+                      borderStyle: timelineState.showcaseStrokeApplied ? "solid" : "dashed",
+                      boxShadow: timelineState.showcaseShadowApplied ? "8px 10px 0 #dbeafe" : "none",
+                      transform: `rotate(${timelineState.showcaseShadowApplied ? 1.3 : 0}deg)`,
+                    }}
+                    className="relative h-full w-full border p-2 transition-[background-color,border-color,box-shadow,transform] duration-150"
+                  >
+                    {/* Washi Tape Corners Placed by Component Agent */}
+                    {timelineState.showcaseTapePlaced && (
+                      <>
+                        <WashiTape
+                          color="yellow"
+                          size="md"
+                          rotation={-12}
+                          className="pointer-events-none absolute -left-2 -top-2.5"
+                        />
+                        <WashiTape
+                          color="pink"
+                          size="md"
+                          rotation={14}
+                          className="pointer-events-none absolute -right-2 -top-2.5"
+                        />
+                      </>
+                    )}
+
+                    {timelineState.showcaseDrawU > 0.88 && (
+                      <>
+                        <div className="mb-2 flex items-center justify-between border-b border-slate-200 px-1 pb-2 font-mono text-[8px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                          <span>{timelineState.showcaseHeaderTyped1 || "\u00A0"}</span>
+                          <span className={timelineState.showcaseFillApplied ? "text-blue-600" : "text-slate-400"}>
+                            {timelineState.showcaseHeaderTyped2}
+                          </span>
+                        </div>
+
+                        <div className="relative aspect-[1.38/1] w-full overflow-hidden border border-dashed border-slate-300 bg-slate-100/80">
+                          {timelineState.showcaseImgPlaced ? (
+                            <>
+                              <img
+                                src={geo.showcaseMeta.src}
+                                alt=""
+                                style={{ transform: `scale(${timelineState.showcaseCropScale})` }}
+                                className="h-full w-full object-cover object-center transition-transform duration-100"
+                              />
+                              {timelineState.showcaseCropAdjusting && (
+                                <div className="pointer-events-none absolute inset-0 border-2 border-[#059669]">
+                                  <CornerHandles color="#059669" />
+                                  <span className="absolute right-1.5 top-1.5 rounded bg-[#059669] px-1.5 py-0.5 font-mono text-[7.5px] font-bold text-white">
+                                    Crop {timelineState.showcaseCropScale.toFixed(2)}×
+                                  </span>
+                                </div>
+                              )}
+                            </>
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center font-mono text-[8px] uppercase text-slate-400">
+                              Image Drop Slot
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Card Footer & Controls */}
+                        <div className="mt-2 flex items-center justify-between gap-2 px-1">
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate font-sans text-[11px] font-extrabold leading-tight tracking-[-0.02em] text-slate-900">
+                              {timelineState.showcaseTitleTyped || "\u00A0"}
+                            </div>
+                            <div className="truncate font-mono text-[8px] font-semibold uppercase tracking-[0.06em] text-slate-500">
+                              {timelineState.showcaseSubTyped || "\u00A0"}
+                            </div>
                           </div>
-                        )}
-                      </div>
-                    </>
-                  )}
+
+                          {timelineState.showcaseControlsVisible && (
+                            <div className="flex shrink-0 items-center gap-1">
+                              <span className="flex h-6 w-6 items-center justify-center rounded-[2px] border border-slate-200 bg-white text-slate-600">
+                                <ChevronLeft size={12} />
+                              </span>
+                              <div className="flex items-center gap-1 px-0.5">
+                                <span className="h-1.5 w-3.5 rounded-full bg-blue-600" />
+                                <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
+                                <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
+                                <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
+                                <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
+                              </div>
+                              <span className="flex h-6 w-6 items-center justify-center rounded-[2px] border border-slate-200 bg-white text-slate-600">
+                                <ChevronRight size={12} />
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </div>
                 </div>
               )}
 
-              {/* Floating Dragged Showcase Asset Before Drop */}
+              {/* Floating Dragged Deck Asset Thumbnail Before Drop */}
               {!compact && geo.showcaseImg && timelineState.showcaseDragU > 0 && !timelineState.showcaseImgPlaced && (
                 <div
                   style={{
@@ -563,18 +670,14 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
                   }}
                   className="pointer-events-none absolute z-[65] overflow-hidden rounded border-2 border-[#059669] bg-white shadow-2xl"
                 >
-                  <img
-                    src="/case-studies/unified-canvas-cover.png"
-                    alt=""
-                    className="aspect-[1.38/1] w-full object-cover"
-                  />
+                  <img src={geo.showcaseMeta.src} alt="" className="aspect-[1.38/1] w-full object-cover" />
                   <div className="bg-[#059669] px-1.5 py-0.5 font-mono text-[7px] font-bold text-white">
-                    ml-canvas.png
+                    project-cover.png
                   </div>
                 </div>
               )}
 
-              {/* 2. Desktop Background-Free Portrait Cutout Frame */}
+              {/* 2. Desktop Portrait Cutout & Hand-Drawn Ink Doodle (`HeroPortraitCutout`) */}
               {!compact && timelineState.profileVisible && geo.profileFrame && (
                 <div
                   style={{
@@ -583,69 +686,140 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
                     width: geo.profileFrame.width * timelineState.profileDrawU,
                     height: geo.profileFrame.height * timelineState.profileDrawU,
                   }}
-                  className="absolute z-20"
+                  className="absolute z-30 select-none overflow-visible"
                 >
                   <span
                     style={{ opacity: timelineState.toolOverlayOpacity }}
-                    className="absolute -top-5 left-0 whitespace-nowrap font-mono text-[8px] font-bold text-purple-600"
+                    className="absolute -top-5 left-0 font-mono text-[8px] font-bold text-purple-600"
                   >
-                    Portrait / Cutout
+                    Cutout / Portrait
                   </span>
-                  {timelineState.profileDrawU < 0.98 && (
-                    <span className="pointer-events-none absolute inset-0 border border-dashed border-purple-400">
-                      <CornerHandles color="#7C3AED" />
-                    </span>
-                  )}
-                  {timelineState.profileDrawU > 0.85 && (
-                    <div className="relative h-full w-full">
-                      {!timelineState.profileBackingApplied ? (
-                        <div className="flex h-full w-full items-center justify-center rounded-lg border-2 border-dashed border-slate-400 bg-white/30 font-mono text-[8px] uppercase text-slate-400">
-                          Cutout Slot
-                        </div>
-                      ) : (
-                        <HeroPortraitCutout
-                          showPortrait={timelineState.profileImgPlaced}
-                          showCallout={timelineState.polaroidQuoteTyped.length > 0}
-                          scale={timelineState.profileImgPlaced ? timelineState.profileCropScale : 1}
+
+                  {/* Hand-drawn doodle callout drawn stroke-by-stroke */}
+                  {timelineState.profileDoodleDrawU > 0.02 && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -right-12 -top-3 z-20 w-[124px] xl:-right-14 xl:-top-2 xl:w-[136px]"
+                    >
+                      <svg
+                        viewBox="0 0 140 120"
+                        className="h-auto w-full overflow-visible text-slate-900"
+                        fill="none"
+                      >
+                        <path
+                          d="M78 14 L74 3 M90 16 L98 4 M97 25 L110 21"
+                          stroke="currentColor"
+                          strokeWidth="2.1"
+                          strokeLinecap="round"
+                          strokeDasharray="60"
+                          strokeDashoffset={60 * (1 - timelineState.profileDoodleDrawU)}
                         />
-                      )}
-                      {timelineState.profileCropAdjusting && (
-                        <div className="pointer-events-none absolute inset-0 border-2 border-[#059669]">
+                        <g
+                          transform="translate(26, 30) rotate(6)"
+                          style={{ opacity: clamp01((timelineState.profileDoodleDrawU - 0.15) / 0.45) }}
+                        >
+                          <text
+                            x="0"
+                            y="0"
+                            fill="currentColor"
+                            fontSize="15.5"
+                            fontWeight="800"
+                            letterSpacing="-0.02em"
+                            style={{ fontFamily: "var(--font-sans, 'Plus Jakarta Sans', system-ui, sans-serif)" }}
+                          >
+                            Hi, this
+                          </text>
+                          <text
+                            x="12"
+                            y="19"
+                            fill="currentColor"
+                            fontSize="15.5"
+                            fontWeight="800"
+                            letterSpacing="-0.02em"
+                            style={{ fontFamily: "var(--font-sans, 'Plus Jakarta Sans', system-ui, sans-serif)" }}
+                          >
+                            is me!
+                          </text>
+                        </g>
+                        <path
+                          d="M93 52 C110 74, 96 105, 42 104"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeDasharray="110"
+                          strokeDashoffset={110 * (1 - timelineState.profileDoodleDrawU)}
+                        />
+                        <path
+                          d="M52 96 L40 104 L51 113"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeDasharray="40"
+                          strokeDashoffset={40 * (1 - clamp01((timelineState.profileDoodleDrawU - 0.6) / 0.4))}
+                        />
+                      </svg>
+                    </div>
+                  )}
+
+                  {timelineState.profileImgPlaced ? (
+                    <div className="relative h-full w-full">
+                      <img
+                        src="/yash-cutout.webp?v=2"
+                        alt=""
+                        draggable={false}
+                        style={{
+                          transform: `scale(${timelineState.profileScale})`,
+                          maskImage: "linear-gradient(to bottom, rgba(0,0,0,1) 89%, rgba(0,0,0,0) 100%)",
+                          WebkitMaskImage: "linear-gradient(to bottom, rgba(0,0,0,1) 89%, rgba(0,0,0,0) 100%)",
+                          filter: timelineState.profileBackdropStyled
+                            ? "drop-shadow(0 10px 18px rgba(15,23,42,0.12))"
+                            : "none",
+                        }}
+                        className="relative z-10 block h-auto w-full object-contain transition-transform duration-100"
+                      />
+                      {timelineState.profileAdjusting && (
+                        <div className="pointer-events-none absolute inset-0 z-20 border-2 border-[#059669]">
                           <CornerHandles color="#059669" />
                         </div>
                       )}
                     </div>
+                  ) : (
+                    timelineState.profileDrawU > 0.7 && (
+                      <div className="flex h-full w-full items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-white/30 font-mono text-[8px] uppercase text-slate-400">
+                        Cutout Slot
+                      </div>
+                    )
                   )}
                 </div>
               )}
 
-              {/* Floating Dragged Cutout Portrait Before Drop */}
+              {/* Floating Dragged Portrait Cutout Thumbnail Before Drop */}
               {!compact && geo.profileImg && timelineState.profileDragU > 0 && !timelineState.profileImgPlaced && (
                 <div
                   style={{
                     left: lerp(
-                      Math.min(geo.rootW - 96, geo.profileImg.x + geo.profileImg.width + 24),
+                      Math.min(geo.rootW - 100, geo.profileImg.x + geo.profileImg.width + 20),
                       geo.profileImg.x + 8,
                       easeOutCubic(timelineState.profileDragU)
                     ),
                     top: lerp(
                       geo.profileImg.y + 18,
-                      geo.profileImg.y + 8,
+                      geo.profileImg.y + 4,
                       easeOutCubic(timelineState.profileDragU)
                     ),
-                    width: lerp(72, geo.profileImg.width * 0.88, easeOutCubic(timelineState.profileDragU)),
+                    width: lerp(80, geo.profileImg.width * 0.9, easeOutCubic(timelineState.profileDragU)),
                   }}
-                  className="pointer-events-none absolute z-[65] overflow-hidden border-2 border-[#059669] bg-white/85 p-1 shadow-2xl"
+                  className="pointer-events-none absolute z-[65] overflow-hidden rounded border-2 border-[#059669] bg-white/90 p-1 shadow-2xl"
                 >
-                  <img
-                    src="/yash-cutout.png?v=2"
-                    alt=""
-                    className="h-auto w-full object-contain"
-                  />
+                  <img src="/yash-cutout.webp?v=2" alt="" className="aspect-[1/1] w-full object-contain" />
+                  <div className="bg-[#059669] px-1 py-0.5 font-mono text-[6.5px] font-bold text-white">
+                    yash-cutout.webp
+                  </div>
                 </div>
               )}
 
-              {/* 3. Desktop Sticky Note Frame */}
+              {/* 3. Desktop Sticky Note Frame + Top Pink Washi Tape */}
               {!compact && timelineState.stickyVisible && geo.stickyFrame && (
                 <div
                   style={{
@@ -659,12 +833,15 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
                     boxShadow: timelineState.stickyTiltApplied ? "4px 4px 0 #0f172a" : "none",
                     transform: `rotate(${timelineState.stickyTiltApplied ? -3 : 0}deg)`,
                   }}
-                  className={`absolute z-20 flex items-center justify-center whitespace-nowrap border px-3 py-2 font-mono text-[9px] font-black uppercase tracking-[0.1em] text-slate-950 transition-all duration-150 ${
-                    timelineState.stickyTiltApplied ? "overflow-visible" : "overflow-hidden"
-                  }`}
+                  className="absolute z-20 flex items-center justify-center overflow-visible whitespace-nowrap border px-3 py-2 font-mono text-[9px] font-black uppercase tracking-[0.1em] text-slate-950 transition-all duration-150"
                 >
-                  {timelineState.stickyTiltApplied && (
-                    <WashiTape color="pink" size="sm" rotation={4} className="absolute -top-2.5 left-1/2 -translate-x-1/2" />
+                  {timelineState.stickyTapePlaced && (
+                    <WashiTape
+                      color="pink"
+                      size="sm"
+                      rotation={4}
+                      className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2"
+                    />
                   )}
                   {timelineState.stickyTyped}
                 </div>
@@ -690,14 +867,9 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
                   ? box.style.color
                   : "#475569";
 
-                // Compute smooth progressive text selection highlight during Step 5
                 const totalChars = st.typedString.length;
-                const selectedCharsCount = st.isSelected
-                  ? Math.ceil(totalChars * st.selectionRatio)
-                  : 0;
-
-                const boxDisplayWidth =
-                  st.u < 0.16 ? st.draftWidth : box.width * st.boxWidthScale;
+                const selectedCharsCount = st.isSelected ? Math.ceil(totalChars * st.selectionRatio) : 0;
+                const boxDisplayWidth = st.u < 0.16 ? st.draftWidth : box.width * st.boxWidthScale;
 
                 return (
                   <div
@@ -714,9 +886,6 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
                       letterSpacing: st.useFinalSpacing ? box.style.letterSpacing : "0em",
                       textTransform: st.useFinalFont ? box.style.textTransform : "none",
                       textAlign: box.style.textAlign,
-                      display: isEyebrow && st.useFinalFont ? "flex" : "block",
-                      alignItems: isEyebrow && st.useFinalFont ? "center" : undefined,
-                      gap: isEyebrow && st.useFinalFont ? "8px" : undefined,
                       paddingBottom: box.style.paddingBottom,
                       color: resolvedColor,
                     }}
@@ -737,7 +906,7 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
                       </span>
                     )}
 
-                    {/* Steps 6-8: Interactive Contextual Typography Property Bar */}
+                    {/* Steps 6–8: Interactive Typography Property Bar */}
                     {st.showInspector && (
                       <div
                         style={{
@@ -781,12 +950,7 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
                       </div>
                     )}
 
-                    {/* Eyebrow Sparkles Icon aligned cleanly */}
-                    {isEyebrow && st.useFinalFont && (
-                      <Sparkles size={13} className="shrink-0" />
-                    )}
-
-                    {/* Render typed text + progressive blue selection highlight */}
+                    {/* Typed Characters + Progressive Blue Selection Highlight */}
                     <span className="relative">
                       {st.isSelected && selectedCharsCount > 0 ? (
                         <>
@@ -836,7 +1000,7 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
               {/* 5. Component-Built CTA Buttons (8-Step Assembly) */}
               {[
                 { st: timelineState.btn1State, primary: true, icon: <ArrowDown size={14} /> },
-                { st: timelineState.btn2State, primary: false, icon: <Sparkles size={14} /> },
+                { st: timelineState.btn2State, primary: false, icon: null },
               ].map(({ st, primary, icon }, btnIdx) => {
                 if (!st || !st.visible) return null;
                 const fillBg = st.fillApplied ? (primary ? "#0f172a" : "#ffffff") : "transparent";
@@ -871,7 +1035,6 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
                       }}
                       className="absolute flex items-center justify-center gap-2 overflow-hidden border-[1.5px] px-4 text-[12px]"
                     >
-                      {/* Live Padding Guides */}
                       {st.showPaddingGuides && (
                         <>
                           <span className="pointer-events-none absolute bottom-0 left-0 top-0 flex w-4 items-center justify-center bg-emerald-500/20 font-mono text-[6.5px] font-bold text-emerald-700">
@@ -896,7 +1059,6 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
                       )}
                     </div>
 
-                    {/* Dimension / Component Inspector Below Active Button */}
                     {st.showInspector && (
                       <div
                         style={{
@@ -937,7 +1099,7 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
                               : "bg-slate-100"
                           }`}
                         >
-                          {st.iconVisible ? "+Icon ✓" : "+Icon"}
+                          {primary ? (st.iconVisible ? "+Icon ✓" : "+Icon") : st.grouped ? "Group ✓" : "Group"}
                         </span>
                       </div>
                     )}
@@ -1006,7 +1168,7 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
             ))}
           </div>
 
-          {/* Live Stage Status inside aria-hidden canvas */}
+          {/* Live Stage Status + Discreet Skip Control (Clear of desktop cards) */}
           <div
             style={{ opacity: timelineState.toolOverlayOpacity }}
             className="absolute bottom-3 left-3 z-[76] flex items-center gap-2 rounded-[4px] border border-slate-200 bg-white/95 px-2.5 py-1.5 font-mono text-[9px] font-bold text-slate-700 shadow-sm backdrop-blur"
@@ -1014,30 +1176,24 @@ export const HeroConstruction: React.FC<HeroConstructionProps> = ({ children, cl
             <MousePointer2 size={12} className="text-[#2563EB]" />
             <span>{timelineState.stage}</span>
           </div>
+
+          <button
+            type="button"
+            onClick={finish}
+            style={{ opacity: timelineState.toolOverlayOpacity }}
+            className="pointer-events-auto absolute bottom-3 right-3 z-[76] flex h-8 items-center gap-1.5 rounded-[4px] border border-slate-300 bg-white/95 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.09em] text-slate-700 shadow-sm backdrop-blur transition-colors hover:border-slate-950 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 min-[900px]:left-[275px] min-[900px]:right-auto"
+          >
+            <SkipForward size={12} />
+            <span>Skip</span>
+          </button>
         </div>
       )}
 
-      {/* Accessible Discreet Skip Control (outside aria-hidden overlay) */}
-      {showLiveCanvas && timelineState && (
-        <button
-          type="button"
-          onClick={finish}
-          data-cursor-action="SKIP"
-          aria-label="Skip hero construction animation"
-          style={{ opacity: timelineState.toolOverlayOpacity }}
-          className="pointer-events-auto absolute bottom-3 right-3 z-[78] flex h-8 items-center gap-1.5 rounded-[4px] border border-slate-300 bg-white/95 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.09em] text-slate-700 shadow-sm backdrop-blur transition-colors hover:border-slate-950 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 min-[900px]:bottom-auto min-[900px]:top-2 min-[900px]:right-2"
-        >
-          <SkipForward size={12} />
-          <span>Skip</span>
-        </button>
-      )}
-
-      {/* Minimal Replay Construction Control after completion — placed clear of desktop Polaroid */}
+      {/* Minimal Replay Construction Control after completion — clear of Portrait cutout */}
       {!playing && hasCompletedOnce && !reducedMotion && (
         <button
           type="button"
           onClick={startPlayback}
-          data-cursor-action="REPLAY"
           aria-label="Replay hero construction animation"
           className="pointer-events-auto absolute bottom-2 right-3 z-30 flex h-8 items-center gap-1.5 rounded-[4px] border border-slate-300/80 bg-white/85 px-2.5 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-slate-600 opacity-75 shadow-sm backdrop-blur transition-all hover:border-slate-950 hover:text-slate-950 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 min-[900px]:left-[6%] min-[900px]:right-auto"
         >

@@ -13,7 +13,7 @@ interface HeroPortraitCutoutProps {
  * Background-free monochrome portrait cutout with a hand-drawn "Hi, this is me!" doodle callout.
  */
 export const HeroPortraitCutout: React.FC<HeroPortraitCutoutProps> = ({
-  src = "/yash-cutout.png?v=2",
+  src = "/yash-cutout.webp?v=2",
   alt = "Yash Ramdas",
   className = "",
   showPortrait = true,
